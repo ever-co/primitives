@@ -1,0 +1,42 @@
+[
+  {
+    "code": "HOLD_EXPIRED",
+    "valid": true
+  },
+  {
+    "code": "E2",
+    "valid": true
+  },
+  {
+    "code": "A_1",
+    "valid": true
+  },
+  {
+    "code": "",
+    "valid": false
+  },
+  {
+    "code": "012",
+    "valid": false
+  },
+  {
+    "code": "A_",
+    "valid": false
+  },
+  {
+    "code": "A__B",
+    "valid": false
+  },
+  {
+    "code": "INvalid",
+    "valid": false
+  },
+  {
+    "code": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "valid": true
+  },
+  {
+    "code": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "valid": false
+  }
+]
