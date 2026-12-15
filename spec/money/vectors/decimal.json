@@ -1,0 +1,326 @@
+[
+  {
+    "label": "pow10 zero",
+    "op": "pow10",
+    "args": [
+      0
+    ],
+    "expected": "1"
+  },
+  {
+    "label": "pow10 six",
+    "op": "pow10",
+    "args": [
+      6
+    ],
+    "expected": "1000000"
+  },
+  {
+    "label": "pow10 twelve",
+    "op": "pow10",
+    "args": [
+      12
+    ],
+    "expected": "1000000000000"
+  },
+  {
+    "label": "isValidDecimalString valid",
+    "op": "isValidDecimalString",
+    "args": [
+      "123.456"
+    ],
+    "expected": true
+  },
+  {
+    "label": "isValidDecimalString invalid exp",
+    "op": "isValidDecimalString",
+    "args": [
+      "1e-7"
+    ],
+    "expected": false
+  },
+  {
+    "label": "isValidDecimalString invalid type",
+    "op": "isValidDecimalString",
+    "args": [
+      123.456
+    ],
+    "expected": false
+  },
+  {
+    "label": "assertDecimalString valid",
+    "op": "assertDecimalString",
+    "args": [
+      "123.456"
+    ],
+    "expected": "123.456"
+  },
+  {
+    "label": "assert a safe integer",
+    "op": "assertDecimalString",
+    "args": [
+      1499
+    ],
+    "expected": "1499"
+  },
+  {
+    "label": "parseDecimalString simple",
+    "op": "parseDecimalString",
+    "args": [
+      "123.456"
+    ],
+    "expected": {
+      "units": "123456",
+      "scale": 3
+    }
+  },
+  {
+    "label": "parseDecimalString negative",
+    "op": "parseDecimalString",
+    "args": [
+      "-0.05"
+    ],
+    "expected": {
+      "units": "-5",
+      "scale": 2
+    }
+  },
+  {
+    "label": "parseDecimalString leading zeros",
+    "op": "parseDecimalString",
+    "args": [
+      "0010.00"
+    ],
+    "expected": {
+      "units": "1000",
+      "scale": 2
+    }
+  },
+  {
+    "label": "formatDecimalUnits positive",
+    "op": "formatDecimalUnits",
+    "args": [
+      "123456",
+      3
+    ],
+    "expected": "123.456"
+  },
+  {
+    "label": "formatDecimalUnits negative",
+    "op": "formatDecimalUnits",
+    "args": [
+      "-5",
+      2
+    ],
+    "expected": "-0.05"
+  },
+  {
+    "label": "formatDecimalUnits zero scale",
+    "op": "formatDecimalUnits",
+    "args": [
+      "100",
+      0
+    ],
+    "expected": "100"
+  },
+  {
+    "label": "normalizeDecimalString trailing zeros",
+    "op": "normalizeDecimalString",
+    "args": [
+      "1.500"
+    ],
+    "expected": "1.5"
+  },
+  {
+    "label": "normalizeDecimalString integer",
+    "op": "normalizeDecimalString",
+    "args": [
+      "100.00"
+    ],
+    "expected": "100"
+  },
+  {
+    "label": "normalizeDecimalString negative zero",
+    "op": "normalizeDecimalString",
+    "args": [
+      "-0.00"
+    ],
+    "expected": "0"
+  },
+  {
+    "label": "compareDecimalStrings equal",
+    "op": "compareDecimalStrings",
+    "args": [
+      "1.0",
+      "1.00"
+    ],
+    "expected": 0
+  },
+  {
+    "label": "compareDecimalStrings less",
+    "op": "compareDecimalStrings",
+    "args": [
+      "1.0",
+      "1.01"
+    ],
+    "expected": -1
+  },
+  {
+    "label": "compareDecimalStrings greater",
+    "op": "compareDecimalStrings",
+    "args": [
+      "2",
+      "1.999999"
+    ],
+    "expected": 1
+  },
+  {
+    "label": "addDecimalStrings simple",
+    "op": "addDecimalStrings",
+    "args": [
+      "0.1",
+      "0.2"
+    ],
+    "expected": "0.3"
+  },
+  {
+    "label": "addDecimalStrings mixed scale",
+    "op": "addDecimalStrings",
+    "args": [
+      "1",
+      "0.001"
+    ],
+    "expected": "1.001"
+  },
+  {
+    "label": "subtractDecimalStrings simple",
+    "op": "subtractDecimalStrings",
+    "args": [
+      "10",
+      "25"
+    ],
+    "expected": "-15"
+  },
+  {
+    "label": "subtractDecimalStrings precision",
+    "op": "subtractDecimalStrings",
+    "args": [
+      "1.000001",
+      "0.000001"
+    ],
+    "expected": "1.000000"
+  },
+  {
+    "label": "multiplyDecimalUnits simple",
+    "op": "multiplyDecimalUnits",
+    "args": [
+      {
+        "units": "10",
+        "scale": 1
+      },
+      {
+        "units": "20",
+        "scale": 1
+      }
+    ],
+    "expected": {
+      "units": "200",
+      "scale": 2
+    }
+  },
+  {
+    "label": "multiplyDecimalUnits zero scale",
+    "op": "multiplyDecimalUnits",
+    "args": [
+      {
+        "units": "5",
+        "scale": 0
+      },
+      {
+        "units": "5",
+        "scale": 0
+      }
+    ],
+    "expected": {
+      "units": "25",
+      "scale": 0
+    }
+  },
+  {
+    "label": "divideDecimalUnits simple",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "10",
+        "scale": 0
+      },
+      {
+        "units": "3",
+        "scale": 0
+      },
+      2
+    ],
+    "expected": "333"
+  },
+  {
+    "label": "divideDecimalUnits negative",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "-10",
+        "scale": 0
+      },
+      {
+        "units": "3",
+        "scale": 0
+      },
+      2
+    ],
+    "expected": "-333"
+  },
+  {
+    "label": "toUnitsAtScale exact",
+    "op": "toUnitsAtScale",
+    "args": [
+      "1.5",
+      2
+    ],
+    "expected": "150"
+  },
+  {
+    "label": "toUnitsAtScale pad",
+    "op": "toUnitsAtScale",
+    "args": [
+      "1",
+      6
+    ],
+    "expected": "1000000"
+  },
+  {
+    "label": "toUnitsAtScale trim",
+    "op": "toUnitsAtScale",
+    "args": [
+      "1.000000",
+      2
+    ],
+    "expected": "100"
+  },
+  {
+    "label": "near storage bound with carry",
+    "op": "addDecimalStrings",
+    "args": [
+      "99999999999998.999999",
+      "0.000001"
+    ],
+    "expected": "99999999999999.000000"
+  },
+  {
+    "label": "opposite signs at the working scale",
+    "op": "subtractDecimalStrings",
+    "args": [
+      "0",
+      "0.000000000001"
+    ],
+    "expected": "-0.000000000001"
+  }
+]
