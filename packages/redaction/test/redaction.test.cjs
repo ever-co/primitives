@@ -7,9 +7,9 @@ const {
 } = require('../dist/index.cjs');
 const cases = require('../../../spec/redaction/vectors/records.json');
 
-test.each(cases.headers)('header %#', ({ input, expected }) => {
+test.each(cases.headers)('header %#', ({ input, extra, expected }) => {
   const snapshot = structuredClone(input);
-  expect(redactHeaders(input)).toEqual(expected);
+  expect(redactHeaders(input, extra)).toEqual(expected);
   expect(input).toEqual(snapshot);
 });
 test.each(cases.bodies)('body %#', ({ input, expected }) => {
@@ -26,6 +26,15 @@ test.each(cases.text)('conservative match %#', ({ input, cleaned, redactions }) 
 });
 test.each(cases.urls)('recorded address %#', ({ input, expected }) => {
   expect(redactSecretUrl(input)).toBe(expected);
+});
+test.each(cases.diagnostics)('diagnostic %#', ({ input, expected }) => {
+  expect(redactErrorText(input)).toBe(expected);
+});
+test.each(cases.values)('metadata %#', ({ input, expected }) => {
+  expect(redactSecretValue(input)).toBe(expected);
+});
+test.each(cases.scan)('normalized offsets %#', ({ input, index }) => {
+  expect(scanForSecrets(input)).toEqual([{ pattern: 'generic', matched: '…', index }]);
 });
 test.each(cases.preserve)('unchanged text %#', input => {
   expect(redactSecrets(input)).toEqual({ cleaned: input, redactions: 0 });
