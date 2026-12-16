@@ -708,6 +708,13 @@
       ],
       "lookup": "shop.example.org",
       "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://[::ffff:8.8.8.8]/",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": null
     }
   ]
 }

@@ -31,6 +31,7 @@ test.each(targets)('policy %#', async ({ raw, options, answers, lookup, code }) 
     expect(result.hostname).toBe(lookup);
     expect(result.addresses).toEqual(answers);
   } else {
+    expect(result.hostname).toBe(url.hostname.replace(/^\[|\]$/g, ''));
     expect(result.addresses).toEqual([{ address: result.hostname, family: result.hostname.includes(':') ? 6 : 4 }]);
   }
 });
