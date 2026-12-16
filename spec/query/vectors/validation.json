@@ -1,0 +1,305 @@
+[
+  {
+    "params": {
+      "page": {
+        "limit": 0.2
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": 1.9
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": "12abc"
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": "2.1"
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": "1e2"
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": [
+          20
+        ]
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "limit": 9007199254740992
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": "null"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": "null"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": "[]"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": "[]"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": "false"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": "false"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "page": {
+        "after": "a",
+        "before": "b"
+      }
+    },
+    "error": "QUERY_PAGE_LIMIT_EXCEEDED"
+  },
+  {
+    "params": {
+      "page": {
+        "after": 100
+      }
+    },
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "params": {
+      "resource": "sibling"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "sort": {
+        "field": "id",
+        "direction": "DOWN"
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "sort": {
+        "field": "-id",
+        "direction": "ASC"
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "sort": [
+        "id",
+        5
+      ]
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "sort": "+"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "fields": "customer..name"
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": {
+        ".name": 1
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "fields": false
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "q": 42
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": {
+        "quantity": {
+          "eq": " "
+        }
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": {
+        "name": {
+          "eq": [
+            "x"
+          ]
+        }
+      }
+    },
+    "error": "VALIDATION_FAILED"
+  },
+  {
+    "params": {
+      "filter": {
+        "amount": {
+          "eq": 9007199254740992
+        }
+      }
+    },
+    "error": "VALIDATION_MONEY_PRECISION"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "eq": "2025-01-01T22:00:00"
+        }
+      }
+    },
+    "error": "VALIDATION_INVALID_DATE_RANGE"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "eq": "2025-01-01T24:00:00Z"
+        }
+      }
+    },
+    "error": "VALIDATION_INVALID_DATE_RANGE"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "eq": "2025-01-01T12:00:00.1234Z"
+        }
+      }
+    },
+    "error": "VALIDATION_INVALID_DATE_RANGE"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "eq": "2025-01-01T12:00:00+24:00"
+        }
+      }
+    },
+    "error": "VALIDATION_INVALID_DATE_RANGE"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "between": [
+            "2026-02-28T23:00:00Z",
+            "2026-03-01T01:00:00+03:00"
+          ]
+        }
+      }
+    },
+    "error": "VALIDATION_INVALID_DATE_RANGE"
+  },
+  {
+    "params": {
+      "filter": {
+        "placedAt": {
+          "between": [
+            "2026-03-01T01:00:00+03:00",
+            "2026-02-28T23:00:00Z"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "resource": "sample",
+      "sort": [
+        {
+          "field": "createdAt",
+          "direction": "DESC"
+        }
+      ],
+      "page": {
+        "mode": "OFFSET",
+        "number": 1,
+        "limit": 20
+      },
+      "expand": [],
+      "withDeleted": false,
+      "context": {},
+      "legacy": false,
+      "filter": {
+        "kind": "condition",
+        "path": [
+          "placedAt"
+        ],
+        "op": "between",
+        "value": [
+          "2026-03-01T01:00:00+03:00",
+          "2026-02-28T23:00:00Z"
+        ]
+      }
+    },
+    "skip": 0
+  }
+]

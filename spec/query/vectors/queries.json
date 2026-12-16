@@ -1,0 +1,2114 @@
+{
+  "schema": {
+    "resource": "sample",
+    "filterable": [
+      "id",
+      "name",
+      "status",
+      "quantity",
+      "amount",
+      "placedAt",
+      "isActive",
+      "attributes",
+      "customer.name",
+      "customer.contactType"
+    ],
+    "sortable": [
+      "id",
+      "createdAt",
+      "name",
+      "amount",
+      "customer.name"
+    ],
+    "selectable": [
+      "id",
+      "name",
+      "status",
+      "customer.name",
+      "lines.sku",
+      "lines.quantity"
+    ],
+    "expandable": [
+      "customer",
+      "lines",
+      "lines.variant"
+    ],
+    "searchable": [
+      "name"
+    ],
+    "defaultSort": [
+      "-createdAt"
+    ],
+    "defaultPageSize": 20,
+    "maxPageSize": 80,
+    "kinds": {
+      "id": "ID",
+      "name": "STRING",
+      "status": "ENUM",
+      "quantity": "NUMBER",
+      "amount": "DECIMAL",
+      "placedAt": "DATE",
+      "isActive": "BOOLEAN",
+      "attributes": "JSON",
+      "customer.name": "STRING",
+      "customer.contactType": "STRING"
+    }
+  },
+  "cases": [
+    {
+      "params": {
+        "filter": {
+          "status": {
+            "eq": "ACTIVE"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "status"
+          ],
+          "op": "eq",
+          "value": "ACTIVE"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "status": {
+            "in": "ACTIVE,PENDING"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "status"
+          ],
+          "op": "in",
+          "value": [
+            "ACTIVE",
+            "PENDING"
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "status": {
+            "in": []
+          }
+        }
+      },
+      "error": "VALIDATION_INVALID_ENUM"
+    },
+    {
+      "params": {
+        "filter": {
+          "amount": {
+            "between": [
+              "10.00",
+              "50.00"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "amount"
+          ],
+          "op": "between",
+          "value": [
+            "10.00",
+            "50.00"
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "amount": {
+            "between": [
+              "50.00",
+              "10.00"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "amount"
+          ],
+          "op": "between",
+          "value": [
+            "50.00",
+            "10.00"
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "amount": {
+            "eq": 10.5
+          }
+        }
+      },
+      "error": "VALIDATION_MONEY_PRECISION"
+    },
+    {
+      "params": {
+        "filter": {
+          "placedAt": {
+            "eq": "2026-02-31"
+          }
+        }
+      },
+      "error": "VALIDATION_INVALID_DATE_RANGE"
+    },
+    {
+      "params": {
+        "filter": {
+          "placedAt": {
+            "gte": "2026-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "placedAt"
+          ],
+          "op": "gte",
+          "value": "2026-01-01T00:00:00Z"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "isActive": {
+            "eq": "true"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "isActive"
+          ],
+          "op": "eq",
+          "value": true
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "isActive": {
+            "eq": "yes"
+          }
+        }
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "filter": {
+          "name": {
+            "like": "%test%"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "name"
+          ],
+          "op": "like",
+          "value": "%test%"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "name": {
+            "gt": "A"
+          }
+        }
+      },
+      "error": "QUERY_UNSUPPORTED_OPERATOR"
+    },
+    {
+      "params": {
+        "filter": {
+          "customer.name": {
+            "eq": "Acme Corp"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "customer",
+            "name"
+          ],
+          "op": "eq",
+          "value": "Acme Corp"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "unknownField": {
+            "eq": "value"
+          }
+        }
+      },
+      "error": "QUERY_UNKNOWN_FILTER_FIELD"
+    },
+    {
+      "params": {
+        "filter": {
+          "$or": [
+            {
+              "status": {
+                "eq": "ACTIVE"
+              }
+            },
+            {
+              "status": {
+                "eq": "PENDING"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "or",
+          "children": [
+            {
+              "kind": "condition",
+              "path": [
+                "status"
+              ],
+              "op": "eq",
+              "value": "ACTIVE"
+            },
+            {
+              "kind": "condition",
+              "path": [
+                "status"
+              ],
+              "op": "eq",
+              "value": "PENDING"
+            }
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": "-createdAt"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": "name,-amount"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "name",
+            "direction": "ASC"
+          },
+          {
+            "field": "amount",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": [
+          "-id",
+          "customer.name"
+        ]
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "id",
+            "direction": "DESC"
+          },
+          {
+            "field": "customer.name",
+            "direction": "ASC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": [
+          {
+            "field": "status",
+            "direction": "DESC"
+          }
+        ]
+      },
+      "error": "QUERY_SORT_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "sort": {
+          "0": "-placedAt",
+          "1": "isActive"
+        }
+      },
+      "error": "QUERY_SORT_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "sort": ""
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": null
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": "id,id,name"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "id",
+            "direction": "ASC"
+          },
+          {
+            "field": "id",
+            "direction": "ASC"
+          },
+          {
+            "field": "name",
+            "direction": "ASC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": "-name,-name"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "name",
+            "direction": "DESC"
+          },
+          {
+            "field": "name",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "sort": "unknownField"
+      },
+      "error": "QUERY_SORT_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "sort": "-lines.sku"
+      },
+      "error": "QUERY_SORT_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "sort": "customer.contactType"
+      },
+      "error": "QUERY_SORT_NOT_ALLOWED"
+    },
+    {
+      "params": {},
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {}
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "limit": 10
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 10
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "number": 1,
+          "limit": 10
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 10
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "number": 2,
+          "limit": 10
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 2,
+          "limit": 10
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 10
+    },
+    {
+      "params": {
+        "page": {
+          "after": "cursor_value"
+        }
+      },
+      "error": "QUERY_CURSOR_INVALID"
+    },
+    {
+      "params": {
+        "page": {
+          "before": "cursor_value"
+        }
+      },
+      "error": "QUERY_CURSOR_INVALID"
+    },
+    {
+      "params": {
+        "page": {
+          "limit": 80
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 80
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "limit": 81
+        }
+      },
+      "error": "QUERY_PAGE_LIMIT_EXCEEDED"
+    },
+    {
+      "params": {
+        "page": {
+          "limit": 0
+        }
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "page": {
+          "limit": -1
+        }
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "page": {
+          "number": 0
+        }
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "page": {
+          "number": -1
+        }
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "page": {
+          "number": 1,
+          "after": "cursor_value"
+        }
+      },
+      "error": "QUERY_PAGE_LIMIT_EXCEEDED"
+    },
+    {
+      "params": {
+        "page": {
+          "number": 1,
+          "before": "cursor_value"
+        }
+      },
+      "error": "QUERY_PAGE_LIMIT_EXCEEDED"
+    },
+    {
+      "params": {
+        "fields": "id,name"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "name"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": [
+          "id",
+          "name"
+        ]
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "name"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": {
+          "id": true,
+          "customer": {
+            "name": true
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "customer.name"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": "id,id,name"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "name"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": "id,,name"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "name"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": "id.name"
+      },
+      "error": "QUERY_FIELD_NOT_SELECTABLE"
+    },
+    {
+      "params": {
+        "fields": "secretField"
+      },
+      "error": "QUERY_FIELD_NOT_SELECTABLE"
+    },
+    {
+      "params": {
+        "fields": ""
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "expand": "customer,lines"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [
+          "customer",
+          "lines"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "expand": [
+          "customer",
+          "lines.variant"
+        ]
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [
+          "customer",
+          "lines.variant"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "expand": "customer.customer"
+      },
+      "error": "QUERY_EXPAND_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "expand": "unknownRelation"
+      },
+      "error": "QUERY_EXPAND_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "expand": "customer,,lines"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [
+          "customer",
+          "lines"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": "id,name",
+        "expand": "customer,lines"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "name"
+          ]
+        },
+        "expand": [
+          "customer",
+          "lines"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": "customer.name",
+        "expand": "customer"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "customer.name"
+          ]
+        },
+        "expand": [
+          "customer"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "after": "Y3JlYXRlZHwxfDU1YTYxNTZk"
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "CURSOR",
+          "limit": 20,
+          "after": "Y3JlYXRlZHwxfDU1YTYxNTZk"
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "before": "Y3JlYXRlZHwxfDU1YTYxNTZk"
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "CURSOR",
+          "limit": 20,
+          "before": "Y3JlYXRlZHwxfDU1YTYxNTZk"
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": {
+          "after": "Y3JlYXRlZHwxfDU1YTYxNTZk"
+        },
+        "sort": "name"
+      },
+      "error": "QUERY_CURSOR_SORT_MISMATCH"
+    },
+    {
+      "params": {
+        "filter": {
+          "$or": [
+            {
+              "status": "OPEN"
+            },
+            {
+              "amount": {
+                "gt": "12.0010"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "or",
+          "children": [
+            {
+              "kind": "condition",
+              "path": [
+                "status"
+              ],
+              "op": "eq",
+              "value": "OPEN"
+            },
+            {
+              "kind": "condition",
+              "path": [
+                "amount"
+              ],
+              "op": "gt",
+              "value": "12.0010"
+            }
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "$and": [
+            {
+              "quantity": {
+                "between": [
+                  1,
+                  "100"
+                ]
+              }
+            },
+            {
+              "name": {
+                "ilike": "word"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "and",
+          "children": [
+            {
+              "kind": "condition",
+              "path": [
+                "quantity"
+              ],
+              "op": "between",
+              "value": [
+                1,
+                100
+              ]
+            },
+            {
+              "kind": "condition",
+              "path": [
+                "name"
+              ],
+              "op": "ilike",
+              "value": "word"
+            }
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "customer.name": "A"
+        },
+        "fields": {
+          "id": true,
+          "lines": {
+            "sku": true
+          }
+        },
+        "expand": [
+          "lines",
+          "customer"
+        ],
+        "q": "  scope ",
+        "withDeleted": "true",
+        "context": {
+          "currency": "USD"
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "customer",
+            "name"
+          ],
+          "op": "eq",
+          "value": "A"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "id",
+            "lines.sku"
+          ]
+        },
+        "expand": [
+          "lines",
+          "customer"
+        ],
+        "q": "scope",
+        "withDeleted": true,
+        "context": {
+          "currency": "USD"
+        },
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "placedAt": {
+            "between": [
+              "2024-02-29",
+              "2025-02-28"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "placedAt"
+          ],
+          "op": "between",
+          "value": [
+            "2024-02-29",
+            "2025-02-28"
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "placedAt": {
+            "eq": "2025-02-29"
+          }
+        }
+      },
+      "error": "VALIDATION_INVALID_DATE_RANGE"
+    },
+    {
+      "params": {
+        "filter": {
+          "name": {
+            "isNull": true
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "name"
+          ],
+          "op": "isNull",
+          "value": true
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "attributes": {
+            "contains": {
+              "test": "a"
+            }
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "attributes"
+          ],
+          "op": "contains",
+          "value": {
+            "test": "a"
+          }
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "amount": {
+            "lt": 0.25
+          }
+        }
+      },
+      "error": "VALIDATION_MONEY_PRECISION"
+    },
+    {
+      "params": {
+        "filter": {
+          "isActive": {
+            "eq": "False"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "isActive"
+          ],
+          "op": "eq",
+          "value": false
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "customer.contactType": {
+            "eq": "staff"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "customer",
+            "contactType"
+          ],
+          "op": "eq",
+          "value": "staff"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "quantity": {
+            "in": "1,2,3"
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "quantity"
+          ],
+          "op": "in",
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "id": {
+            "nin": [
+              "4",
+              "5"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "id"
+          ],
+          "op": "nin",
+          "value": [
+            "4",
+            "5"
+          ]
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": {
+          "status": {
+            "eq": null
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "and",
+          "children": []
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "page": "{\"number\":3,\"limit\":5}"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 3,
+          "limit": 5
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 10
+    },
+    {
+      "params": {
+        "page": {
+          "number": "1001"
+        }
+      },
+      "error": "QUERY_PAGE_LIMIT_EXCEEDED"
+    },
+    {
+      "params": {
+        "page": {
+          "number": 1000
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1000,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 19980
+    },
+    {
+      "params": {
+        "filter": "{\"id\":\"7\"}"
+      },
+      "expected": {
+        "resource": "sample",
+        "filter": {
+          "kind": "condition",
+          "path": [
+            "id"
+          ],
+          "op": "eq",
+          "value": "7"
+        },
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "filter": "{"
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "q": "   "
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "q": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "error": "VALIDATION_FAILED"
+    },
+    {
+      "params": {
+        "q": "🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [],
+        "q": "🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚🚚",
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "expand": "lines.variant"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "expand": [
+          "lines.variant"
+        ],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "expand": "lines.customer"
+      },
+      "error": "QUERY_EXPAND_NOT_ALLOWED"
+    },
+    {
+      "params": {
+        "expand": "lines.variant.stock.location"
+      },
+      "error": "QUERY_EXPAND_DEPTH_EXCEEDED"
+    },
+    {
+      "params": {
+        "fields": "lines.sku,lines.quantity"
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "lines.sku",
+            "lines.quantity"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    },
+    {
+      "params": {
+        "fields": {
+          "lines": {
+            "sku": true,
+            "quantity": true
+          }
+        }
+      },
+      "expected": {
+        "resource": "sample",
+        "sort": [
+          {
+            "field": "createdAt",
+            "direction": "DESC"
+          }
+        ],
+        "page": {
+          "mode": "OFFSET",
+          "number": 1,
+          "limit": 20
+        },
+        "fields": {
+          "paths": [
+            "lines.sku",
+            "lines.quantity"
+          ]
+        },
+        "expand": [],
+        "withDeleted": false,
+        "context": {},
+        "legacy": false
+      },
+      "skip": 0
+    }
+  ]
+}
