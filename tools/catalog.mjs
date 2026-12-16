@@ -58,6 +58,7 @@ function generateCatalogContent(packages) {
       const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
       const storageCodec = crate.name === 'ever-crypto-envelope' && ['aes-gcm', 'base64'].includes(dep.name);
       const webhookMac = crate.name === 'ever-webhook-signature' && ['hmac', 'sha2'].includes(dep.name);
+      const otp = crate.name === 'ever-otp' && ['ctutils', 'data-encoding', 'hmac', 'sha1', 'sha2', 'zeroize'].includes(dep.name);
       const logFilter = crate.name === 'ever-redaction' && ['serde_json', 'regex', 'unicode-normalization'].includes(dep.name);
       const urlParser = crate.name === 'ever-outbound-guard' && dep.name === 'url';
       const retry = crate.name === 'ever-idempotency' && ['serde_json', 'ryu-js', 'sha2', 'time', 'url'].includes(dep.name);
@@ -65,7 +66,7 @@ function generateCatalogContent(packages) {
         || (crate.name === 'ever-recurrence' && dep.name === 'time');
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);
       const rules = ['ever-rules', 'ever-formula', 'ever-query'].includes(crate.name) && ['serde_json', 'ryu-js', 'time'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || logFilter || urlParser || retry || calendar || grammar || rules) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || urlParser || retry || calendar || grammar || rules) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +
