@@ -10,8 +10,10 @@ The parser accepts up to 4,096 UTF-16 code units and rejects unsafe integer step
 
 ## Time zones and recurrence
 
-Validate new zone names against the runtime's time zone database. Accept UTC and GMT. Reject bare abbreviations and offset strings. For older records a missing or unknown name uses UTC. Choose the earlier instant of a repeated local time. For a gap, apply the prior offset so the slot moves forward by the length of the gap. A floating date carries local calendar fields in its UTC fields. Never persist it as the execution instant.
+Validate new zone names against the runtime's time zone database. Accept UTC and GMT. Reject bare abbreviations and offset strings. For older records a missing or unknown name uses UTC with the default runtime database. When an offset provider is supplied it is authoritative for named zones. A missing offset stops the search. Use the same database release for every preview, dispatcher and worker. The pinned cases require IANA 2026f or compatible data. Choose the earlier instant of a repeated local time. For a gap, apply the prior offset so the slot moves forward by the length of the gap. A floating date carries local calendar fields in its UTC fields. Never persist it as the execution instant.
 
 A rule takes precedence over cron. The host parses rules of up to 200 characters. Preserve an explicit start or anchor the series on the original local slot at minute precision. Default absent seconds to zero, and minutes to zero when only an hour is specified. If the time of day must survive a moved slot, provide it explicitly. Enforce host resource limits on each rule evaluation. Date arithmetic cannot interrupt a blocking rule engine.
 
 [Shared vectors](vectors/schedules.json) cover calendar boundaries, parser errors, zone names, repeated hours, half-hour changes and skipped days.
+
+[Time zone checks](vectors/offsets.json) sample 418 names at noon UTC on the 15th of each month in 2026 and 2027. Calculate the SHA-256 digest in the supplied zone order, then timestamp order. Each UTF-8 line contains the zone, epoch milliseconds and signed offset in milliseconds east of UTC, separated by `|` and followed by a single LF. Use this check to qualify a host's database before enabling dispatch.

@@ -33,9 +33,21 @@ export function isIanaTimeZone(value: unknown): value is string {
   try { formatter(value); return true; } catch { return false; }
 }
 
+/** Milliseconds east of UTC, or null if the host cannot supply this offset. */
+export type OffsetSource = (zone: string, epochMilliseconds: number) => number | null;
+
 /** Return a date whose UTC fields are the local wall time. It is not the original instant. */
-export function toFloatingTime(instant: Date, zone: string): Date {
+export function toFloatingTime(instant: Date, zone: string, source?: OffsetSource): Date {
   if (!Number.isFinite(instant.getTime())) throw new DomainError('SCHEDULE_TIME_INVALID', 'Invalid date.');
+  if (source) {
+    const ms = instant.getTime();
+    const delta = source(zone, ms);
+    if (delta === null || !Number.isSafeInteger(delta) || Math.abs(delta) >= 86_400_000 ||
+        !Number.isFinite(new Date(ms + delta).getTime())) {
+      throw new DomainError('SCHEDULE_ZONE_INVALID', 'Unavailable time zone offset.');
+    }
+    return new Date(ms + delta);
+  }
   const fields: Record<string, number> = {};
   for (const part of formatter(zone).formatToParts(instant)) {
     if (part.type !== 'literal') fields[part.type] = Number(part.value);
@@ -46,34 +58,34 @@ export function toFloatingTime(instant: Date, zone: string): Date {
   return time;
 }
 
-function offset(at: number, zone: string): number {
-  return toFloatingTime(new Date(at), zone).getTime() - at;
+function offset(at: number, zone: string, source?: OffsetSource): number {
+  return toFloatingTime(new Date(at), zone, source).getTime() - at;
 }
 const day = 86_400_000;
 
 /** Use the first instant of a repeated time and the prior offset inside a gap. */
-export function fromFloatingTime(floating: Date, zone: string): Date {
+export function fromFloatingTime(floating: Date, zone: string, source?: OffsetSource): Date {
   const wall = floating.getTime();
-  const offsets = new Set([offset(wall - day, zone), offset(wall, zone), offset(wall + day, zone)]);
+  const offsets = new Set([offset(wall - day, zone, source), offset(wall, zone, source), offset(wall + day, zone, source)]);
   let earliest = Infinity;
   for (const delta of offsets) {
     const candidate = wall - delta;
-    if (candidate < earliest && offset(candidate, zone) === delta) earliest = candidate;
+    if (candidate < earliest && offset(candidate, zone, source) === delta) earliest = candidate;
   }
   return new Date(Number.isFinite(earliest) ? earliest : wall - Math.min(...offsets));
 }
 
 type Next = (cursor: Date) => Date | null;
-function zoned(next: Next, after: Date, zone: string): Date | null {
+function zoned(next: Next, after: Date, zone: string, source?: OffsetSource): Date | null {
   const ms = after.getTime();
-  const before = offset(ms - day, zone);
-  const later = offset(ms + day, zone);
-  const wall = toFloatingTime(after, zone).getTime();
+  const before = offset(ms - day, zone, source);
+  const later = offset(ms + day, zone, source);
+  const wall = toFloatingTime(after, zone, source).getTime();
   let cursor = new Date(wall - Math.max(0, later - before));
   for (let scanned = 0; scanned < 100_000; scanned++) {
     const slot = next(cursor);
     if (!slot || !(slot.getTime() > cursor.getTime())) return null;
-    const instant = fromFloatingTime(slot, zone);
+    const instant = fromFloatingTime(slot, zone, source);
     if (instant.getTime() > ms) return instant;
     cursor = slot;
   }
@@ -84,6 +96,8 @@ export interface ScheduleInput {
   from: Date;
   now?: Date | null;
   timezone?: string | null;
+  /** Pin a common database across hosts. A missing or invalid offset stops evaluation. */
+  offsetSource?: OffsetSource;
   recurrenceEndsAt?: Date | null;
   recurrenceMaxOccurrences?: number | null;
   recurrenceOccurredCount?: number;
@@ -106,10 +120,11 @@ function schedule(input: ScheduleInput, create: (anchor: Date) => Next): Date | 
   const end = input.recurrenceEndsAt?.getTime() ?? Infinity;
   if (!(end > start)) return null;
   const zone = input.timezone;
-  const local = zone && zone !== 'UTC' && zone !== 'Etc/UTC' && isIanaTimeZone(zone) ? zone : null;
+  const source = input.offsetSource;
+  const local = zone && zone !== 'UTC' && zone !== 'Etc/UTC' && (source || isIanaTimeZone(zone)) ? zone : null;
   try {
-    const next = create(local ? toFloatingTime(input.from, local) : new Date(input.from));
-    const at = local ? zoned(next, new Date(start), local) : next(new Date(start));
+    const next = create(local ? toFloatingTime(input.from, local, source) : new Date(input.from));
+    const at = local ? zoned(next, new Date(start), local, source) : next(new Date(start));
     return at && at.getTime() > start && at.getTime() <= end ? at : null;
   } catch {
     return null;

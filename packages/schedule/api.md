@@ -25,14 +25,18 @@ export declare function validateRecurrenceCron(expr: string): {
 };
 export declare const IANA_TIME_ZONE_NAME: RegExp;
 export declare function isIanaTimeZone(value: unknown): value is string;
+/** Milliseconds east of UTC, or null if the host cannot supply this offset. */
+export type OffsetSource = (zone: string, epochMilliseconds: number) => number | null;
 /** Return a date whose UTC fields are the local wall time. It is not the original instant. */
-export declare function toFloatingTime(instant: Date, zone: string): Date;
+export declare function toFloatingTime(instant: Date, zone: string, source?: OffsetSource): Date;
 /** Use the first instant of a repeated time and the prior offset inside a gap. */
-export declare function fromFloatingTime(floating: Date, zone: string): Date;
+export declare function fromFloatingTime(floating: Date, zone: string, source?: OffsetSource): Date;
 export interface ScheduleInput {
   from: Date;
   now?: Date | null;
   timezone?: string | null;
+  /** Pin a common database across hosts. A missing or invalid offset stops evaluation. */
+  offsetSource?: OffsetSource;
   recurrenceEndsAt?: Date | null;
   recurrenceMaxOccurrences?: number | null;
   recurrenceOccurredCount?: number;
@@ -106,14 +110,18 @@ export declare function validateRecurrenceCron(expr: string): {
 };
 export declare const IANA_TIME_ZONE_NAME: RegExp;
 export declare function isIanaTimeZone(value: unknown): value is string;
+/** Milliseconds east of UTC, or null if the host cannot supply this offset. */
+export type OffsetSource = (zone: string, epochMilliseconds: number) => number | null;
 /** Return a date whose UTC fields are the local wall time. It is not the original instant. */
-export declare function toFloatingTime(instant: Date, zone: string): Date;
+export declare function toFloatingTime(instant: Date, zone: string, source?: OffsetSource): Date;
 /** Use the first instant of a repeated time and the prior offset inside a gap. */
-export declare function fromFloatingTime(floating: Date, zone: string): Date;
+export declare function fromFloatingTime(floating: Date, zone: string, source?: OffsetSource): Date;
 export interface ScheduleInput {
   from: Date;
   now?: Date | null;
   timezone?: string | null;
+  /** Pin a common database across hosts. A missing or invalid offset stops evaluation. */
+  offsetSource?: OffsetSource;
   recurrenceEndsAt?: Date | null;
   recurrenceMaxOccurrences?: number | null;
   recurrenceOccurredCount?: number;

@@ -69,3 +69,11 @@ test('return readable labels only for recognized schedules', () => {
   expect(api.describeWorkCadence('weekly')).toBe('Every week');
   expect(api.describeEventDriven()).toBe('On event');
 });
+
+test.each(cases.pinned)('allow a pinned host database for $timezone at $from', ({ cron, timezone, from, next }) => {
+  const offsetSource = name => name === 'America/Havana' ? -4 * 3_600_000 : null;
+  expect(api.nextCronOccurrence({ cron, from: new Date(from), timezone, offsetSource })).toEqual(new Date(next));
+  for (const delta of [null, NaN, 0.1, 86_400_000, -86_400_000]) {
+    expect(api.nextCronOccurrence({ cron, from: new Date(from), timezone, offsetSource: () => delta })).toBeNull();
+  }
+});

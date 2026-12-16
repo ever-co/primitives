@@ -17,6 +17,6 @@ const next = nextCronOccurrence({
 
 For recurrence rules, pass your application's rule constructor to `bindRecurrence`. The host must supply a bounded, trusted implementation with a parser, a strictly advancing cursor and a text formatter. The package does not start timers, store state or install a recurrence library.
 
-Use the zone validator before saving a schedule. Previously stored unknown zones fall back to UTC at evaluation time. English descriptions are for display only. Preserve the expression when saving it.
+Use the zone validator before saving a schedule. With the default runtime database, previously stored unknown zones fall back to UTC. For previews and dispatch on different runtimes, pass `offsetSource` backed by the same time zone database release on every host. It returns signed milliseconds east of UTC for a zone and epoch millisecond, or null for unavailable data. An invalid provider result stops evaluation. English descriptions are for display only. Preserve the expression when saving it.
 
 [Scheduling contract and examples](https://github.com/ever-co/primitives/tree/develop/spec/schedule)
