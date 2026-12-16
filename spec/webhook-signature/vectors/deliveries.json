@@ -1,0 +1,884 @@
+[
+  {
+    "body": "",
+    "timestamp": 0,
+    "secrets": [
+      "key-🪻-0"
+    ],
+    "header": "t=0,v1=5879ac0b47936b2829381ee3ed0f8cf8f9733c0bcbd182c5b7f010570b196e25",
+    "checks": [
+      {
+        "secret": "key-🪻-0",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 0,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-0",
+        "now": 300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-0",
+        "now": 301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "",
+    "timestamp": 0,
+    "secrets": [
+      "key-🪻-0",
+      "X2FiYw=="
+    ],
+    "header": "t=0,v1=5879ac0b47936b2829381ee3ed0f8cf8f9733c0bcbd182c5b7f010570b196e25,v1=bc1bc6ed5bd83992daae6bdd34e4ef7db5f825c56086a0d0dd5b1d4e7b921180",
+    "checks": [
+      {
+        "secret": "key-🪻-0",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 0,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "",
+    "timestamp": 0,
+    "secrets": [
+      "key-🪻-0",
+      "X2FiYw==",
+      "former-0"
+    ],
+    "header": "t=0,v1=5879ac0b47936b2829381ee3ed0f8cf8f9733c0bcbd182c5b7f010570b196e25,v1=bc1bc6ed5bd83992daae6bdd34e4ef7db5f825c56086a0d0dd5b1d4e7b921180,v1=e8893c197642487f75a06069e0d4712ffe6ca99cc1edfaf1b715f940b06e4016",
+    "checks": [
+      {
+        "secret": "key-🪻-0",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-0",
+        "now": 0,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 0,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-0",
+        "now": 300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-0",
+        "now": 301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "{\"a\":1, \"b\":\"☃️\"}",
+    "timestamp": 1,
+    "secrets": [
+      "key-🪻-1"
+    ],
+    "header": "t=1,v1=416396ae765fb22c145f3f58dd65b897d0eeafa0f205435ff911f69ac9054f31",
+    "checks": [
+      {
+        "secret": "key-🪻-1",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-1",
+        "now": 301,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-1",
+        "now": 302,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "{\"a\":1, \"b\":\"☃️\"}",
+    "timestamp": 1,
+    "secrets": [
+      "key-🪻-1",
+      "X2FiYw=="
+    ],
+    "header": "t=1,v1=416396ae765fb22c145f3f58dd65b897d0eeafa0f205435ff911f69ac9054f31,v1=4910b23b113ea3683c5bff1dfd976b1f090ba1866826f3d5e69856c297fbe1ca",
+    "checks": [
+      {
+        "secret": "key-🪻-1",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 301,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 302,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "{\"a\":1, \"b\":\"☃️\"}",
+    "timestamp": 1,
+    "secrets": [
+      "key-🪻-1",
+      "X2FiYw==",
+      "former-1"
+    ],
+    "header": "t=1,v1=416396ae765fb22c145f3f58dd65b897d0eeafa0f205435ff911f69ac9054f31,v1=4910b23b113ea3683c5bff1dfd976b1f090ba1866826f3d5e69856c297fbe1ca,v1=0bd65ef92762dc0def3ff1ff834655d809e00efe0b429d6bc40d8f927f235541",
+    "checks": [
+      {
+        "secret": "key-🪻-1",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-1",
+        "now": 1,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-1",
+        "now": 301,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-1",
+        "now": 302,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "café\r\n雪",
+    "timestamp": 500,
+    "secrets": [
+      "key-🪻-2"
+    ],
+    "header": "t=500,v1=69ec2f64acffaa8d7ad4aca389a2bac50173328b7b62d43ddd60a7cf03a3f92e",
+    "checks": [
+      {
+        "secret": "key-🪻-2",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 500,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-2",
+        "now": 199,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-2",
+        "now": 200,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-2",
+        "now": 800,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-2",
+        "now": 801,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "café\r\n雪",
+    "timestamp": 500,
+    "secrets": [
+      "key-🪻-2",
+      "X2FiYw=="
+    ],
+    "header": "t=500,v1=69ec2f64acffaa8d7ad4aca389a2bac50173328b7b62d43ddd60a7cf03a3f92e,v1=2ab90fa00ee8d56e6e610625581eaebcb1154c9f1a59c14a471be229ad7b8b0c",
+    "checks": [
+      {
+        "secret": "key-🪻-2",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 500,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 199,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 200,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 800,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 801,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "café\r\n雪",
+    "timestamp": 500,
+    "secrets": [
+      "key-🪻-2",
+      "X2FiYw==",
+      "former-2"
+    ],
+    "header": "t=500,v1=69ec2f64acffaa8d7ad4aca389a2bac50173328b7b62d43ddd60a7cf03a3f92e,v1=2ab90fa00ee8d56e6e610625581eaebcb1154c9f1a59c14a471be229ad7b8b0c,v1=a7fc4d40486c2ba164182890786b4c7df9acd8672cfe3909dd324ad0868af438",
+    "checks": [
+      {
+        "secret": "key-🪻-2",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-2",
+        "now": 500,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 500,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-2",
+        "now": 199,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-2",
+        "now": 200,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-2",
+        "now": 800,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-2",
+        "now": 801,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "\u0000inner\n",
+    "timestamp": 1746700000,
+    "secrets": [
+      "key-🪻-3"
+    ],
+    "header": "t=1746700000,v1=378c46088787dded97fce714f3a0043ab84268dbdee1eb80bbae3b677a824433",
+    "checks": [
+      {
+        "secret": "key-🪻-3",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1746700000,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-3",
+        "now": 1746699699,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-3",
+        "now": 1746699700,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-3",
+        "now": 1746700300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-3",
+        "now": 1746700301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "\u0000inner\n",
+    "timestamp": 1746700000,
+    "secrets": [
+      "key-🪻-3",
+      "X2FiYw=="
+    ],
+    "header": "t=1746700000,v1=378c46088787dded97fce714f3a0043ab84268dbdee1eb80bbae3b677a824433,v1=424c8a65d0820dff2ef94a55c78e9437b5910c43b98cca6e6937efa4b579bf5e",
+    "checks": [
+      {
+        "secret": "key-🪻-3",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1746700000,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746699699,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746699700,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746700300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746700301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "\u0000inner\n",
+    "timestamp": 1746700000,
+    "secrets": [
+      "key-🪻-3",
+      "X2FiYw==",
+      "former-3"
+    ],
+    "header": "t=1746700000,v1=378c46088787dded97fce714f3a0043ab84268dbdee1eb80bbae3b677a824433,v1=424c8a65d0820dff2ef94a55c78e9437b5910c43b98cca6e6937efa4b579bf5e,v1=b235e54dfe8eb60ff2473d978ace1bb954fb5fd4bdfb61115d099e4d8d24cb0e",
+    "checks": [
+      {
+        "secret": "key-🪻-3",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-3",
+        "now": 1746700000,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1746700000,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-3",
+        "now": 1746699699,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-3",
+        "now": 1746699700,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-3",
+        "now": 1746700300,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-3",
+        "now": 1746700301,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "é",
+    "timestamp": 1792087200,
+    "secrets": [
+      "key-🪻-4"
+    ],
+    "header": "t=1792087200,v1=3eb5d3ff9490bb62e0c90c8293985b04001a7cf21840acdb7953b343630e53d9",
+    "checks": [
+      {
+        "secret": "key-🪻-4",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1792087200,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-4",
+        "now": 1792086899,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-4",
+        "now": 1792086900,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-4",
+        "now": 1792087500,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-4",
+        "now": 1792087501,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "é",
+    "timestamp": 1792087200,
+    "secrets": [
+      "key-🪻-4",
+      "X2FiYw=="
+    ],
+    "header": "t=1792087200,v1=3eb5d3ff9490bb62e0c90c8293985b04001a7cf21840acdb7953b343630e53d9,v1=4f50eafda3e1b6721d864e55f34ef4c20cebe8f85fd1b13839bd2e1617de3e08",
+    "checks": [
+      {
+        "secret": "key-🪻-4",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1792087200,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792086899,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792086900,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792087500,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792087501,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "é",
+    "timestamp": 1792087200,
+    "secrets": [
+      "key-🪻-4",
+      "X2FiYw==",
+      "former-4"
+    ],
+    "header": "t=1792087200,v1=3eb5d3ff9490bb62e0c90c8293985b04001a7cf21840acdb7953b343630e53d9,v1=4f50eafda3e1b6721d864e55f34ef4c20cebe8f85fd1b13839bd2e1617de3e08,v1=72e770d06cf177e76f485b505516205563560b944cf80ae160c2a8e2bc57967a",
+    "checks": [
+      {
+        "secret": "key-🪻-4",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-4",
+        "now": 1792087200,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 1792087200,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-4",
+        "now": 1792086899,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-4",
+        "now": 1792086900,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-4",
+        "now": 1792087500,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-4",
+        "now": 1792087501,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "data=a%2Bb&n=1",
+    "timestamp": 999999999999999,
+    "secrets": [
+      "key-🪻-5"
+    ],
+    "header": "t=999999999999999,v1=dff449b3dd20debad4ee0c960fc80edfbc6dca2fa864d582e2231e872a4fa8a1",
+    "checks": [
+      {
+        "secret": "key-🪻-5",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 999999999999999,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-5",
+        "now": 999999999999698,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "key-🪻-5",
+        "now": 999999999999699,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-5",
+        "now": 1000000000000299,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "key-🪻-5",
+        "now": 1000000000000300,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "data=a%2Bb&n=1",
+    "timestamp": 999999999999999,
+    "secrets": [
+      "key-🪻-5",
+      "X2FiYw=="
+    ],
+    "header": "t=999999999999999,v1=dff449b3dd20debad4ee0c960fc80edfbc6dca2fa864d582e2231e872a4fa8a1,v1=3cf58e96d6274b817db789f15e1550728ae316fa5df33b50a129ba337703d37e",
+    "checks": [
+      {
+        "secret": "key-🪻-5",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 999999999999999,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 999999999999698,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 999999999999699,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1000000000000299,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 1000000000000300,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  },
+  {
+    "body": "data=a%2Bb&n=1",
+    "timestamp": 999999999999999,
+    "secrets": [
+      "key-🪻-5",
+      "X2FiYw==",
+      "former-5"
+    ],
+    "header": "t=999999999999999,v1=dff449b3dd20debad4ee0c960fc80edfbc6dca2fa864d582e2231e872a4fa8a1,v1=3cf58e96d6274b817db789f15e1550728ae316fa5df33b50a129ba337703d37e,v1=da93c8d86637e6214dcf666b76e800754e31da8813ecd604b1b5ef0a2af22a34",
+    "checks": [
+      {
+        "secret": "key-🪻-5",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "X2FiYw==",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "former-5",
+        "now": 999999999999999,
+        "tolerance": 0,
+        "valid": true
+      },
+      {
+        "secret": "different",
+        "now": 999999999999999,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-5",
+        "now": 999999999999698,
+        "tolerance": 300,
+        "valid": false
+      },
+      {
+        "secret": "former-5",
+        "now": 999999999999699,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-5",
+        "now": 1000000000000299,
+        "tolerance": 300,
+        "valid": true
+      },
+      {
+        "secret": "former-5",
+        "now": 1000000000000300,
+        "tolerance": 300,
+        "valid": false
+      }
+    ]
+  }
+]
