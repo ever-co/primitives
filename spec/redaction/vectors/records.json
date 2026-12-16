@@ -1,0 +1,237 @@
+{
+  "headers": [
+    {
+      "input": {
+        "Authorization": "Bearer example-token",
+        "Accept": "application/json"
+      },
+      "expected": {
+        "Authorization": "[REDACTED]",
+        "Accept": "application/json"
+      }
+    },
+    {
+      "input": {
+        "authorization": "Basic example-credentials",
+        "Cookie": "session=example-id"
+      },
+      "expected": {
+        "authorization": "[REDACTED]",
+        "Cookie": "[REDACTED]"
+      }
+    },
+    {
+      "input": {
+        "X-API-KEY": "example-key-123",
+        "Accept": "text/html"
+      },
+      "expected": {
+        "X-API-KEY": "[REDACTED]",
+        "Accept": "text/html"
+      }
+    },
+    {
+      "input": {
+        "Set-Cookie": "example-cookie=value",
+        "Idempotency-Key": "example-uuid"
+      },
+      "expected": {
+        "Set-Cookie": "[REDACTED]",
+        "Idempotency-Key": "[REDACTED]"
+      }
+    },
+    {
+      "input": {
+        "Accept": "application/xml",
+        "X-Custom-Header": "example-value",
+        "Cookie": [
+          "example-session=abc",
+          "example-tracking=xyz"
+        ]
+      },
+      "expected": {
+        "Accept": "application/xml",
+        "X-Custom-Header": "example-value",
+        "Cookie": "[REDACTED]"
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "input": {
+        "id": 5,
+        "payload": [
+          {
+            "privateKey": "sample",
+            "name": "test"
+          },
+          {
+            "account": {
+              "PASSWORD": "sample"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "id": 5,
+        "payload": [
+          {
+            "privateKey": "[REDACTED]",
+            "name": "test"
+          },
+          {
+            "account": {
+              "PASSWORD": "[REDACTED]"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "agentPayment": {
+          "id": "sample"
+        },
+        "encryptedSettings": "sample",
+        "nested": [
+          {
+            "webhookSecret": "sample",
+            "value": 1
+          }
+        ]
+      },
+      "expected": {
+        "agentPayment": "[REDACTED]",
+        "encryptedSettings": "[REDACTED]",
+        "nested": [
+          {
+            "webhookSecret": "[REDACTED]",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "literals": [
+    {
+      "input": "abcdefghij",
+      "secrets": [
+        "abcd",
+        "cdefg",
+        "ghij"
+      ],
+      "expected": "[REDACTED]"
+    },
+    {
+      "input": "keep .+?. adjacentabcdwxyz",
+      "secrets": [
+        ".+?.",
+        "abcd",
+        "wxyz"
+      ],
+      "expected": "keep [REDACTED] adjacent[REDACTED][REDACTED]"
+    },
+    {
+      "input": "foo bar",
+      "secrets": [
+        "foo",
+        "",
+        "bar"
+      ],
+      "expected": "foo bar"
+    },
+    {
+      "input": "aaaaaaa",
+      "secrets": [
+        "aaaa"
+      ],
+      "expected": "[REDACTED]"
+    },
+    {
+      "input": "😀😀😀",
+      "secrets": [
+        "😀😀"
+      ],
+      "expected": "[REDACTED]"
+    },
+    {
+      "input": "日本語 日本語字",
+      "secrets": [
+        "日本語",
+        "日本語字"
+      ],
+      "expected": "日本語 [REDACTED]"
+    }
+  ],
+  "preserve": [
+    "👨‍👩‍👧‍👦",
+    "ﬁ",
+    "ＡＢＣ",
+    "Café ＴＯＫＹＯ 1️⃣",
+    "Bearer token",
+    "catalog/inside"
+  ],
+  "text": [
+    {
+      "input": "Bearer authentication",
+      "cleaned": "[redacted secret]",
+      "redactions": 1
+    },
+    {
+      "input": "Before token-1234567890 after",
+      "cleaned": "Before [redacted secret] after",
+      "redactions": 1
+    },
+    {
+      "input": "x -----BEGIN EC PRIVATE KEY-----\nexample fragment",
+      "cleaned": "x [redacted secret]",
+      "redactions": 1
+    },
+    {
+      "input": "-----BEGIN EC PRIVATE KEY-----\nfragment\n-----BEGIN RSA PRIVATE KEY-----\nexample\n-----END RSA PRIVATE KEY----- next",
+      "cleaned": "[redacted secret][redacted secret] next",
+      "redactions": 2
+    },
+    {
+      "input": "x token-1234567890‍suffix after",
+      "cleaned": "[redacted secret]",
+      "redactions": 1
+    },
+    {
+      "input": "🏡 ‍ token-1234567890",
+      "cleaned": "🏡 ‍ [redacted secret]",
+      "redactions": 1
+    },
+    {
+      "input": "😀 ｔｏｋｅｎ-1234567890 after",
+      "cleaned": "😀 [redacted secret] after",
+      "redactions": 1
+    }
+  ],
+  "urls": [
+    {
+      "input": "/dashboard?token=abc123&viewSession=xyz",
+      "expected": "/dashboard?token=[redacted]&viewSession=[redacted]"
+    },
+    {
+      "input": "/api/v1/users?VIEW_SESSION=98765&name=John",
+      "expected": "/api/v1/users?VIEW_SESSION=[redacted]&name=John"
+    },
+    {
+      "input": "/profile?token=secret123&extra=data#section",
+      "expected": "/profile?token=[redacted]&extra=data#section"
+    },
+    {
+      "input": "/search?view_session=abc&query=test",
+      "expected": "/search?view_session=[redacted]&query=test"
+    },
+    {
+      "input": "/home?TOKEN=111&VIEW_SESSION=222&path=/foo",
+      "expected": "/home?TOKEN=[redacted]&VIEW_SESSION=[redacted]&path=/foo"
+    },
+    {
+      "input": "/settings?token=pass&other=value",
+      "expected": "/settings?token=[redacted]&other=value"
+    }
+  ]
+}
