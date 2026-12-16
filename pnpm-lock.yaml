@@ -260,6 +260,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/quantity:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/query:
     dependencies:
       '@ever-co/errors':
