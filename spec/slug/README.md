@@ -2,6 +2,8 @@
 
 Addresses can outlive the system that generated them. Select a profile explicitly and store the result. A new default must never silently change old addresses.
 
+Version 0.1.0 uses Unicode 17. Test the host runtime when a browser or engine changes its Unicode tables. The workspace check compares every Unicode scalar between ASCII anchors in all five profiles. The shared vectors also cover sequences, lengths and field boundaries.
+
 ## Normalization
 
 Input is well-formed Unicode. Lowercase the whole string using locale-independent Unicode rules. Emit lowercase ASCII letters and digits, collapse each run of separators to a hyphen and remove edge separators, with the exceptions below. Ignored characters do not create a boundary. Whitespace follows ECMAScript, including U+FEFF and excluding U+0085. An empty result is valid.

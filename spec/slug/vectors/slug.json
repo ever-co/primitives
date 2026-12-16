@@ -774,5 +774,11 @@
     "op": "hash",
     "input": "ä",
     "expected": "09r3n3g"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "a\u05c8b",
+    "expected": "a-b"
   }
 ]

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/errors", "crates/ids", "crates/money", "crates/pagination"]
+members = ["crates/errors", "crates/ids", "crates/money", "crates/pagination", "crates/slug"]
 
 [workspace.package]
 edition = "2024"
@@ -14,6 +14,8 @@ base64 = { version = "0.23.1", default-features = false, features = ["std"] }
 num-bigint = "0.5.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Keep Unicode 17 parity until both runtimes can move together.
+unicode-normalization = "=0.1.25"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
