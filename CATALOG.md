@@ -34,6 +34,7 @@
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |
 | [ever-query](crates/query/README.md) | 0.1.0 | Typed query parsing, pagination, field selection and scoped resolvers | ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
+| [ever-recurrence](crates/recurrence/README.md) | 0.1.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
 | [ever-redaction](crates/redaction/README.md) | 0.1.0 | Local masking for JSON records, diagnostic messages and URL metadata | regex@^1.13.2, serde_json@^1, unicode-normalization@=0.1.25 |
 | [ever-regex-safety](crates/regex-safety/README.md) | 0.1.0 | Structural checks for bounded JavaScript whole-value patterns | oxc_allocator@=0.163.0, oxc_regular_expression@=0.163.0 |
 | [ever-rules](crates/rules/README.md) | 0.1.0 | Scoped rule validation, exact comparisons and complete evaluation traces | ever-money@^0.1.1, ever-regex-safety@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
