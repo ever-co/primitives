@@ -2,6 +2,7 @@
 
 | Package | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
+| [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
 | [@ever-co/ids](packages/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | @ever-co/errors@workspace:^ |
 | [@ever-co/money](packages/money/README.md) | 0.1.1 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
