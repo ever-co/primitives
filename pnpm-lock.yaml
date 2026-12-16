@@ -249,6 +249,12 @@ importers:
 
   packages/redaction: {}
 
+  packages/schedule:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/slug:
     dependencies:
       '@ever-co/errors':
