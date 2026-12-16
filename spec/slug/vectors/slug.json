@@ -1,0 +1,778 @@
+[
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Hello World",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Hello   World",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "  Hello World  ",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Hello, World!",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Section_1 Hello",
+    "expected": "section_1-hello"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Café",
+    "expected": "cafe"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "naïve résumé",
+    "expected": "naive-resume"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "a -- b",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "hello -- world",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "!!!@@@###",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Hello\tWorld\nFoo",
+    "expected": "hello-world-foo"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "foo_bar_baz",
+    "expected": "foo_bar_baz"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "  --Hello--World--  ",
+    "expected": "-hello-world-"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "Ünïcödé Tëst",
+    "expected": "unicode-test"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "a   b   c",
+    "expected": "a-b-c"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "123 456",
+    "expected": "123-456"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "test@#$%test",
+    "expected": "testtest"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "   ",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "A_B C-D E",
+    "expected": "a_b-c-d-e"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Café & Crème Guide",
+    "expected": "cafe-creme-guide"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Инструменты ИИ",
+    "expected": "instrumenty-ii"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Каталог інструментів",
+    "expected": "katalog-instrumentiv"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Οδηγός",
+    "expected": "odigos"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "远程团队工具",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "أدوات الذكاء الاصطناعي",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "כלי בינה מלאכותית",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "एआई उपकरण",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "เครื่องมือ AI",
+    "expected": "ai"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "원격 근무 도구",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "My Work 2",
+    "expected": "my-work-2"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "--a--b--",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "!!!",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "😀😀😀",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "word word word",
+    "expected": "word-word-word"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "  Hello-World  ",
+    "expected": "hello-world"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "foo_bar-baz",
+    "expected": "foobar-baz"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "café--naïve",
+    "expected": "caf-nave"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "A1-B2_C3!D4",
+    "expected": "a1-b2c3d4"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "  --   --  ",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "Test-Case_123.",
+    "expected": "test-case123"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "alice",
+    "expected": "alice"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "ALICE",
+    "expected": "alice"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "AliceBob",
+    "expected": "alicebob"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "user123",
+    "expected": "user123"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "user.name",
+    "expected": "user-name"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "user@example.com",
+    "expected": "user-example-com"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "first last",
+    "expected": "first-last"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "first_last",
+    "expected": "first-last"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "café",
+    "expected": "caf"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "---user",
+    "expected": "user"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "user---",
+    "expected": "user"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!!!",
+    "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "user@domain.co.uk",
+    "expected": "user-domain-co-uk"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "---A_B.c Café--",
+    "expected": "-a_bc-cafe-"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "---A_B.c Café--",
+    "expected": "abc-caf"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "---A_B.c Café--",
+    "expected": "a-bc-caf"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "---A_B.c Café--",
+    "expected": "a-b-c-caf"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "---A_B.c Café--",
+    "expected": "a-b-c-cafe"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "İı_ﬁ-ß Σ",
+    "expected": "i_fi-"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "İı_ﬁ-ß Σ",
+    "expected": "i"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "İı_ﬁ-ß Σ",
+    "expected": "i"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "İı_ﬁ-ß Σ",
+    "expected": "i"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "İı_ﬁ-ß Σ",
+    "expected": "i-fi-s"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "x\\y...z",
+    "expected": "xyz"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "x\\y...z",
+    "expected": "xyz"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "x\\y...z",
+    "expected": "xyz"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "x\\y...z",
+    "expected": "x-y-z"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "x\\y...z",
+    "expected": "x-y-z"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "　a\t_\n b -- ",
+    "expected": "a-_-b-"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "　a\t_\n b -- ",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "　a\t_\n b -- ",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "　a\t_\n b -- ",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "　a\t_\n b -- ",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "💛 _ A_雪B",
+    "expected": "-_-a_b"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "💛 _ A_雪B",
+    "expected": "ab"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "💛 _ A_雪B",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "💛 _ A_雪B",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "💛 _ A_雪B",
+    "expected": "a-b"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "ab﻿cdef",
+    "expected": "ab-cdef"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "ab﻿cdef",
+    "expected": "ab-cdef"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "ab﻿cdef",
+    "expected": "ab-cdef"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "ab﻿cdef",
+    "expected": "ab-cd-ef"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "ab﻿cdef",
+    "expected": "ab-cd-ef"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "𝐀 Ｈｅｌｌｏ 🙂",
+    "expected": "a-hello-"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "𝐀 Ｈｅｌｌｏ 🙂",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "𝐀 Ｈｅｌｌｏ 🙂",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "𝐀 Ｈｅｌｌｏ 🙂",
+    "expected": ""
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "𝐀 Ｈｅｌｌｏ 🙂",
+    "expected": "a-hello"
+  },
+  {
+    "op": "normalize",
+    "profile": "fold",
+    "input": "a—b_x-y/z",
+    "expected": "ab_x-yz"
+  },
+  {
+    "op": "normalize",
+    "profile": "compact",
+    "input": "a—b_x-y/z",
+    "expected": "abx-yz"
+  },
+  {
+    "op": "normalize",
+    "profile": "separated",
+    "input": "a—b_x-y/z",
+    "expected": "ab-x-yz"
+  },
+  {
+    "op": "normalize",
+    "profile": "identifier",
+    "input": "a—b_x-y/z",
+    "expected": "a-b-x-y-z"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "a—b_x-y/z",
+    "expected": "a-b-x-y-z"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Проєкт ьтест",
+    "expected": "proyekt-test"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Фёдор Йын Їжак",
+    "expected": "fedor-iyn-izhak"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Θεός Ψωμί",
+    "expected": "theos-psomi"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "aьb",
+    "expected": "ab"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "ĳ–Æøß¾",
+    "expected": "ij-3-4"
+  },
+  {
+    "op": "normalize",
+    "profile": "international",
+    "input": "Жёлтый",
+    "expected": "zheltyi"
+  },
+  {
+    "op": "check",
+    "input": "a",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "too_short"
+  },
+  {
+    "op": "check",
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "too_long"
+  },
+  {
+    "op": "check",
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": null
+  },
+  {
+    "op": "check",
+    "input": "x_y",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "character"
+  },
+  {
+    "op": "check",
+    "input": "a--b",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "repeated"
+  },
+  {
+    "op": "check",
+    "input": "-a-",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "edge"
+  },
+  {
+    "op": "check",
+    "input": "--",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "edge"
+  },
+  {
+    "op": "check",
+    "input": "-A",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "character"
+  },
+  {
+    "op": "check",
+    "input": "hello-world",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": null
+  },
+  {
+    "op": "check",
+    "input": "a-b-c-2026",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": null
+  },
+  {
+    "op": "check",
+    "input": "456",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": null
+  },
+  {
+    "op": "check",
+    "input": "🌍",
+    "minLength": 2,
+    "maxLength": 50,
+    "expected": "character"
+  },
+  {
+    "op": "truncate",
+    "input": "a-blog-about-indie-game-dev-and-tooling-for-small-teams",
+    "maxLength": 40,
+    "expected": "a-blog-about-indie-game-dev-and-tooling"
+  },
+  {
+    "op": "truncate",
+    "input": "x-1",
+    "maxLength": 2,
+    "expected": "x"
+  },
+  {
+    "op": "truncate",
+    "input": "",
+    "maxLength": 1,
+    "expected": ""
+  },
+  {
+    "op": "truncate",
+    "input": "abc",
+    "maxLength": 5,
+    "expected": "abc"
+  },
+  {
+    "op": "truncate",
+    "input": "a-1",
+    "maxLength": 3,
+    "expected": "a-1"
+  },
+  {
+    "op": "hash",
+    "input": "远程团队工具",
+    "expected": "0fyjqvb"
+  },
+  {
+    "op": "hash",
+    "input": "😀",
+    "expected": "01r2uqn"
+  },
+  {
+    "op": "hash",
+    "input": "☃",
+    "expected": "01q99yq"
+  },
+  {
+    "op": "hash",
+    "input": "hello",
+    "expected": "0m3bicr"
+  },
+  {
+    "op": "hash",
+    "input": "",
+    "expected": "0ztntfp"
+  },
+  {
+    "op": "hash",
+    "input": "日本語",
+    "expected": "0nbamha"
+  },
+  {
+    "op": "hash",
+    "input": "مرحبا",
+    "expected": "1gpxq7n"
+  },
+  {
+    "op": "hash",
+    "input": "💙🌿",
+    "expected": "12p3apd"
+  },
+  {
+    "op": "hash",
+    "input": "ä",
+    "expected": "0qxckc3"
+  },
+  {
+    "op": "hash",
+    "input": "ä",
+    "expected": "09r3n3g"
+  }
+]

@@ -227,6 +227,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/slug:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
 packages:
 
   '@babel/code-frame@7.29.17':
