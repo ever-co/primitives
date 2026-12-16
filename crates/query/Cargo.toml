@@ -1,0 +1,19 @@
+[package]
+name = "ever-query"
+version = "0.1.0"
+description = "Typed query parsing, pagination, field selection and scoped resolvers"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-pagination = { path = "../pagination", version = "0.1.0" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip", "preserve_order"] }
+ryu-js.workspace = true
+time.workspace = true

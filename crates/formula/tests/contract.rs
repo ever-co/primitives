@@ -23,6 +23,10 @@ fn syntax_and_offsets() -> Result<(), serde_json::Error> {
         corpus.push([tokens, ast]);
     }
     assert_eq!(corpus.len(), 399);
+    // The wire digest sorts object keys even when another crate enables preserve_order.
+    for value in corpus.iter_mut().flatten() {
+        value.sort_all_objects();
+    }
     let hash = Sha256::digest(serde_json::to_vec(&corpus)?);
     let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(Value::String(hex), examples["syntaxSha256"]);

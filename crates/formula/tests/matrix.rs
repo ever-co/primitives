@@ -75,10 +75,13 @@ fn operator_matrix() -> Result<(), Box<dyn std::error::Error>> {
     let schema = Type::from_schema(&input["schema"]).ok_or("schema")?;
     let sources = matrix.sources();
     assert_eq!(sources.len(), matrix.total);
-    let results = sources
+    let mut results = sources
         .iter()
         .map(|s| outcome(s, &schema, &input))
         .collect::<Result<Vec<_>, _>>()?;
+    for value in &mut results {
+        value.sort_all_objects();
+    }
     let hash = Sha256::digest(serde_json::to_vec(&results)?);
     let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(hex, matrix.sha256);
