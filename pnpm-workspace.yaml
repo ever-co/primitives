@@ -11,3 +11,7 @@ allowBuilds:
   unrs-resolver: true
   esbuild: true
   '@swc/core': true
+overrides:
+  # Pin the tested glob API while coverage and test tools still request older major versions.
+  'glob@<15.0.5': 15.0.5
+  'minimatch@<11.0.13': 11.0.13
