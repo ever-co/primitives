@@ -233,6 +233,8 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/redaction: {}
+
   packages/slug:
     dependencies:
       '@ever-co/errors':
