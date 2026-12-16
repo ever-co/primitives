@@ -58,7 +58,8 @@ function generateCatalogContent(packages) {
       const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
       const storageCodec = crate.name === 'ever-crypto-envelope' && ['aes-gcm', 'base64'].includes(dep.name);
       const webhookMac = crate.name === 'ever-webhook-signature' && ['hmac', 'sha2'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const logFilter = crate.name === 'ever-redaction' && ['serde_json', 'regex', 'unicode-normalization'].includes(dep.name);
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || logFilter) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +

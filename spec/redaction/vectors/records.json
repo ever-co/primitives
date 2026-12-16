@@ -54,6 +54,53 @@
         "X-Custom-Header": "example-value",
         "Cookie": "[REDACTED]"
       }
+    },
+    {
+      "input": {
+        "authorization": "Bearer abc123",
+        "x-api-key": [
+          "key1",
+          "key2"
+        ],
+        "content-type": "application/json"
+      },
+      "extra": [],
+      "expected": {
+        "authorization": "[REDACTED]",
+        "x-api-key": "[REDACTED]",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "input": {
+        "cookie": "session=xyz",
+        "custom-secret-header": "value123",
+        "user-agent": "test-agent"
+      },
+      "extra": [
+        "custom-secret-header"
+      ],
+      "expected": {
+        "cookie": "[REDACTED]",
+        "custom-secret-header": "[REDACTED]",
+        "user-agent": "test-agent"
+      }
+    },
+    {
+      "input": {
+        "x-github-token": [
+          "token-a",
+          "token-b"
+        ],
+        "idempotency-key": "idem-123",
+        "accept": "text/html"
+      },
+      "extra": [],
+      "expected": {
+        "x-github-token": "[REDACTED]",
+        "idempotency-key": "[REDACTED]",
+        "accept": "text/html"
+      }
     }
   ],
   "bodies": [
@@ -232,6 +279,96 @@
     {
       "input": "/settings?token=pass&other=value",
       "expected": "/settings?token=[redacted]&other=value"
+    }
+  ],
+  "scan": [
+    {
+      "input": "Hello 😀 token-1234567890 world",
+      "index": 9
+    },
+    {
+      "input": "A​B token-1234567890 C",
+      "index": 3
+    },
+    {
+      "input": "😀😀 token-1234567890 😀",
+      "index": 5
+    },
+    {
+      "input": "‍😀 ﬁ to‍ken-1234567890",
+      "index": 6
+    }
+  ],
+  "values": [
+    {
+      "input": "{\"token\":\"x\\\"y\",\"id\":4}",
+      "expected": "{\"token\":\"[redacted]\",\"id\":4}"
+    },
+    {
+      "input": "sample BeArEr a+1== next",
+      "expected": "sample BeArEr [redacted] next"
+    },
+    {
+      "input": "/share/abcdefghijklmnop?TOKEN=sample",
+      "expected": "/share/[redacted]?TOKEN=[redacted]"
+    },
+    {
+      "input": "/SHARE/abcdefghijklmnop",
+      "expected": "/SHARE/abcdefghijklmnop"
+    }
+  ],
+  "diagnostics": [
+    {
+      "input": "https://user:example@localhost/",
+      "expected": "https://***:***@localhost/"
+    },
+    {
+      "input": "123://user:example@localhost/",
+      "expected": "123://user:example@localhost/"
+    },
+    {
+      "input": "Basic example",
+      "expected": "Basic [redacted secret]"
+    },
+    {
+      "input": "invalid key …ABCD",
+      "expected": "invalid key [redacted secret]"
+    },
+    {
+      "input": "invalid key ....ABCD",
+      "expected": "invalid key ....ABCD"
+    },
+    {
+      "input": "something ***ABC",
+      "expected": "something [redacted secret]"
+    },
+    {
+      "input": "something ***abcdefghijk",
+      "expected": "something ***abcdefghijk"
+    },
+    {
+      "input": "Please check Basic credentials",
+      "expected": "Please check Basic credentials"
+    },
+    {
+      "input": "acc 0123456789abcdef0123456789abcdef",
+      "expected": "acc [redacted secret]"
+    },
+    {
+      "input": "0123456789ABCDEF1234x67890123",
+      "expected": "[redacted secret]"
+    },
+    {
+      "input": "Basicvalue",
+      "expected": "Basicvalue"
+    },
+    {
+      "input": "Basic﻿example",
+      "expected": "Basic﻿[redacted secret]"
+    },
+    {
+      "input": "missing key sk-test***xyz",
+      "expected": "missing key [redacted secret]"
     }
   ]
 }
