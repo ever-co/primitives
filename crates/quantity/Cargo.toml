@@ -1,0 +1,15 @@
+[package]
+name = "ever-quantity"
+version = "0.1.0"
+description = "Exact base units and checked stock changes"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
