@@ -1,0 +1,303 @@
+[
+  {
+    "op": "row",
+    "sortValue": "2026-03-01T10:15:00Z",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "sort": [
+      {
+        "field": "createdAt",
+        "direction": "DESC"
+      },
+      {
+        "field": "id",
+        "direction": "DESC"
+      }
+    ],
+    "cursor": "MjAyNi0wMy0wMVQxMDoxNTowMFp8NmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwfDMwY2RiM2Q3",
+    "fingerprint": "30cdb3d7"
+  },
+  {
+    "op": "row",
+    "sortValue": "a|b",
+    "id": "row%7C|x",
+    "sort": [
+      {
+        "field": "name",
+        "direction": "ASC"
+      }
+    ],
+    "cursor": "YSU3Q2J8cm93JTI1N0MlN0N4fDhkMzliZGU2",
+    "fingerprint": "8d39bde6"
+  },
+  {
+    "op": "row",
+    "sortValue": "%25%7C",
+    "id": "%",
+    "sort": [],
+    "cursor": "JTI1MjUlMjU3Q3wlMjV8MDAwMDAwMDA",
+    "fingerprint": "00000000"
+  },
+  {
+    "op": "row",
+    "sortValue": "",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "cursor": "fDZiMWUwZjJhLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMA"
+  },
+  {
+    "op": "row",
+    "sortValue": "👩‍💻",
+    "id": "雪",
+    "sort": [
+      {
+        "field": "a🌿",
+        "direction": "ASC"
+      }
+    ],
+    "cursor": "8J-RqeKAjfCfkrt86ZuqfGQ1OGRiMDlk",
+    "fingerprint": "d58db09d"
+  },
+  {
+    "op": "row",
+    "sortValue": "﻿x",
+    "id": "a",
+    "cursor": "77u_eHxh"
+  },
+  {
+    "op": "row",
+    "sortValue": "é",
+    "id": "é",
+    "cursor": "ZcyBfMOp"
+  },
+  {
+    "op": "row",
+    "sortValue": "a\nb",
+    "id": "b",
+    "cursor": "YQpifGI"
+  },
+  {
+    "op": "row",
+    "sortValue": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "id": "i",
+    "cursor": "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHxp"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.001",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEiLCJpIjoiNmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwIn0"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.001001",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiNmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwIn0"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2024-02-29 23:59:59.999999",
+    "id": "6b1e0f2a-0000-4000-8000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNC0wMi0yOSAyMzo1OTo1OS45OTk5OTkiLCJpIjoiNmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwIn0"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2000-02-29 00:00:00.0",
+    "id": "6B1E0F2A-0000-4000-8000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAwMC0wMi0yOSAwMDowMDowMC4wIiwiaSI6IjZCMUUwRjJBLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMCJ9"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": null,
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "not base64 !!",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "YQ==",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "A",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "_3xp",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "dnxhfHh8eA",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "b25seQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "ZW1wdHl8",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "YmFkJXp6fDE",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "cG9zfGlkfA",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "cG9zfGlkfDEyMzQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "cG9zfGlkfEZGRkZGRkZG",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "dnxi=",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidRow",
+    "cursor": "YXxpfDAwMDAwMDAB",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "MjAyNi0wMy0wMVQxMDoxNTowMFp8NmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwfDMwY2RiM2Q3",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "e30",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "bnVsbA",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "W10",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxfQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoyLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMCIsImkiOiJ4In0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMVQxMDoxNTowMFoiLCJpIjoiNmIxZTBmMmEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAwIn0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMTkwMC0wMi0yOSAwMDowMDowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMS0wMCAwMDowMDowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wNC0zMSAwMDowMDowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0xMi0wMSAyNDowMDowMCIsImkiOiI2YjFlMGYyYS0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDAifQ",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4xMjM0NTY3IiwiaSI6IjZiMWUwZjJhLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMCJ9",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "limit",
+    "limit": null,
+    "expected": 200
+  },
+  {
+    "op": "limit",
+    "limit": -17,
+    "expected": 1
+  },
+  {
+    "op": "limit",
+    "limit": 0,
+    "expected": 1
+  },
+  {
+    "op": "limit",
+    "limit": 1,
+    "expected": 1
+  },
+  {
+    "op": "limit",
+    "limit": 1.999,
+    "expected": 1
+  },
+  {
+    "op": "limit",
+    "limit": 200.5,
+    "expected": 200
+  },
+  {
+    "op": "limit",
+    "limit": 500,
+    "expected": 500
+  },
+  {
+    "op": "limit",
+    "limit": 501,
+    "expected": 500
+  }
+]
