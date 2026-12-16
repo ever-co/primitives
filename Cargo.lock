@@ -159,6 +159,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-concurrency"
+version = "0.1.0"
+dependencies = [
+ "ever-errors",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-crypto-envelope"
 version = "0.1.0"
 dependencies = [
