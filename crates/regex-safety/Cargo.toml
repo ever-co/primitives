@@ -1,0 +1,19 @@
+[package]
+name = "ever-regex-safety"
+version = "0.1.0"
+description = "Structural checks for bounded JavaScript whole-value patterns"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+oxc_allocator.workspace = true
+oxc_regular_expression.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
