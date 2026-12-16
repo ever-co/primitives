@@ -1,0 +1,19 @@
+[package]
+name = "ever-slug"
+version = "0.1.0"
+description = "Explicit slug normalization, validation and stable labels"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

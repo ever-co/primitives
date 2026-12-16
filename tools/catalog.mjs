@@ -55,7 +55,8 @@ function generateCatalogContent(packages) {
     assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
       const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
+      assert((allowed.has(dep.name) || cursorCodec || slugTables) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +
