@@ -256,6 +256,15 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/query:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/pagination':
+        specifier: workspace:^
+        version: link:../pagination
+
   packages/redaction: {}
 
   packages/regex-safety: {}
