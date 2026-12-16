@@ -1,0 +1,16 @@
+[package]
+name = "ever-ids"
+version = "0.1.0"
+description = "Sortable identifiers and UUIDv4 from caller-supplied time and entropy"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
