@@ -12,6 +12,7 @@
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
 | [@ever-co/regex-safety](packages/regex-safety/README.md) | 0.1.0 | Structural checks and stable verdicts for bounded, whole-value JavaScript patterns | None |
+| [@ever-co/rules](packages/rules/README.md) | 0.1.0 | Scoped business rules, exact decimal comparisons and ordered evaluation traces | @ever-co/money@workspace:^, @ever-co/regex-safety@workspace:^ |
 | [@ever-co/schedule](packages/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence adapter | @ever-co/errors@workspace:^ |
 | [@ever-co/slug](packages/slug/README.md) | 0.1.0 | Explicit slug normalization profiles, strict validation, truncation and stable labels | @ever-co/errors@workspace:^ |
 | [@ever-co/webhook-signature](packages/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | @ever-co/errors@workspace:^ |

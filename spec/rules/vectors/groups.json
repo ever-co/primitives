@@ -1,0 +1,269 @@
+[
+  {
+    "name": "An empty set is unrestricted",
+    "rules": [],
+    "context": {},
+    "expected": {
+      "matched": true,
+      "matchedRules": [],
+      "failedRules": [],
+      "unresolvedAttributes": [],
+      "coercionFailures": []
+    }
+  },
+  {
+    "name": "Inactive rule is skipped",
+    "rules": [
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "yes",
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "id": "i",
+        "isActive": false,
+        "attribute": "missing"
+      }
+    ],
+    "context": {},
+    "expected": {
+      "matched": true,
+      "matchedRules": [],
+      "failedRules": [],
+      "unresolvedAttributes": [],
+      "coercionFailures": []
+    }
+  },
+  {
+    "name": "Explicit inactive inclusion",
+    "rules": [
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "yes",
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "id": "i",
+        "isActive": false,
+        "attribute": "missing"
+      }
+    ],
+    "context": {},
+    "includeInactive": true,
+    "expected": {
+      "matched": false,
+      "matchedRules": [],
+      "failedRules": [
+        "i"
+      ],
+      "unresolvedAttributes": [
+        "missing"
+      ],
+      "coercionFailures": []
+    }
+  },
+  {
+    "name": "Groups are alternatives with a full trace",
+    "rules": [
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "NO",
+        "isNegated": false,
+        "groupIndex": 10,
+        "priority": 0,
+        "id": "last",
+        "attribute": "x"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "OK",
+        "isNegated": false,
+        "groupIndex": 3,
+        "priority": 1,
+        "id": "early",
+        "attribute": "x"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "GTE",
+        "valueType": "DECIMAL",
+        "value": "1.01",
+        "isNegated": false,
+        "groupIndex": 3,
+        "priority": 0,
+        "id": "first",
+        "attribute": "n"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "yes",
+        "isNegated": true,
+        "groupIndex": 10,
+        "priority": 4,
+        "id": "missing",
+        "attribute": "a.b"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "BOOLEAN",
+        "value": true,
+        "isNegated": true,
+        "groupIndex": 10,
+        "priority": 5,
+        "id": "bad",
+        "attribute": "x"
+      }
+    ],
+    "context": {
+      "x": "OK",
+      "n": "1.010"
+    },
+    "expected": {
+      "matched": true,
+      "matchedRules": [
+        "first",
+        "early"
+      ],
+      "failedRules": [
+        "last",
+        "missing",
+        "bad"
+      ],
+      "unresolvedAttributes": [
+        "a.b"
+      ],
+      "coercionFailures": [
+        "x"
+      ]
+    }
+  },
+  {
+    "name": "Equal priority preserves input order",
+    "rules": [
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "YES",
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "id": "z",
+        "attribute": "x"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "hi",
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "attribute": "y"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "EQ",
+        "valueType": "STRING",
+        "value": "YES",
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "id": "a",
+        "attribute": "x"
+      }
+    ],
+    "context": {
+      "x": "YES",
+      "y": "HI"
+    },
+    "expected": {
+      "matched": false,
+      "matchedRules": [
+        "z",
+        "a"
+      ],
+      "failedRules": [
+        "y"
+      ],
+      "unresolvedAttributes": [],
+      "coercionFailures": []
+    }
+  },
+  {
+    "name": "Explicit null and unresolved are different",
+    "rules": [
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "IS_NULL",
+        "valueType": "STRING",
+        "value": null,
+        "isNegated": false,
+        "groupIndex": 0,
+        "priority": 0,
+        "attribute": "x"
+      },
+      {
+        "ownerType": "PRICE",
+        "ownerId": "row",
+        "scope": "ITEM",
+        "operator": "IS_NULL",
+        "valueType": "STRING",
+        "value": null,
+        "isNegated": true,
+        "groupIndex": 0,
+        "priority": 0,
+        "attribute": "y"
+      }
+    ],
+    "context": {
+      "x": null
+    },
+    "expected": {
+      "matched": false,
+      "matchedRules": [
+        "x"
+      ],
+      "failedRules": [
+        "y"
+      ],
+      "unresolvedAttributes": [
+        "y"
+      ],
+      "coercionFailures": []
+    }
+  }
+]

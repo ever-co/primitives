@@ -1,0 +1,8 @@
+[
+  ["STRING",["EQ","NEQ","IN","NOT_IN","CONTAINS","STARTS_WITH","ENDS_WITH","IS_NULL","MATCHES"]],
+  ["NUMBER",["EQ","NEQ","IN","NOT_IN","GT","GTE","LT","LTE","BETWEEN","IS_NULL"]],
+  ["DECIMAL",["EQ","NEQ","IN","NOT_IN","GT","GTE","LT","LTE","BETWEEN","IS_NULL"]],
+  ["BOOLEAN",["EQ","NEQ","IN","NOT_IN","IS_NULL"]],
+  ["DATE",["EQ","NEQ","IN","NOT_IN","GT","GTE","LT","LTE","BETWEEN","IS_NULL"]],
+  ["ENUM",["EQ","NEQ","IN","NOT_IN","IS_NULL"]]
+]

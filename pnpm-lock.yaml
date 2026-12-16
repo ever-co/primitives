@@ -251,6 +251,15 @@ importers:
 
   packages/regex-safety: {}
 
+  packages/rules:
+    dependencies:
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
+      '@ever-co/regex-safety':
+        specifier: workspace:^
+        version: link:../regex-safety
+
   packages/schedule:
     dependencies:
       '@ever-co/errors':

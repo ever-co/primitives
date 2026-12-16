@@ -1,0 +1,22 @@
+[
+  [{},["RULE_OWNER_REQUIRED","RULE_DEFINITION_INCOMPLETE","RULE_DEFINITION_INCOMPLETE"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"EQ","valueType":"STRING","attribute":"name","ownerId":"1","value":"test"},[]],
+  [{"ownerType":"PRICE","scope":"ORDER","operator":"EQ","valueType":"STRING","attribute":"name","ownerId":"1","value":"test"},["RULE_SCOPE_NOT_ALLOWED"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"GT","valueType":"STRING","attribute":"name","ownerId":"1","value":"test"},["RULE_OPERATOR_NOT_ALLOWED_FOR_TYPE"]],
+  [{"ownerType":"PROMOTION_ACTION","scope":"BUY","operator":"EQ","valueType":"STRING","attribute":"order.total","ownerId":"1","value":"test"},["RULE_ORDER_PATH_IN_CART_SCOPE"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"IN","valueType":"STRING","attribute":"name","ownerId":"1","value":[]},["RULE_VALUE_NOT_ARRAY"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"BETWEEN","valueType":"NUMBER","attribute":"price","ownerId":"1","value":[10,5]},["RULE_BETWEEN_INVALID"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"IS_NULL","valueType":"STRING","attribute":"name","ownerId":"1","value":"test"},["RULE_VALUE_NOT_ALLOWED"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"MATCHES","valueType":"STRING","attribute":"name","ownerId":"1","value":"(a+)+b"},["RULE_REGEX_UNSAFE"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"EQ","valueType":"DECIMAL","attribute":"price","ownerId":"1","value":"not-a-number"},["RULE_VALUE_TYPE_MISMATCH"]],
+  [{"ownerType":"PRICE","scope":"ITEM","operator":"EQ","valueType":"STRING","attribute":"","ownerId":"1","value":"test"},["RULE_DEFINITION_INCOMPLETE"]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"BETWEEN","valueType":"DECIMAL","value":["1","2"]},[]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"BETWEEN","valueType":"DECIMAL","value":["bad","2"]},["RULE_VALUE_TYPE_MISMATCH"]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"EQ","valueType":"DECIMAL","value":1},[]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"IS_NULL","valueType":"STRING","value":null},[]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"MATCHES","valueType":"STRING","value":"[A-Z]{2}"},[]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"MATCHES","valueType":"STRING","value":"["},["RULE_REGEX_UNSAFE"]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"NOT_IN","valueType":"STRING","value":false},["RULE_VALUE_NOT_ARRAY"]],
+  [{"ownerType":"PRICE","ownerId":"row","scope":"ITEM","attribute":"amount","operator":"IN","valueType":"STRING","value":"x"},["RULE_VALUE_NOT_ARRAY"]],
+  [{"ownerType":"PROMOTION_ACTION","ownerId":"row","scope":"TARGET","attribute":"commerce_cart.id","operator":"EQ","valueType":"STRING","value":"x"},["RULE_ORDER_PATH_IN_CART_SCOPE"]]
+]
