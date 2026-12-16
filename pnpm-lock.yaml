@@ -209,6 +209,12 @@ importers:
 
   packages/errors: {}
 
+  packages/ids:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/money:
     dependencies:
       '@ever-co/errors':
