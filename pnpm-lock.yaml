@@ -269,6 +269,8 @@ importers:
         specifier: workspace:^
         version: link:../pagination
 
+  packages/recurrence: {}
+
   packages/redaction: {}
 
   packages/regex-safety: {}
