@@ -1,0 +1,24 @@
+[package]
+name = "ever-rules"
+version = "0.1.0"
+description = "Scoped rule validation, exact comparisons and complete evaluation traces"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ryu-js.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+ever-money = { path = "../money", version = "0.1.1" }
+ever-regex-safety = { path = "../regex-safety", version = "0.1.0" }
+time.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+regress = { version = "0.12.0", features = ["utf16", "prohibit-unsafe"] }

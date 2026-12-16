@@ -19,3 +19,9 @@ Each [comparison row](vectors/comparisons.json) gives a condition, a context, a 
 ## Groups and traces
 
 [Group cases](vectors/groups.json) contain rules, context, optional inactive inclusion and the complete expected trace. Visit every active row in ascending group and priority order. Break ties by input order. Record the row ID when present, otherwise the attribute. A group succeeds when every member matches. A single successful group suffices. An empty active set succeeds. Preserve repeated entries in all trace lists.
+
+## Cross-runtime replay
+
+The [corpus](vectors/corpus.json) defines subjects, operands, patterns and a SHA-256 digest. Visit the operator matrix in file order. For each operator, iterate the value type's operands then all subjects. For membership and range checks use the current and next operand, wrapping at the end. Use the pattern list for MATCHES and one null operand for IS_NULL.
+
+Encode each decision as one ASCII letter. Use M for a match, F for a mismatch, U for an unresolved attribute and C for a failed conversion. Hash the concatenation without separators or a final newline. Both runners must reproduce all 14,850 decisions. Recheck the counts and digest whenever the contract changes.
