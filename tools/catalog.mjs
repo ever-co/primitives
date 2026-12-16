@@ -56,7 +56,8 @@ function generateCatalogContent(packages) {
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
       const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
       const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
-      assert((allowed.has(dep.name) || cursorCodec || slugTables) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const storageCodec = crate.name === 'ever-crypto-envelope' && ['aes-gcm', 'base64'].includes(dep.name);
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +

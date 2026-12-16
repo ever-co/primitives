@@ -1,0 +1,20 @@
+[package]
+name = "ever-crypto-envelope"
+version = "0.1.0"
+description = "Authenticated AES-256-GCM storage envelopes with explicit wire formats"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
