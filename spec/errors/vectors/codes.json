@@ -38,5 +38,33 @@
   {
     "code": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     "valid": false
+  },
+  {
+    "code": "A\u00a0B",
+    "valid": false
+  },
+  {
+    "code": "A\u200b",
+    "valid": false
+  },
+  {
+    "code": "E2_1_F",
+    "valid": true
+  },
+  {
+    "code": "E\n",
+    "valid": false
+  },
+  {
+    "code": "A\u2028",
+    "valid": false
+  },
+  {
+    "code": "\u0104",
+    "valid": false
+  },
+  {
+    "code": "A_B_",
+    "valid": false
   }
 ]

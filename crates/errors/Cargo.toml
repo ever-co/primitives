@@ -1,0 +1,18 @@
+[package]
+name = "ever-errors"
+version = "0.1.0"
+description = "Stable domain error codes and scalar JSON details"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
