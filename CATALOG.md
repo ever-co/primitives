@@ -11,4 +11,5 @@
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |
+| [ever-ids](crates/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | None |
 | [ever-money](crates/money/README.md) | 0.1.1 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
