@@ -1,0 +1,713 @@
+{
+  "addresses": [
+    {
+      "address": "1.1.1.1",
+      "family": 4
+    },
+    {
+      "address": "8.8.8.8",
+      "family": 4
+    },
+    {
+      "address": "100.63.255.255",
+      "family": 4
+    },
+    {
+      "address": "100.128.0.0",
+      "family": 4
+    },
+    {
+      "address": "172.15.255.255",
+      "family": 4
+    },
+    {
+      "address": "172.32.0.0",
+      "family": 4
+    },
+    {
+      "address": "198.17.255.255",
+      "family": 4
+    },
+    {
+      "address": "198.20.0.0",
+      "family": 4
+    },
+    {
+      "address": "223.255.255.255",
+      "family": 4
+    },
+    {
+      "address": "2606:4700:4700::1111",
+      "family": 6
+    },
+    {
+      "address": "2001:4860:4860::8888",
+      "family": 6
+    },
+    {
+      "address": "::FFFF:1.1.1.1",
+      "family": 6
+    },
+    {
+      "address": "::ffff:808:808",
+      "family": 6
+    },
+    {
+      "address": "2002:808:808::",
+      "family": 6
+    },
+    {
+      "address": "3fff:1000::",
+      "family": 6
+    },
+    {
+      "address": "2001:200::1",
+      "family": 6
+    },
+    {
+      "address": "0.0.0.0",
+      "family": null
+    },
+    {
+      "address": "0.1.2.3",
+      "family": null
+    },
+    {
+      "address": "10.255.255.255",
+      "family": null
+    },
+    {
+      "address": "100.64.0.0",
+      "family": null
+    },
+    {
+      "address": "100.127.255.255",
+      "family": null
+    },
+    {
+      "address": "127.0.0.1",
+      "family": null
+    },
+    {
+      "address": "169.254.169.254",
+      "family": null
+    },
+    {
+      "address": "172.16.0.0",
+      "family": null
+    },
+    {
+      "address": "172.31.255.255",
+      "family": null
+    },
+    {
+      "address": "192.0.0.4",
+      "family": null
+    },
+    {
+      "address": "192.0.2.1",
+      "family": null
+    },
+    {
+      "address": "192.88.99.2",
+      "family": null
+    },
+    {
+      "address": "198.18.0.0",
+      "family": null
+    },
+    {
+      "address": "198.19.255.255",
+      "family": null
+    },
+    {
+      "address": "198.51.100.1",
+      "family": null
+    },
+    {
+      "address": "203.0.113.1",
+      "family": null
+    },
+    {
+      "address": "224.0.0.1",
+      "family": null
+    },
+    {
+      "address": "255.255.255.255",
+      "family": null
+    },
+    {
+      "address": "::",
+      "family": null
+    },
+    {
+      "address": "::1",
+      "family": null
+    },
+    {
+      "address": "::ffff:127.0.0.1",
+      "family": null
+    },
+    {
+      "address": "::ffff:7f00:1",
+      "family": null
+    },
+    {
+      "address": "::ffff:0:808:808",
+      "family": null
+    },
+    {
+      "address": "::8.8.8.8",
+      "family": null
+    },
+    {
+      "address": "64:ff9b::808:808",
+      "family": null
+    },
+    {
+      "address": "100::1",
+      "family": null
+    },
+    {
+      "address": "2001:1ff::1",
+      "family": null
+    },
+    {
+      "address": "2001:db8::1",
+      "family": null
+    },
+    {
+      "address": "2002:7f00:1::1",
+      "family": null
+    },
+    {
+      "address": "3fff:fff::1",
+      "family": null
+    },
+    {
+      "address": "fc00::1",
+      "family": null
+    },
+    {
+      "address": "fdff::1",
+      "family": null
+    },
+    {
+      "address": "fe80::a",
+      "family": null
+    },
+    {
+      "address": "ff00::1",
+      "family": null
+    },
+    {
+      "address": "::ffff:01.1.1.1",
+      "family": null
+    },
+    {
+      "address": "2606:4700::1%net",
+      "family": null
+    },
+    {
+      "address": "2606::1::2",
+      "family": null
+    },
+    {
+      "address": "2606:::10",
+      "family": null
+    },
+    {
+      "address": "2606:1:2:3:4:5:6:7::",
+      "family": null
+    },
+    {
+      "address": "2606:ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "family": null
+    },
+    {
+      "address": "1.1.1.01",
+      "family": null
+    },
+    {
+      "address": "300.0.0.1",
+      "family": null
+    },
+    {
+      "address": "1.1.1.1 ",
+      "family": null
+    },
+    {
+      "address": "[2606:4700::1]",
+      "family": null
+    },
+    {
+      "address": "not-an-address",
+      "family": null
+    },
+    {
+      "address": "",
+      "family": null
+    },
+    {
+      "address": "1.1.1.1\n",
+      "family": null
+    }
+  ],
+  "targets": [
+    {
+      "raw": "",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "url",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https:/shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https:///shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https://shop.example.org\\path",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https://shop.example.org /\n",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https://[::1",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https://shop.example.org:67543",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "INVALID_URL"
+    },
+    {
+      "raw": "https://localhost",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://localhost.",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://my-app",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://example.org.local",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://example.org.internal",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://x.svc",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://host.home.arpa",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://file.onion",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://shop.test",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://metadata.goog",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://kubernetes.default",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://x.private",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://1.invalid",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://foo..org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://bad_name.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://foo.org..",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "HOST_REFUSED"
+    },
+    {
+      "raw": "https://127.0.0.1",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://[::1]",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://[::ffff:7f00:1]",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://192.0.2.10",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://u@shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "CREDENTIALS"
+    },
+    {
+      "raw": "https://u:p@shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "CREDENTIALS"
+    },
+    {
+      "raw": "https://@shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "CREDENTIALS"
+    },
+    {
+      "raw": "http://shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "UNSUPPORTED_SCHEME"
+    },
+    {
+      "raw": "ftp://shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "UNSUPPORTED_SCHEME"
+    },
+    {
+      "raw": "file://shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "UNSUPPORTED_SCHEME"
+    },
+    {
+      "raw": "https://shop.example.org:8443",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": "PORT_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org:0",
+      "options": {
+        "allowedPorts": [
+          0
+        ]
+      },
+      "answers": [],
+      "lookup": null,
+      "code": "PORT_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {
+        "allowedPorts": []
+      },
+      "answers": [],
+      "lookup": null,
+      "code": "PORT_REFUSED"
+    },
+    {
+      "raw": "https://8.8.8.8",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": null
+    },
+    {
+      "raw": "https://[2606:4700:4700::1111]",
+      "options": {},
+      "answers": [],
+      "lookup": null,
+      "code": null
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": null
+    },
+    {
+      "raw": "HTTPS://Shop.EXAMPLE.ORG./orders?x=1",
+      "options": {},
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": null
+    },
+    {
+      "raw": "https://shop.example.org:8443",
+      "options": {
+        "allowedPorts": [
+          8443
+        ]
+      },
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": null
+    },
+    {
+      "raw": "http://shop.example.org",
+      "options": {
+        "allowHttp": true
+      },
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": null
+    },
+    {
+      "raw": "https://bücher.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "xn--bcher-kva.example.org",
+      "code": null
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [],
+      "lookup": "shop.example.org",
+      "code": "RESOLUTION_FAILED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 4
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        },
+        {
+          "address": "127.0.0.1",
+          "family": 4
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "::1",
+          "family": 6
+        },
+        {
+          "address": "8.8.8.8",
+          "family": 4
+        },
+        {
+          "address": "2606:4700:4700::1111",
+          "family": 6
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": "ADDRESS_REFUSED"
+    },
+    {
+      "raw": "https://shop.example.org",
+      "options": {},
+      "answers": [
+        {
+          "address": "not-an-address",
+          "family": 4
+        }
+      ],
+      "lookup": "shop.example.org",
+      "code": "ADDRESS_REFUSED"
+    }
+  ]
+}

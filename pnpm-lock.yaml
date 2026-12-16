@@ -227,6 +227,8 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/outbound-guard: {}
+
   packages/pagination:
     dependencies:
       '@ever-co/errors':
