@@ -5,7 +5,9 @@ const { schema, cases } = require('../../../spec/query/vectors/queries.json');
 const strict = require('../../../spec/query/vectors/validation.json');
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test.each([...cases, ...strict])('request %#', ({ params, expected, error, skip }) => {
+const extended = require('../../../spec/query/vectors/extended.json');
+
+test.each([...cases, ...strict, ...extended])('request %#', ({ params, expected, error, skip }) => {
   const run = () => api.toApiQuery(params, schema);
   if (error) {
     expect(run).toThrow(expect.objectContaining({ code: error }));

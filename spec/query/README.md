@@ -2,6 +2,8 @@
 
 `vectors/queries.json` supplies the schema and ordinary request cases. `vectors/validation.json` uses that same schema for stricter validation and date ordering. For each request, compare the serialized query and row offset or the first error code. Omit absent properties and preserve list order. Preserve object entry order when compiling conditions, including the operators on one field.
 
+`vectors/extended.json` adds 926 requests with the same schema. The matrix includes the declared field kinds against all operators, unknown operators, nested groups, typed ordering, path masks and date boundaries. Compare each input and expected result in both runtimes.
+
 ## Request
 
 - Read sort keys before filters, then page, fields, expansion and search. Accept signed comma-separated keys, indexed tokens or structured field and direction pairs. At most three keys may be used. The declared default applies when the request has no keys. The explicit legacy order converter drops unknown keys and truncates to three.
