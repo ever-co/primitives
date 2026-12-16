@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/crypto-envelope", "crates/errors", "crates/ids", "crates/money", "crates/pagination", "crates/redaction", "crates/slug", "crates/webhook-signature"]
+members = ["crates/crypto-envelope", "crates/errors", "crates/ids", "crates/money", "crates/outbound-guard", "crates/pagination", "crates/redaction", "crates/slug", "crates/webhook-signature"]
 
 [workspace.package]
 edition = "2024"
@@ -20,6 +20,7 @@ serde_json = "1"
 sha2 = { version = "0.11.3", default-features = false, features = ["zeroize"] }
 # Keep Unicode 17 parity until both runtimes can move together.
 unicode-normalization = "=0.1.25"
+url = "2.5.9"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
