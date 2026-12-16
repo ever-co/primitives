@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Ever Co. LTD
+
+use crate::decimal::{pow10, trim};
+use crate::{BigInt, Decimal, MoneyError, WORKING_SCALE, is_valid_decimal_string};
+use num_bigint::Sign;
+use std::cmp::Ordering;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RoundingMode {
+    HalfUp,
+    HalfEven,
+    Up,
+    Down,
+    None,
+}
+
+#[must_use]
+pub fn currency_decimals(currency: &str) -> u32 {
+    match trim(currency).to_uppercase().as_str() {
+        "BIF" | "CLP" | "DJF" | "GNF" | "ISK" | "JPY" | "KMF" | "KRW" | "PYG" | "RWF" | "UGX"
+        | "UYI" | "VND" | "VUV" | "XAF" | "XOF" | "XPF" => 0,
+        "BHD" | "IQD" | "JOD" | "KWD" | "LYD" | "OMR" | "TND" => 3,
+        _ => 2,
+    }
+}
+
+fn scale_ok(scale: u32) -> Result<(), MoneyError> {
+    if scale > WORKING_SCALE {
+        Err(MoneyError::InvalidScale)
+    } else {
+        Ok(())
+    }
+}
+
+fn magnitude(n: &BigInt) -> BigInt {
+    BigInt::from(n.magnitude().clone())
+}
+
+fn quotient(top: BigInt, bottom: BigInt, mode: RoundingMode) -> Result<BigInt, MoneyError> {
+    if bottom.sign() == Sign::NoSign {
+        return Err(MoneyError::DivisionByZero);
+    }
+    let negative = top.sign() != bottom.sign();
+    let top = magnitude(&top);
+    let bottom = magnitude(&bottom);
+    let mut kept = &top / &bottom;
+    let rest = top % &bottom;
+    if rest.sign() != Sign::NoSign {
+        let cmp = (&rest * 2u8).cmp(&bottom);
+        let increment = match mode {
+            RoundingMode::None => return Err(MoneyError::RoundingRequired),
+            RoundingMode::Down => false,
+            RoundingMode::Up => true,
+            RoundingMode::HalfUp => cmp != Ordering::Less,
+            RoundingMode::HalfEven => {
+                cmp == Ordering::Greater
+                    || (cmp == Ordering::Equal && &kept % 2u8 != BigInt::from(0))
+            }
+        };
+        if increment {
+            kept += 1;
+        }
+    }
+    Ok(if negative { -kept } else { kept })
+}
+
+impl Decimal {
+    pub fn rounded(&self, scale: u32, mode: RoundingMode) -> Result<Self, MoneyError> {
+        scale_ok(scale)?;
+        let units = if self.scale <= scale {
+            self.units_at(scale)?
+        } else {
+            quotient(self.units.clone(), pow10(self.scale - scale), mode)?
+        };
+        Self::from_units(units, scale)
+    }
+}
+
+/// A currency amount and its chosen minor unit scale, independent of global state.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Money {
+    amount: Decimal,
+    currency: String,
+    decimals: u32,
+}
+
+impl Money {
+    pub fn new(amount: &str, currency: &str) -> Result<Self, MoneyError> {
+        Self::with_precision(amount, currency, currency_decimals(currency))
+    }
+
+    pub fn with_precision(amount: &str, currency: &str, decimals: u32) -> Result<Self, MoneyError> {
+        let currency = trim(currency).to_uppercase();
+        if currency.is_empty() {
+            return Err(MoneyError::InvalidCurrency);
+        }
+        scale_ok(decimals)?;
+        if !is_valid_decimal_string(amount) {
+            return Err(MoneyError::InvalidDecimal);
+        }
+        Ok(Self {
+            amount: amount.parse::<Decimal>()?.normalized(),
+            currency,
+            decimals,
+        })
+    }
+
+    pub fn amount(&self) -> &Decimal {
+        &self.amount
+    }
+    pub fn currency(&self) -> &str {
+        &self.currency
+    }
+    pub fn decimals(&self) -> u32 {
+        self.decimals
+    }
+    pub fn minor_units(&self) -> Result<BigInt, MoneyError> {
+        self.amount.units_at(self.decimals)
+    }
+
+    fn replace(&self, amount: Decimal) -> Self {
+        Self {
+            amount: amount.normalized(),
+            currency: self.currency.clone(),
+            decimals: self.decimals,
+        }
+    }
+
+    fn combine(
+        &self,
+        other: &Self,
+        operation: fn(&Decimal, &Decimal) -> Decimal,
+    ) -> Result<Self, MoneyError> {
+        if self.currency != other.currency {
+            return Err(MoneyError::CurrencyMismatch);
+        }
+        let mut result = self.replace(operation(&self.amount, &other.amount));
+        result.decimals = self.decimals.max(other.decimals);
+        Ok(result)
+    }
+
+    pub fn add(&self, other: &Self) -> Result<Self, MoneyError> {
+        self.combine(other, Decimal::add)
+    }
+    pub fn subtract(&self, other: &Self) -> Result<Self, MoneyError> {
+        self.combine(other, Decimal::subtract)
+    }
+
+    pub fn round(&self, mode: RoundingMode) -> Result<Self, MoneyError> {
+        Ok(self.replace(self.amount.rounded(self.decimals, mode)?))
+    }
+
+    pub fn multiply(
+        &self,
+        factor: &Decimal,
+        scale: u32,
+        mode: RoundingMode,
+    ) -> Result<Self, MoneyError> {
+        scale_ok(scale)?;
+        Ok(self.replace(self.amount.multiply(factor)?.rounded(scale, mode)?))
+    }
+
+    pub fn divide(
+        &self,
+        divisor: &Decimal,
+        scale: u32,
+        mode: RoundingMode,
+    ) -> Result<Self, MoneyError> {
+        scale_ok(scale)?;
+        let units = quotient(
+            &self.amount.units * pow10(divisor.scale + scale),
+            &divisor.units * pow10(self.amount.scale),
+            mode,
+        )?;
+        Ok(self.replace(Decimal::from_units(units, scale)?))
+    }
+
+    /// Divide the rounded absolute total by weight, rank residuals, then restore the sign.
+    pub fn allocate(&self, weights: &[Decimal]) -> Result<Vec<Self>, MoneyError> {
+        let Some(scale) = weights.iter().map(Decimal::scale).max() else {
+            return Ok(Vec::new());
+        };
+        let whole = self
+            .amount
+            .rounded(self.decimals, RoundingMode::HalfUp)?
+            .units;
+        let mut scaled = weights
+            .iter()
+            .map(|w| w.units_at(scale))
+            .collect::<Result<Vec<_>, _>>()?;
+        if scaled.iter().any(|w| w.sign() == Sign::Minus) {
+            return Err(MoneyError::NegativeWeight);
+        }
+        let mut total: BigInt = scaled.iter().sum();
+        if total.sign() == Sign::NoSign {
+            scaled.fill(BigInt::from(1));
+            total = BigInt::from(scaled.len());
+        }
+        let absolute = magnitude(&whole);
+        let mut remaining = absolute.clone();
+        let mut parts = Vec::with_capacity(weights.len());
+        let mut order = Vec::with_capacity(weights.len());
+        for (index, weight) in scaled.iter().enumerate() {
+            let numerator = &absolute * weight;
+            let share = &numerator / &total;
+            remaining -= &share;
+            parts.push(share);
+            order.push((index, numerator % &total, weight));
+        }
+        order.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| b.2.cmp(a.2))
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        for (index, _, _) in order {
+            if remaining.sign() == Sign::NoSign {
+                break;
+            }
+            parts[index] += 1;
+            remaining -= 1;
+        }
+        Ok(parts
+            .into_iter()
+            .map(|n| Self {
+                amount: Decimal {
+                    units: if whole.sign() == Sign::Minus { -n } else { n },
+                    scale: self.decimals,
+                },
+                currency: self.currency.clone(),
+                decimals: self.decimals,
+            })
+            .collect())
+    }
+}

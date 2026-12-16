@@ -3,10 +3,11 @@
 | Package | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
-| [@ever-co/money](packages/money/README.md) | 0.1.0 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
+| [@ever-co/money](packages/money/README.md) | 0.1.1 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 
 ## Rust crates
 
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |
+| [ever-money](crates/money/README.md) | 0.1.1 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |

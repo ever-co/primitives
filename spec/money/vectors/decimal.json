@@ -322,5 +322,69 @@
       "0.000000000001"
     ],
     "expected": "-0.000000000001"
+  },
+  {
+    "label": "negative shift truncates",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "123456",
+        "scale": 3
+      },
+      {
+        "units": "2",
+        "scale": 0
+      },
+      1
+    ],
+    "expected": "617"
+  },
+  {
+    "label": "signed negative shift",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "-123456",
+        "scale": 3
+      },
+      {
+        "units": "2",
+        "scale": 0
+      },
+      1
+    ],
+    "expected": "-617"
+  },
+  {
+    "label": "negative divisor",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "1",
+        "scale": 0
+      },
+      {
+        "units": "-8",
+        "scale": 0
+      },
+      3
+    ],
+    "expected": "-125"
+  },
+  {
+    "label": "large decimal shift",
+    "op": "divideDecimalUnits",
+    "args": [
+      {
+        "units": "99999999999999999999999999",
+        "scale": 12
+      },
+      {
+        "units": "3",
+        "scale": 0
+      },
+      0
+    ],
+    "expected": "33333333333333"
   }
 ]

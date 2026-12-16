@@ -1,0 +1,198 @@
+[
+  {
+    "label": "half up",
+    "op": "round",
+    "amount": "1.005",
+    "currency": "USD",
+    "mode": "HALF_UP",
+    "expected": "1.01"
+  },
+  {
+    "label": "negative half even",
+    "op": "round",
+    "amount": "-1.005",
+    "currency": "USD",
+    "mode": "HALF_EVEN",
+    "expected": "-1"
+  },
+  {
+    "label": "odd half even",
+    "op": "round",
+    "amount": "-1.015",
+    "currency": "USD",
+    "mode": "HALF_EVEN",
+    "expected": "-1.02"
+  },
+  {
+    "label": "yen round up",
+    "op": "round",
+    "amount": "-0.1",
+    "currency": "JPY",
+    "mode": "UP",
+    "expected": "-1"
+  },
+  {
+    "label": "yen truncate",
+    "op": "round",
+    "amount": "-2.9",
+    "currency": "JPY",
+    "mode": "DOWN",
+    "expected": "-2"
+  },
+  {
+    "label": "three decimal places",
+    "op": "round",
+    "amount": "1.125",
+    "currency": "KWD",
+    "mode": "NONE",
+    "expected": "1.125"
+  },
+  {
+    "label": "guard digits",
+    "op": "divide",
+    "amount": "5",
+    "currency": "USD",
+    "divisor": "7",
+    "expected": "0.714285714286"
+  },
+  {
+    "label": "one cent",
+    "op": "allocate",
+    "amount": "0.01",
+    "currency": "USD",
+    "weights": [
+      "1",
+      "1",
+      "1"
+    ],
+    "expected": [
+      "0.01",
+      "0.00",
+      "0.00"
+    ]
+  },
+  {
+    "label": "equal zero weights",
+    "op": "allocate",
+    "amount": "-1",
+    "currency": "USD",
+    "weights": [
+      "0",
+      "0",
+      "0"
+    ],
+    "expected": [
+      "-0.34",
+      "-0.33",
+      "-0.33"
+    ]
+  },
+  {
+    "label": "weighted refund",
+    "op": "allocate",
+    "amount": "-1",
+    "currency": "USD",
+    "weights": [
+      "3",
+      "1"
+    ],
+    "expected": [
+      "-0.75",
+      "-0.25"
+    ]
+  },
+  {
+    "label": "higher weight wins equal remainders",
+    "op": "allocate",
+    "amount": "0.02",
+    "currency": "USD",
+    "weights": [
+      "1",
+      "3"
+    ],
+    "expected": [
+      "0.00",
+      "0.02"
+    ]
+  },
+  {
+    "label": "fraction beyond the guard",
+    "op": "divide",
+    "amount": "1",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "NONE",
+    "scale": 0,
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "tiny value away from zero",
+    "op": "divide",
+    "amount": "1",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "UP",
+    "scale": 0,
+    "expected": "1"
+  },
+  {
+    "label": "negative tiny value away from zero",
+    "op": "divide",
+    "amount": "-1",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "UP",
+    "scale": 0,
+    "expected": "-1"
+  },
+  {
+    "label": "fraction larger than even tie",
+    "op": "divide",
+    "amount": "50001",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "HALF_EVEN",
+    "scale": 0,
+    "expected": "1"
+  },
+  {
+    "label": "exact even tie",
+    "op": "divide",
+    "amount": "50000",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "HALF_EVEN",
+    "scale": 0,
+    "expected": "0"
+  },
+  {
+    "label": "negative non-tie",
+    "op": "divide",
+    "amount": "-50001",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "HALF_EVEN",
+    "scale": 0,
+    "expected": "-1"
+  },
+  {
+    "label": "below a tie",
+    "op": "divide",
+    "amount": "49999",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "HALF_UP",
+    "scale": 0,
+    "expected": "0"
+  },
+  {
+    "label": "exact result accepts no rounding",
+    "op": "divide",
+    "amount": "100000",
+    "divisor": "100000",
+    "currency": "USD",
+    "mode": "NONE",
+    "scale": 0,
+    "expected": "1"
+  }
+]

@@ -330,8 +330,18 @@ export class Money implements IMoney {
     // which bounds what a value may carry *in flight between operations* — does not bound it. The
     // value that leaves this method is at `scale`, exactly as before.
     const guardScale = scale + DIVISION_GUARD_DIGITS;
-    const quotientUnits = divideDecimalUnits(parseDecimalString(this.amount), parsedDivisor, guardScale);
-    const quotient = formatDecimalUnits(quotientUnits, guardScale);
+    const dividend = parseDecimalString(this.amount);
+    const quotientUnits = divideDecimalUnits(dividend, parsedDivisor, guardScale);
+    // Keep a sticky digit when the finite guard prefix would look exact or exactly halfway.
+    // The true remainder can change UP, NONE and HALF_EVEN even far beyond the guard.
+    const boundary = pow10(DIVISION_GUARD_DIGITS) / 2n;
+    const sticky = quotientUnits % boundary === 0n &&
+      quotientUnits * parsedDivisor.units * pow10(dividend.scale) !==
+        dividend.units * pow10(guardScale + parsedDivisor.scale);
+    const sign = (dividend.units < 0n) !== (parsedDivisor.units < 0n) ? -1n : 1n;
+    const quotient = sticky
+      ? formatDecimalUnits(quotientUnits * 10n + sign, guardScale + 1)
+      : formatDecimalUnits(quotientUnits, guardScale);
 
     return new Money(
       normalizeDecimalString(this.strategy.round(quotient, scale, this.mode(options.mode))),

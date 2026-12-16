@@ -40,7 +40,7 @@ function generateCatalogContent(packages) {
   content += '\n## Rust crates\n\n';
   content += '| Crate | Version | Description | Runtime dependencies |\n| --- | --- | --- | --- |\n';
   const crates = metadata.packages.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  const allowed = new Set(['serde', ...crates.map(c => c.name)]);
+  const allowed = new Set(['serde', 'num-bigint', ...crates.map(c => c.name)]);
   for (const crate of crates) {
     const dir = relative(process.cwd(), dirname(crate.manifest_path)).split(sep).join('/');
     const name = crate.name.replace(/^ever-/, '');

@@ -1,5 +1,7 @@
 # Exact money contract
 
+Division carries the distinction between an exact result, a tie and a nonzero tail. At zero places, one divided by 100000 must yield one with UP and fail with ROUNDING_REQUIRED with NONE. With HALF_EVEN, 0.50001 rounds to one and 0.5 rounds to zero. The low-level decimal division helper still truncates toward zero.
+
 A monetary amount has a decimal string, currency code and a stored number of decimal places. Preserve the precision of an existing amount when an application changes a currency setting. Accept up to fourteen integer and twelve fractional digits at the money boundary. Reject exponential notation and nonfinite numbers. Use decimal strings for API amounts.
 
 Arithmetic works on signed integers and powers of ten. No implicit currency exchange or storage rounding. At an explicit boundary choose half up, half even, away from zero, toward zero or reject inexact input. Dividing five by seven at twelve places yields 0.714285714286. One cent split across three equal weights goes to the first share. For equal fractional remainders rank higher weights first, then original input position. Allocate the absolute value and restore its sign, preserving the total even on refunds.
