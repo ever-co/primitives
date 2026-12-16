@@ -1,0 +1,831 @@
+{
+  "plans": [
+    {
+      "input": {
+        "method": "GET",
+        "key": "12345678"
+      },
+      "expected": {
+        "action": "SKIP"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": null,
+        "required": true
+      },
+      "expected": {
+        "action": "REQUIRE_KEY"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": null,
+        "required": false
+      },
+      "expected": {
+        "action": "SKIP"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678"
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "CLAIMED"
+        }
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REPLAYED",
+          "response": {
+            "status": 201,
+            "body": {
+              "ok": true
+            }
+          },
+          "record": {
+            "createdAt": "2023-01-01T00:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "action": "REPLAY",
+        "status": 201,
+        "body": {
+          "ok": true
+        },
+        "replayedAt": "2023-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "IN_FLIGHT",
+          "retryAfterMs": 5000
+        }
+      },
+      "expected": {
+        "action": "IN_FLIGHT",
+        "retryAfterMs": 5000
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REUSED_KEY",
+          "record": {
+            "requestHash": "abcdef123456"
+          }
+        },
+        "requestHash": "abcdef987654"
+      },
+      "expected": {
+        "action": "REUSED_KEY",
+        "expectedHashPrefix": "abcdef12",
+        "actualHashPrefix": "abcdef98"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "UNKNOWN"
+        }
+      },
+      "expected": {
+        "action": "IN_FLIGHT",
+        "retryAfterMs": 0
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "IN_FLIGHT",
+          "retryAfterMs": -100
+        }
+      },
+      "expected": {
+        "action": "IN_FLIGHT",
+        "retryAfterMs": 0
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "IN_FLIGHT"
+        }
+      },
+      "expected": {
+        "action": "IN_FLIGHT",
+        "retryAfterMs": 0
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REPLAYED"
+        }
+      },
+      "expected": {
+        "action": "REPLAY",
+        "status": 200
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REUSED_KEY"
+        }
+      },
+      "expected": {
+        "action": "REUSED_KEY",
+        "expectedHashPrefix": "",
+        "actualHashPrefix": ""
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "CLAIMED",
+          "record": {
+            "createdAt": "invalid-date"
+          }
+        }
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REPLAYED",
+          "record": {
+            "createdAt": "2023-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "action": "REPLAY",
+        "status": 200,
+        "replayedAt": "2023-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REPLAYED",
+          "record": {
+            "createdAt": null
+          }
+        }
+      },
+      "expected": {
+        "action": "REPLAY",
+        "status": 200
+      }
+    },
+    {
+      "input": {
+        "method": "POST",
+        "key": "12345678",
+        "claim": {
+          "outcome": "REPLAYED",
+          "response": {
+            "status": null,
+            "body": null
+          }
+        }
+      },
+      "expected": {
+        "action": "REPLAY",
+        "status": 200,
+        "body": null
+      }
+    },
+    {
+      "input": {
+        "key": "",
+        "required": true
+      },
+      "expected": {
+        "action": "REQUIRE_KEY"
+      }
+    },
+    {
+      "input": {
+        "key": "abc",
+        "required": true
+      },
+      "expected": {
+        "action": "INVALID_KEY",
+        "reason": "too-short"
+      }
+    },
+    {
+      "input": {
+        "key": "1234567",
+        "required": true
+      },
+      "expected": {
+        "action": "INVALID_KEY",
+        "reason": "too-short"
+      }
+    },
+    {
+      "input": {
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "required": true
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "required": true
+      },
+      "expected": {
+        "action": "INVALID_KEY",
+        "reason": "too-long"
+      }
+    },
+    {
+      "input": {
+        "key": " 12345678 ",
+        "required": true
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "key": "😀😀😀😀",
+        "required": true
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "key": [
+          "first-key",
+          "second-key"
+        ],
+        "required": true
+      },
+      "expected": {
+        "action": "EXECUTE"
+      }
+    },
+    {
+      "input": {
+        "key": [
+          "short",
+          "second-key"
+        ],
+        "required": true
+      },
+      "expected": {
+        "action": "INVALID_KEY",
+        "reason": "too-short"
+      }
+    },
+    {
+      "input": {
+        "key": [],
+        "required": true
+      },
+      "expected": {
+        "action": "REQUIRE_KEY"
+      }
+    },
+    {
+      "input": {
+        "key": 12,
+        "required": true
+      },
+      "expected": {
+        "action": "REQUIRE_KEY"
+      }
+    }
+  ],
+  "http": [
+    {
+      "input": {},
+      "canonical": "[\"\",\"\",\"\",\"null\"]",
+      "hash": "9812f19af7b3a027b56e04aabeac93ba4714918891d89939d53a039c061733f2"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "8b35116b7efc01c114958710e02f80233a4b7b06c1787ce0ae55670d03ab7082"
+    },
+    {
+      "input": {
+        "method": "post",
+        "path": "/items?b=2&a=1",
+        "query": "?a=1&b=2",
+        "body": {
+          "y": 2,
+          "x": 1
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "8b35116b7efc01c114958710e02f80233a4b7b06c1787ce0ae55670d03ab7082"
+    },
+    {
+      "input": {
+        "method": "PUT",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"PUT\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "d20ac0b1732bbd15c21e9171c7e2428d6ccd22f9b80e271c1979f7d6b6e3793d"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items#fragment",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "8b35116b7efc01c114958710e02f80233a4b7b06c1787ce0ae55670d03ab7082"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/other",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/other\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "6205377134404106342f653bcc73073ff82f1503d23d136f075a3ddb887e6931"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": "q=red+blue&x=3&x=4",
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"q\\\":\\\"red blue\\\",\\\"x\\\":[\\\"3\\\",\\\"4\\\"]}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "b9d4c0a7406f142e4fffc83058b77fc614df0f60d9408842cd9aecffcff88f84"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": "x=3&x=4&q=red%20blue",
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"q\\\":\\\"red blue\\\",\\\"x\\\":[\\\"3\\\",\\\"4\\\"]}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "b9d4c0a7406f142e4fffc83058b77fc614df0f60d9408842cd9aecffcff88f84"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": "x=4&x=3&q=red%20blue",
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"q\\\":\\\"red blue\\\",\\\"x\\\":[\\\"4\\\",\\\"3\\\"]}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "12fb43fa4cc2f78315f4897cdf644190e06b36de138fc542d8e93b8ca74c738c"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": [
+          1,
+          2
+        ]
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"[1,2]\"]",
+      "hash": "a5d10d6d6074aea15864c6af1a13b06205ca2faa98b4ac748e602360d323e6b9"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": [
+          2,
+          1
+        ]
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"[2,1]\"]",
+      "hash": "22ccf0ce14f6f21eb1d2df46e7a19f78da07f455ce17b1569f7da98ce1764307"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {},
+        "rawBody": "{\"y\": 2, \"x\":1}"
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "8b35116b7efc01c114958710e02f80233a4b7b06c1787ce0ae55670d03ab7082"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {},
+        "rawBody": "<tag />"
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"<tag />\"]",
+      "hash": "0cf11d2bc16ea760cfcb1b98a6a7f94f88f90ea061137d22ce230ac95de442d3"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {},
+        "rawBody": " "
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{}\"]",
+      "hash": "4725282c4f8ac7f988c8faa58920aeee097d0e4491743955633b4107c1c4f70e"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": "constructor=x&__proto__=y&toString=z",
+        "body": {
+          "x": 1,
+          "y": 2
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"__proto__\\\":\\\"y\\\",\\\"constructor\\\":\\\"x\\\",\\\"toString\\\":\\\"z\\\"}\",\"{\\\"x\\\":1,\\\"y\\\":2}\"]",
+      "hash": "ba0f2e1474ace95837d241dfb27aab44ea9dea3cd77790f25a797ddb41c5aa2b"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "3": 2,
+          "20": 1,
+          "a": {
+            "😀": false,
+            "": 3
+          },
+          "x": "\n\"\\"
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"20\\\":1,\\\"3\\\":2,\\\"a\\\":{\\\"😀\\\":false,\\\"\\\":3},\\\"x\\\":\\\"\\\\n\\\\\\\"\\\\\\\\\\\"}\"]",
+      "hash": "bf11abe5b8d4c89280e374b281fa10a67182a5ebea9477cf9fd9ff01dc22427d"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "a": "café",
+          "b": 1.75
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"a\\\":\\\"café\\\",\\\"b\\\":1.75}\"]",
+      "hash": "c6b4169500a0d8792d6cdac44f2687779530a1edaa739f8eefaebb8af02b1a40"
+    },
+    {
+      "input": {
+        "method": "POST",
+        "path": "/items",
+        "query": {
+          "b": "2",
+          "a": "1"
+        },
+        "body": {
+          "a": "café",
+          "b": 1.75
+        }
+      },
+      "canonical": "[\"POST\",\"/items\",\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":\\\"2\\\"}\",\"{\\\"a\\\":\\\"café\\\",\\\"b\\\":1.75}\"]",
+      "hash": "072f5fae946253cdd66a739ebd6c30288b6247fd57b5f423d8a7d3faf5297d5c"
+    }
+  ],
+  "graphql": [
+    {
+      "input": {},
+      "canonical": "[\"mutation\",\"\",\"{}\"]",
+      "hash": "60f4f450dd7d917b266bf28093da85de7fd81804939cb4d15d31e4e8f9ff1728"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "id": "item-1",
+            "idempotencyKey": "first-key"
+          }
+        }
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-1\\\"}}\"]",
+      "hash": "e34817d93a1017172321f1a7cc2010fe02e887025aec06eea888df7610b22d03"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "id": "item-1",
+            "idempotencyKey": "second-key"
+          },
+          "idempotencyKey": "third-key"
+        }
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-1\\\"}}\"]",
+      "hash": "e34817d93a1017172321f1a7cc2010fe02e887025aec06eea888df7610b22d03"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "id": "item-1"
+          }
+        },
+        "operation": "MUTATION"
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-1\\\"}}\"]",
+      "hash": "e34817d93a1017172321f1a7cc2010fe02e887025aec06eea888df7610b22d03"
+    },
+    {
+      "input": {
+        "fieldName": "cancel",
+        "args": {
+          "input": {
+            "id": "item-1",
+            "idempotencyKey": "first-key"
+          }
+        }
+      },
+      "canonical": "[\"mutation\",\"cancel\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-1\\\"}}\"]",
+      "hash": "999360c2b781992293375bd2c1d2a0afcb61fb02f8b7fa7e453a1e89764bb2fe"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "id": "item-1",
+            "idempotencyKey": "first-key"
+          }
+        },
+        "operation": "query"
+      },
+      "canonical": "[\"query\",\"submit\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-1\\\"}}\"]",
+      "hash": "d505dce6331b1b5c0b703a45e8577fe3a1e0934309299d788d71aa4783a0d0cc"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "id": "item-2"
+          }
+        }
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"id\\\":\\\"item-2\\\"}}\"]",
+      "hash": "5602fa85d44d4c9185ea38f1498fb5c2293292795d4b1683d018e9f3f8530f5f"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "lines": [
+              {
+                "idempotencyKey": "nested-key"
+              }
+            ]
+          }
+        }
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"lines\\\":[{\\\"idempotencyKey\\\":\\\"nested-key\\\"}]}}\"]",
+      "hash": "20b140d0f55bbe6b342eaf2e2cda4cfae6ed89ad98f65be53d82fd9e15eb4877"
+    },
+    {
+      "input": {
+        "fieldName": "submit",
+        "args": {
+          "input": {
+            "lines": [
+              {}
+            ]
+          }
+        }
+      },
+      "canonical": "[\"mutation\",\"submit\",\"{\\\"input\\\":{\\\"lines\\\":[{}]}}\"]",
+      "hash": "1be88576441f776dc41b274544e6b53caf2f3f3e586ca9c15916aba9a61f9380"
+    }
+  ],
+  "caps": [
+    {
+      "body": null,
+      "cap": 0,
+      "expected": {
+        "dropped": false
+      }
+    },
+    {
+      "body": "😀",
+      "cap": 5,
+      "expected": {
+        "dropped": true
+      }
+    },
+    {
+      "body": "😀",
+      "cap": 6,
+      "expected": {
+        "stored": "😀",
+        "dropped": false
+      }
+    },
+    {
+      "body": true,
+      "cap": 3,
+      "expected": {
+        "dropped": true
+      }
+    },
+    {
+      "body": 1,
+      "cap": 1,
+      "expected": {
+        "stored": 1,
+        "dropped": false
+      }
+    },
+    {
+      "body": false,
+      "cap": 5,
+      "expected": {
+        "stored": false,
+        "dropped": false
+      }
+    },
+    {
+      "body": {
+        "a": 1
+      },
+      "cap": 7,
+      "expected": {
+        "stored": {
+          "a": 1
+        },
+        "dropped": false
+      }
+    },
+    {
+      "body": {
+        "a": 1
+      },
+      "cap": 6,
+      "expected": {
+        "dropped": true
+      }
+    }
+  ],
+  "retention": [
+    [
+      0,
+      60
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      60,
+      60
+    ],
+    [
+      90.7,
+      90
+    ],
+    [
+      604800,
+      604800
+    ],
+    [
+      604801,
+      604800
+    ],
+    [
+      -1,
+      60
+    ]
+  ]
+}

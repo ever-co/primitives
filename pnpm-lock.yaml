@@ -221,6 +221,12 @@ importers:
 
   packages/errors: {}
 
+  packages/idempotency:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/ids:
     dependencies:
       '@ever-co/errors':
