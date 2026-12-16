@@ -1,0 +1,20 @@
+[package]
+name = "ever-webhook-signature"
+version = "0.1.0"
+description = "Timestamped webhook signatures with raw byte verification and rotating secrets"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hmac.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
