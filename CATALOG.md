@@ -11,6 +11,7 @@
 | [@ever-co/money](packages/money/README.md) | 0.1.1 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
+| [@ever-co/quantity](packages/quantity/README.md) | 0.1.0 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
 | [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.1.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
