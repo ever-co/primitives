@@ -238,6 +238,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-formula"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "ever-rules",
+ "ryu-js",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+]
+
+[[package]]
 name = "ever-idempotency"
 version = "0.1.0"
 dependencies = [
