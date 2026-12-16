@@ -120,3 +120,24 @@ test('length and nesting limits return positioned failures', () => {
   expect(api.parseFormula(' '.repeat(2001)).errors[0].code).toBe('FORMULA_TOO_LONG');
   expect(api.parseFormula('('.repeat(33) + '1' + ')'.repeat(33)).errors[0].code).toBe('FORMULA_TOO_DEEP');
 });
+
+function sources(matrix) {
+  const sources = [];
+  for (const a of matrix.operands) {
+    for (const fn of matrix.single) sources.push(fn + '(' + a + ')');
+    for (const b of matrix.operands) {
+      for (const op of matrix.operators) sources.push(a + ' ' + op + ' ' + b);
+      for (const fn of matrix.pair) sources.push(fn + '(' + a + ', ' + b + ')');
+      sources.push('if(done, ' + a + ', ' + b + ')');
+      sources.push('if(unknown, ' + a + ', ' + b + ')');
+    }
+  }
+  return sources;
+}
+
+test('replay the ordered operator and argument matrix', () => {
+  const matrix = require('../../../spec/formula/vectors/matrix.json');
+  const results = sources(matrix).map(source => run(api, source, examples));
+  expect(results.length).toBe(matrix.total);
+  expect(digest(results)).toBe(matrix.sha256);
+});

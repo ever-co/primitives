@@ -22,3 +22,7 @@ Compare all active rows in stable group and priority order. Require every row in
 [The examples](vectors/examples.json) share one schema, record and date. Each case records either compile diagnostics or its checked kind, references and plain value or evaluation diagnostics. Diagnostic tuples are code, start, end and optional path.
 
 For the syntax digest, preserve case order. Each entry is an array containing the tokens and the parsed tree, replacing a failed result with its first code and position. At every depth sort object keys lexicographically. Hash compact UTF-8 JSON with SHA-256. Key ordering is over ASCII field names. Keep the final END token and grouping spans.
+
+## Operator matrix
+
+Use [the matrix](vectors/matrix.json) with the example schema, record and date. Iterate the operands in order. For each left operand A emit every single function as `name(A)`. Then for each right operand B emit each infix expression `A op B`, each pair function `name(A, B)`, then `if(done, A, B)` and `if(unknown, A, B)`. Preserve the indicated spaces. The minus and not prefixes use the single function spelling. Collect the same result objects as in the examples in one array. Apply the same sorted compact JSON and SHA-256 convention to all 15,488 results.
