@@ -221,6 +221,15 @@ importers:
 
   packages/errors: {}
 
+  packages/formula:
+    dependencies:
+      '@ever-co/regex-safety':
+        specifier: workspace:^
+        version: link:../regex-safety
+      '@ever-co/rules':
+        specifier: workspace:^
+        version: link:../rules
+
   packages/idempotency:
     dependencies:
       '@ever-co/errors':
