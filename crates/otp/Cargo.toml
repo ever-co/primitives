@@ -1,0 +1,23 @@
+[package]
+name = "ever-otp"
+version = "0.1.0"
+description = "Portable authenticator verification, enrollment and single-use recovery code helpers"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ctutils.workspace = true
+data-encoding.workspace = true
+hmac.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
