@@ -61,7 +61,8 @@ function generateCatalogContent(packages) {
       const logFilter = crate.name === 'ever-redaction' && ['serde_json', 'regex', 'unicode-normalization'].includes(dep.name);
       const urlParser = crate.name === 'ever-outbound-guard' && dep.name === 'url';
       const retry = crate.name === 'ever-idempotency' && ['serde_json', 'ryu-js', 'sha2', 'time', 'url'].includes(dep.name);
-      const calendar = crate.name === 'ever-schedule' && ['jiff', 'jiff-tzdb'].includes(dep.name);
+      const calendar = (crate.name === 'ever-schedule' && ['jiff', 'jiff-tzdb'].includes(dep.name))
+        || (crate.name === 'ever-recurrence' && dep.name === 'time');
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);
       const rules = ['ever-rules', 'ever-formula', 'ever-query'].includes(crate.name) && ['serde_json', 'ryu-js', 'time'].includes(dep.name);
       assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || logFilter || urlParser || retry || calendar || grammar || rules) && dep.kind === null, 'Unexpected dependency ' + dep.name);

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/concurrency", "crates/crypto-envelope", "crates/errors", "crates/formula", "crates/idempotency", "crates/ids", "crates/money", "crates/outbound-guard", "crates/pagination", "crates/query", "crates/redaction", "crates/regex-safety", "crates/rules", "crates/schedule", "crates/slug", "crates/webhook-signature"]
+members = ["crates/concurrency", "crates/crypto-envelope", "crates/errors", "crates/formula", "crates/idempotency", "crates/ids", "crates/money", "crates/outbound-guard", "crates/pagination", "crates/query", "crates/recurrence", "crates/redaction", "crates/regex-safety", "crates/rules", "crates/schedule", "crates/slug", "crates/webhook-signature"]
 
 [workspace.package]
 edition = "2024"
