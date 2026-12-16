@@ -252,6 +252,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/otp:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/outbound-guard: {}
 
   packages/pagination:
