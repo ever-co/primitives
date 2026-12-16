@@ -54,7 +54,8 @@ function generateCatalogContent(packages) {
     assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
     assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
-      assert(allowed.has(dep.name) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
+      assert((allowed.has(dep.name) || cursorCodec) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +
