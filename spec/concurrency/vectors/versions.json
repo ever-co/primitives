@@ -1,0 +1,651 @@
+{
+  "headers": [
+    {
+      "value": null,
+      "expected": null
+    },
+    {
+      "value": "",
+      "expected": null
+    },
+    {
+      "value": " \t",
+      "expected": null
+    },
+    {
+      "value": [],
+      "expected": null
+    },
+    {
+      "value": [
+        "\"3\"",
+        "\"4\""
+      ],
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": "*",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": true,
+          "versions": []
+        }
+      }
+    },
+    {
+      "value": " * ",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": true,
+          "versions": []
+        }
+      }
+    },
+    {
+      "value": "3",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": "\"3\"",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": " W/ \"3\" ",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": "w/3",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": "001",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "value": " 1, W/\"002\", 1, \"3\",2",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "value": "9007199254740991",
+      "expected": {
+        "status": "match",
+        "expectation": {
+          "wildcard": false,
+          "versions": [
+            9007199254740991
+          ]
+        }
+      }
+    },
+    {
+      "value": "9007199254740992",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "0",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "-1",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "1.2",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "1e2",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "\"\"",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "\"3",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "\" 3 \"",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "*,2",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "W/*",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": "2,",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": ",",
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": 3,
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": true,
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    },
+    {
+      "value": {},
+      "expected": {
+        "status": "invalid",
+        "reason": "malformed"
+      }
+    }
+  ],
+  "values": [
+    {
+      "value": null,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": 4,
+      "tag": 4,
+      "stored": 4
+    },
+    {
+      "value": " 003 ",
+      "tag": 3,
+      "stored": 3
+    },
+    {
+      "value": "\"3\"",
+      "tag": 3,
+      "stored": null
+    },
+    {
+      "value": "W/\"5\"",
+      "tag": 5,
+      "stored": null
+    },
+    {
+      "value": 0,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": -1,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": 0.2,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": 9007199254740991,
+      "tag": 9007199254740991,
+      "stored": 9007199254740991
+    },
+    {
+      "value": 9007199254740992,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": "9007199254740992",
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": true,
+      "tag": null,
+      "stored": null
+    },
+    {
+      "value": "1_000",
+      "tag": null,
+      "stored": null
+    }
+  ],
+  "preconditions": [
+    {
+      "input": {
+        "write": false,
+        "ifMatch": "*"
+      },
+      "expected": {
+        "action": "SKIP"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "required": false
+      },
+      "expected": {
+        "action": "SKIP"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "123"
+      },
+      "expected": {
+        "action": "PROCEED",
+        "expected": 123,
+        "wildcard": false,
+        "versions": [
+          123
+        ]
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "abc"
+      },
+      "expected": {
+        "action": "INVALID",
+        "reason": "malformed"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "*",
+        "exists": false
+      },
+      "expected": {
+        "action": "NOT_FOUND"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "*",
+        "currentVersion": null
+      },
+      "expected": {
+        "action": "PROCEED",
+        "expected": 0,
+        "wildcard": true,
+        "versions": []
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "1,2",
+        "currentVersion": null
+      },
+      "expected": {
+        "action": "PROCEED",
+        "expected": 1,
+        "wildcard": false,
+        "versions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "1,2,3",
+        "currentVersion": 2
+      },
+      "expected": {
+        "action": "PROCEED",
+        "expected": 2,
+        "wildcard": false,
+        "versions": [
+          2
+        ]
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "1",
+        "currentVersion": 2
+      },
+      "expected": {
+        "action": "CONFLICT",
+        "expectedVersion": 1,
+        "actualVersion": 2
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "*",
+        "currentVersion": 5
+      },
+      "expected": {
+        "action": "PROCEED",
+        "expected": 5,
+        "wildcard": true,
+        "versions": []
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": " "
+      },
+      "expected": {
+        "action": "REQUIRE"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "x",
+        "exists": false
+      },
+      "expected": {
+        "action": "INVALID",
+        "reason": "malformed"
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "3,2",
+        "currentVersion": 4
+      },
+      "expected": {
+        "action": "CONFLICT",
+        "expectedVersion": 3,
+        "actualVersion": 4
+      }
+    },
+    {
+      "input": {
+        "write": true,
+        "ifMatch": "\"5\"",
+        "exists": false
+      },
+      "expected": {
+        "action": "NOT_FOUND"
+      }
+    },
+    {
+      "input": {
+        "write": false,
+        "ifMatch": "wrong"
+      },
+      "expected": {
+        "action": "SKIP"
+      }
+    }
+  ],
+  "resolve": [
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          100
+        ]
+      },
+      "current": 100,
+      "expected": 100,
+      "reads": 0
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          100,
+          200
+        ]
+      },
+      "current": 200,
+      "expected": 200,
+      "reads": 1
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          100,
+          200
+        ]
+      },
+      "current": 300,
+      "expected": 100,
+      "reads": 1
+    },
+    {
+      "expectation": {
+        "wildcard": true,
+        "versions": []
+      },
+      "current": 500,
+      "expected": 500,
+      "reads": 1
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          100,
+          200
+        ]
+      },
+      "current": null,
+      "expected": null,
+      "reads": 1
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": []
+      },
+      "current": 100,
+      "expected": null,
+      "reads": 0
+    },
+    {
+      "expectation": {
+        "wildcard": true,
+        "versions": []
+      },
+      "current": null,
+      "expected": null,
+      "reads": 1
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          3
+        ]
+      },
+      "current": 4,
+      "expected": 3,
+      "reads": 0
+    },
+    {
+      "expectation": {
+        "wildcard": false,
+        "versions": [
+          3,
+          2
+        ]
+      },
+      "current": 7,
+      "expected": 3,
+      "reads": 1
+    }
+  ],
+  "writes": [
+    {
+      "input": {
+        "affected": 1,
+        "expected": 3
+      },
+      "expected": {
+        "status": "written",
+        "version": 4
+      }
+    },
+    {
+      "input": {
+        "affected": 0,
+        "expected": 3,
+        "actualVersion": 5
+      },
+      "expected": {
+        "status": "conflict",
+        "expectedVersion": 3,
+        "actualVersion": 5
+      }
+    },
+    {
+      "input": {
+        "affected": 0,
+        "expected": 3,
+        "exists": false
+      },
+      "expected": {
+        "status": "missing"
+      }
+    },
+    {
+      "input": {
+        "affected": 0,
+        "expected": 2,
+        "actualVersion": null
+      },
+      "expected": {
+        "status": "conflict",
+        "expectedVersion": 2
+      }
+    },
+    {
+      "input": {
+        "affected": 1,
+        "expected": 0
+      },
+      "expected": {
+        "status": "written",
+        "version": 1
+      }
+    },
+    {
+      "input": {
+        "affected": 1,
+        "expected": 9007199254740990
+      },
+      "expected": {
+        "status": "written",
+        "version": 9007199254740991
+      }
+    }
+  ]
+}
