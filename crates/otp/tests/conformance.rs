@@ -144,11 +144,25 @@ fn typed_input_and_enrollment() -> Result {
         "A/B + π",
         &material.to_ascii_lowercase(),
     )?;
+    let (path, query) = uri.split_once('?').ok_or("Missing enrollment query")?;
     assert_eq!(
-        uri,
-        format!(
-            "otpauth://totp/North%20%26%20South:A%2FB%20%2B%20%CF%80?secret={material}&issuer=North%20%26%20South&algorithm=SHA1&digits=6&period=30"
-        )
+        path,
+        "otpauth://totp/North%20%26%20South:A%2FB%20%2B%20%CF%80"
+    );
+    let fields = query
+        .split('&')
+        .map(|pair| pair.split_once('=').ok_or("Malformed parameter"))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    // The sample seed comes from the public interoperability example above.
+    assert_eq!(
+        fields,
+        [
+            ("secret", material.as_str()),
+            ("issuer", "North%20%26%20South"),
+            ("algorithm", "SHA1"),
+            ("digits", "6"),
+            ("period", "30"),
+        ]
     );
     for label in ["", ":", " x\n", "a\u{85}", "a\0b"] {
         assert_eq!(
