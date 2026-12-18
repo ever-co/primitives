@@ -11,6 +11,7 @@ import {
 } from './money.model';
 import { currencyPrecision } from './currency-precision';
 import {
+  DECIMAL_STRING_PATTERN,
   MAX_INTEGER_DIGITS,
   STORAGE_SCALE,
   WORKING_SCALE,
@@ -18,6 +19,7 @@ import {
   assertDecimalString,
   compareDecimalStrings,
   divideDecimalUnits,
+  exceedsAmountWidth,
   formatDecimalUnits,
   multiplyDecimalUnits,
   normalizeDecimalString,
@@ -128,6 +130,16 @@ export class Money implements IMoney {
   readonly decimals: number;
 
   private constructor(amount: DecimalString, currency: CurrencyCode, decimals: number) {
+    // Every operation returns a value through here, so this is where an arithmetic result that no
+    // longer fits a monetary amount is refused, with the overflow named. A caller's own malformed
+    // amount is refused earlier by `of`, with the error that names the input.
+    if (!DECIMAL_STRING_PATTERN.test(amount)) {
+      throw new DomainError(
+        'MONEY_AMOUNT_OVERFLOW',
+        `MONEY_AMOUNT_OVERFLOW: ${amount} does not fit the ${MAX_INTEGER_DIGITS} integer and ${WORKING_SCALE} fractional places a monetary amount may hold.`,
+      );
+    }
+
     this.amount = amount;
     this.currency = currency;
     this.decimals = decimals;
@@ -288,6 +300,15 @@ export class Money implements IMoney {
   ): Money {
     const scale = resolveScale(options.scale ?? WORKING_SCALE);
     const product = multiplyDecimalUnits(parseDecimalString(this.amount), parseDecimalString(factor));
+    // A product outside the amount contract can never be rounded back inside it: rounding drops
+    // fractional places only. Name the overflow here, where the operation is known, rather than let
+    // the strategy refuse the value it was handed.
+    if (exceedsAmountWidth(product.units, product.scale)) {
+      throw new DomainError(
+        'MONEY_AMOUNT_OVERFLOW',
+        `MONEY_AMOUNT_OVERFLOW: ${this.amount} times ${factor} needs more than ${MAX_INTEGER_DIGITS} integer places.`,
+      );
+    }
 
     return new Money(
       normalizeDecimalString(
@@ -332,6 +353,14 @@ export class Money implements IMoney {
     const guardScale = scale + DIVISION_GUARD_DIGITS;
     const dividend = parseDecimalString(this.amount);
     const quotientUnits = divideDecimalUnits(dividend, parsedDivisor, guardScale);
+    // Same rule as the product: a quotient outside the amount contract is the division's overflow,
+    // not a defect in the value the strategy is asked to round.
+    if (exceedsAmountWidth(quotientUnits, guardScale)) {
+      throw new DomainError(
+        'MONEY_AMOUNT_OVERFLOW',
+        `MONEY_AMOUNT_OVERFLOW: ${this.amount} divided by ${divisor} needs more than ${MAX_INTEGER_DIGITS} integer places.`,
+      );
+    }
     // Keep a sticky digit when the finite guard prefix would look exact or exactly halfway.
     // The true remainder can change UP, NONE and HALF_EVEN even far beyond the guard.
     const boundary = pow10(DIVISION_GUARD_DIGITS) / 2n;

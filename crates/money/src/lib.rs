@@ -29,6 +29,7 @@ pub enum MoneyError {
     NegativeWeight,
     ZeroIncrement,
     RoundingOverflow,
+    AmountOverflow,
 }
 
 impl MoneyError {
@@ -45,6 +46,7 @@ impl MoneyError {
             Self::NegativeWeight => "MONEY_ALLOCATION_WEIGHT_NEGATIVE",
             Self::ZeroIncrement => "MONEY_ROUNDING_INCREMENT_ZERO",
             Self::RoundingOverflow => "MONEY_ROUNDING_OVERFLOW",
+            Self::AmountOverflow => "MONEY_AMOUNT_OVERFLOW",
         }
     }
 }

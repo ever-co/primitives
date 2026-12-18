@@ -108,6 +108,11 @@ export declare const STORAGE_SCALE = 6;
 /** Integer digits a money column holds. */
 export declare const MAX_INTEGER_DIGITS = 14;
 /**
+ * Whether a value carried as units at a scale needs more integer places than a monetary amount may
+ * hold. The comparison is on the value, so the ceiling reads the same at every scale.
+ */
+export declare function exceedsAmountWidth(units: bigint, scale: number): boolean;
+/**
  * A decimal split into the integer it scales to, and the scale it is expressed at.
  */
 export interface IParsedDecimal {
@@ -783,6 +788,11 @@ export declare const WORKING_SCALE = 12;
 export declare const STORAGE_SCALE = 6;
 /** Integer digits a money column holds. */
 export declare const MAX_INTEGER_DIGITS = 14;
+/**
+ * Whether a value carried as units at a scale needs more integer places than a monetary amount may
+ * hold. The comparison is on the value, so the ceiling reads the same at every scale.
+ */
+export declare function exceedsAmountWidth(units: bigint, scale: number): boolean;
 /**
  * A decimal split into the integer it scales to, and the scale it is expressed at.
  */

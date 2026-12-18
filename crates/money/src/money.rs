@@ -121,12 +121,22 @@ impl Money {
         self.amount.units_at(self.decimals)
     }
 
-    fn replace(&self, amount: Decimal) -> Self {
-        Self {
-            amount: amount.normalized(),
+    fn replace(&self, amount: Decimal) -> Result<Self, MoneyError> {
+        let amount = amount.normalized();
+
+        // An operation leaves the amount contract even when both of its inputs fitted it: a
+        // fourteen-place amount plus one, or a rounding carry, needs fifteen integer places. A Money
+        // that holds one fails later in its own minor units or storage conversion, so refuse it here,
+        // where the operation is known, instead of building the broken value.
+        if magnitude(amount.units()) >= pow10(MAX_INTEGER_DIGITS as u32 + amount.scale()) {
+            return Err(MoneyError::AmountOverflow);
+        }
+
+        Ok(Self {
+            amount,
             currency: self.currency.clone(),
             decimals: self.decimals,
-        }
+        })
     }
 
     fn combine(
@@ -137,7 +147,7 @@ impl Money {
         if self.currency != other.currency {
             return Err(MoneyError::CurrencyMismatch);
         }
-        let mut result = self.replace(operation(&self.amount, &other.amount));
+        let mut result = self.replace(operation(&self.amount, &other.amount))?;
         result.decimals = self.decimals.max(other.decimals);
         Ok(result)
     }
@@ -150,7 +160,7 @@ impl Money {
     }
 
     pub fn round(&self, mode: RoundingMode) -> Result<Self, MoneyError> {
-        Ok(self.replace(self.amount.rounded(self.decimals, mode)?))
+        self.replace(self.amount.rounded(self.decimals, mode)?)
     }
 
     pub fn multiply(
@@ -160,7 +170,7 @@ impl Money {
         mode: RoundingMode,
     ) -> Result<Self, MoneyError> {
         scale_ok(scale)?;
-        Ok(self.replace(self.amount.multiply(factor)?.rounded(scale, mode)?))
+        self.replace(self.amount.multiply(factor)?.rounded(scale, mode)?)
     }
 
     pub fn divide(
@@ -175,7 +185,7 @@ impl Money {
             &divisor.units * pow10(self.amount.scale),
             mode,
         )?;
-        Ok(self.replace(Decimal::from_units(units, scale)?))
+        self.replace(Decimal::from_units(units, scale)?)
     }
 
     /// Quantise the amount to a whole number of `increment` and report the correction.
@@ -285,6 +295,10 @@ impl Money {
             .amount
             .rounded(self.decimals, RoundingMode::HalfUp)?
             .units;
+        // Every part is a share of this whole, so the whole is what bounds the width of the result.
+        if magnitude(&whole) >= pow10(MAX_INTEGER_DIGITS as u32 + self.decimals) {
+            return Err(MoneyError::AmountOverflow);
+        }
         let mut scaled = weights
             .iter()
             .map(|w| w.units_at(scale))

@@ -4,6 +4,7 @@ import { DomainError } from '@ever-co/errors';
 import { type DecimalString, RoundingMode } from './money.model';
 import {
   MAX_INTEGER_DIGITS,
+  exceedsAmountWidth,
   formatDecimalUnits,
   parseDecimalString,
   pow10,
@@ -100,6 +101,37 @@ function assertScale(decimals: number): void {
 }
 
 /**
+ * The money width applies to what a strategy is given as well as to what `Money` is given.
+ *
+ * `parseDecimalString` checks syntax only, so a value with fifteen integer places would be carried
+ * through a rounding and handed back as the package's own answer. The money boundary refuses the same
+ * input with the same code, so a caller that reaches a strategy directly is refused identically.
+ */
+function assertInputWidth(units: bigint, scale: number, what: string): void {
+  if (exceedsAmountWidth(units, scale)) {
+    throw new DomainError(
+      'MONEY_NOT_DECIMAL_STRING',
+      `MONEY_NOT_DECIMAL_STRING: ${what} is outside the ${MAX_INTEGER_DIGITS} integer places a monetary amount may hold.`,
+    );
+  }
+}
+
+/**
+ * An operation whose answer does not fit a monetary amount says so, naming the operation.
+ *
+ * Left unnamed, the result is rejected one step later by the money boundary, with an error that
+ * blames a caller whose input was valid.
+ */
+function assertResultWidth(units: bigint, scale: number, operation: string): void {
+  if (exceedsAmountWidth(units, scale)) {
+    throw new DomainError(
+      'MONEY_AMOUNT_OVERFLOW',
+      `MONEY_AMOUNT_OVERFLOW: ${operation} needs more than ${MAX_INTEGER_DIGITS} integer places.`,
+    );
+  }
+}
+
+/**
  * The platform's default rounding: half away from zero, and the largest-remainder allocation.
  *
  * Half-up is the default because it is what a person checking the arithmetic by hand reproduces;
@@ -128,6 +160,7 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
     assertScale(decimals);
 
     const { units, scale } = parseDecimalString(amount);
+    assertInputWidth(units, scale, `the amount ${amount}`);
 
     if (scale <= decimals) {
       return formatDecimalUnits(units * pow10(decimals - scale), decimals);
@@ -168,7 +201,9 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
       }
     }
 
-    return formatDecimalUnits(negative ? -kept : kept, decimals);
+    const result = negative ? -kept : kept;
+    assertResultWidth(result, decimals, `rounding ${amount} at scale ${decimals}`);
+    return formatDecimalUnits(result, decimals);
   }
 
   /**
@@ -311,6 +346,8 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
     // the reason is the input, not the package's own answer.
     assertScale(parsedIncrement.scale);
     assertScale(parsedAmount.scale);
+    assertInputWidth(parsedIncrement.units, parsedIncrement.scale, `the rounding increment ${increment}`);
+    assertInputWidth(parsedAmount.units, parsedAmount.scale, `the amount ${amount}`);
     const scale = Math.max(decimals, parsedIncrement.scale, parsedAmount.scale);
     const rawIncrementUnits = parsedIncrement.units * pow10(scale - parsedIncrement.scale);
     const stepUnits = rawIncrementUnits < 0n ? -rawIncrementUnits : rawIncrementUnits;

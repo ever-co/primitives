@@ -456,4 +456,36 @@ describe('the rounding strategy registry', () => {
     const onlyCustom = new RoundingStrategyRegistry([fixed]);
     expect(onlyCustom.active.key).toBe('spec-fixed');
   });
+
+  it('refuses a width the amount contract cannot hold, at the strategy as well as at Money', () => {
+    const strategy = new HalfUpRoundingStrategy();
+
+    // `parseDecimalString` checks syntax only. Without a width rule the strategy carried a
+    // fifteen-integer-digit value through a rounding and returned a fifteen-digit correction as the
+    // package's own answer, which `Money` then rejected with an error blaming the caller's input.
+    expect(refusalOf(() => strategy.round('100000000000000', 2, RoundingMode.HALF_UP))).toMatch(
+      /^MONEY_NOT_DECIMAL_STRING/,
+    );
+    expect(
+      refusalOf(() =>
+        strategy.roundToIncrement('100000000000000.01', '100000000000000000', 2, RoundingMode.DOWN),
+      ),
+    ).toMatch(/^MONEY_NOT_DECIMAL_STRING/);
+    expect(
+      refusalOf(() => strategy.roundToIncrement('100000000000000.01', '0.1', 2, RoundingMode.DOWN)),
+    ).toMatch(/^MONEY_NOT_DECIMAL_STRING/);
+
+    // The carry out of a rounding is an answer, not an input, so it is named as an overflow.
+    expect(refusalOf(() => strategy.round('99999999999999.5', 0, RoundingMode.UP))).toMatch(
+      /^MONEY_AMOUNT_OVERFLOW/,
+    );
+
+    // Controls: one digit below the ceiling, the same calls are exact, and the 13-place amount the
+    // money boundary refuses as malformed is still a scale refusal here.
+    expect(strategy.round('9999999999999.5', 0, RoundingMode.UP)).toBe('10000000000000');
+    expect(refusalOf(() => strategy.roundToIncrement('1.0000000000001', '0.1', 2, RoundingMode.HALF_UP))).toMatch(
+      /^MONEY_INVALID_SCALE/,
+    );
+    expect(strategy.round('1.0000000000001', 12, RoundingMode.HALF_UP)).toBe('1.000000000000');
+  });
 });
