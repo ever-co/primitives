@@ -13,6 +13,16 @@ fn scale(value: &Value) -> TestResult<u32> {
 fn text(value: &Value) -> TestResult<&str> {
     Ok(value.as_str().ok_or("expected string")?)
 }
+fn mode(value: &Value) -> TestResult<RoundingMode> {
+    Ok(match value.get("mode").map(text).transpose()? {
+        None | Some("HALF_UP") => RoundingMode::HalfUp,
+        Some("HALF_EVEN") => RoundingMode::HalfEven,
+        Some("UP") => RoundingMode::Up,
+        Some("DOWN") => RoundingMode::Down,
+        Some("NONE") => RoundingMode::None,
+        Some(other) => return Err(format!("mode {other}").into()),
+    })
+}
 fn decimal(value: &Value) -> TestResult<Decimal> {
     if let Some(raw) = value.as_str() {
         return Ok(raw.parse()?);
@@ -89,18 +99,53 @@ fn shared_money_vectors() -> TestResult<()> {
         serde_json::from_str(include_str!("../../../spec/money/vectors/money.json"))?;
     assert!(!cases.is_empty());
     for c in cases {
-        let amount = Money::new(text(&c["amount"])?, text(&c["currency"])?)?;
+        let built = match c.get("decimals") {
+            None => Money::new(text(&c["amount"])?, text(&c["currency"])?),
+            Some(decimals) => {
+                Money::with_precision(text(&c["amount"])?, text(&c["currency"])?, scale(decimals)?)
+            }
+        };
+        if let Some(error) = c.get("error") {
+            // A case can be refused before the operation runs, by the same contract the operation
+            // reads: an amount outside the width, or a currency scale outside the working range.
+            if built.is_err() {
+                assert_eq!(
+                    built.err().map(MoneyError::code),
+                    Some(text(error)?),
+                    "{}",
+                    c["label"]
+                );
+                continue;
+            }
+        }
+        let amount = built?;
         let actual = match text(&c["op"])? {
             "round" => {
-                let mode = match text(&c["mode"])? {
-                    "HALF_EVEN" => RoundingMode::HalfEven,
-                    "HALF_UP" => RoundingMode::HalfUp,
-                    "DOWN" => RoundingMode::Down,
-                    "UP" => RoundingMode::Up,
-                    "NONE" => RoundingMode::None,
-                    other => return Err(format!("mode {other}").into()),
-                };
-                json!(amount.round(mode)?.amount().to_string())
+                let result = amount.round(mode(&c)?);
+                if let Some(error) = c.get("error") {
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
+                    continue;
+                }
+                json!(result?.amount().to_string())
+            }
+            "multiply" => {
+                let places = c.get("scale").map(scale).transpose()?.unwrap_or(12);
+                let result = amount.multiply(&decimal(&c["factor"])?, places, mode(&c)?);
+                if let Some(error) = c.get("error") {
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
+                    continue;
+                }
+                json!(result?.amount().to_string())
             }
             "allocate" => {
                 let weights = c["weights"]
@@ -118,18 +163,15 @@ fn shared_money_vectors() -> TestResult<()> {
                 )
             }
             "roundToIncrement" => {
-                let mode = match text(&c["mode"])? {
-                    "HALF_EVEN" => RoundingMode::HalfEven,
-                    "HALF_UP" => RoundingMode::HalfUp,
-                    "DOWN" => RoundingMode::Down,
-                    "UP" => RoundingMode::Up,
-                    "NONE" => RoundingMode::None,
-                    other => return Err(format!("mode {other}").into()),
-                };
-                let result = amount.round_to_increment(&decimal(&c["increment"])?, mode);
+                let result = amount.round_to_increment(&decimal(&c["increment"])?, mode(&c)?);
 
                 if let Some(error) = c.get("error") {
-                    assert_eq!(result.err().map(MoneyError::code), Some(text(error)?));
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
                     continue;
                 }
 
@@ -141,17 +183,15 @@ fn shared_money_vectors() -> TestResult<()> {
                 })
             }
             "divide" => {
-                let mode = match c["mode"].as_str().unwrap_or("HALF_UP") {
-                    "NONE" => RoundingMode::None,
-                    "UP" => RoundingMode::Up,
-                    "HALF_EVEN" => RoundingMode::HalfEven,
-                    "HALF_UP" => RoundingMode::HalfUp,
-                    other => return Err(format!("mode {other}").into()),
-                };
                 let places = c.get("scale").map(scale).transpose()?.unwrap_or(12);
-                let result = amount.divide(&decimal(&c["divisor"])?, places, mode);
+                let result = amount.divide(&decimal(&c["divisor"])?, places, mode(&c)?);
                 if let Some(error) = c.get("error") {
-                    assert_eq!(result.err().map(MoneyError::code), Some(text(error)?));
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
                     continue;
                 }
                 json!(result?.amount().to_string())

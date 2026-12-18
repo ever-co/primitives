@@ -39,6 +39,13 @@ fn magnitude(n: &BigInt) -> BigInt {
     BigInt::from(n.magnitude().clone())
 }
 
+/// Whether a value carried as `units` at `scale` fits the amount contract of fourteen integer and
+/// twelve fractional places. The comparison is on the value, so the ceiling reads the same at every
+/// scale and measures a working value of an operation exactly as an amount is measured.
+fn fits_amount_contract(units: &BigInt, scale: u32) -> bool {
+    magnitude(units) < pow10(MAX_INTEGER_DIGITS as u32 + scale)
+}
+
 fn quotient(top: BigInt, bottom: BigInt, mode: RoundingMode) -> Result<BigInt, MoneyError> {
     if bottom.sign() == Sign::NoSign {
         return Err(MoneyError::DivisionByZero);
@@ -68,6 +75,19 @@ fn quotient(top: BigInt, bottom: BigInt, mode: RoundingMode) -> Result<BigInt, M
 }
 
 impl Decimal {
+    /// Resolve the value at `scale`.
+    ///
+    /// The value handed to this method may be wider than a monetary amount — a product of two
+    /// twelve-place amounts is twenty-four places, a division's quotient is wider still — because it
+    /// is a working value, not an amount. What it answers is an amount, so the answer is what carries
+    /// the contract.
+    ///
+    /// # Errors
+    ///
+    /// Returns `MoneyError::InvalidScale` when `scale` is beyond the representable range,
+    /// `MoneyError::RoundingRequired` when `RoundingMode::None` meets a value that is not exact at
+    /// `scale`, and `MoneyError::AmountOverflow` when the value it would answer needs more integer
+    /// places than a monetary amount may hold.
     pub fn rounded(&self, scale: u32, mode: RoundingMode) -> Result<Self, MoneyError> {
         scale_ok(scale)?;
         let units = if self.scale <= scale {
@@ -75,6 +95,12 @@ impl Decimal {
         } else {
             quotient(self.units.clone(), pow10(self.scale - scale), mode)?
         };
+        // A rounding that carries a value past the fourteenth integer place produced something no
+        // monetary amount can hold. Name it here, where the rounding is known, instead of answering
+        // with a value that fails later in `Money::minor_units` or in a column.
+        if !fits_amount_contract(&units, scale) {
+            return Err(MoneyError::AmountOverflow);
+        }
         Self::from_units(units, scale)
     }
 }
@@ -128,7 +154,7 @@ impl Money {
         // fourteen-place amount plus one, or a rounding carry, needs fifteen integer places. A Money
         // that holds one fails later in its own minor units or storage conversion, so refuse it here,
         // where the operation is known, instead of building the broken value.
-        if magnitude(amount.units()) >= pow10(MAX_INTEGER_DIGITS as u32 + amount.scale()) {
+        if !fits_amount_contract(amount.units(), amount.scale()) {
             return Err(MoneyError::AmountOverflow);
         }
 
@@ -170,7 +196,15 @@ impl Money {
         mode: RoundingMode,
     ) -> Result<Self, MoneyError> {
         scale_ok(scale)?;
-        self.replace(self.amount.multiply(factor)?.rounded(scale, mode)?)
+        let product = self.amount.multiply(factor)?;
+        // The product is a value this operation produced, so its width is measured before the mode is
+        // consulted: rounding only drops fractional places, so a product with fifteen integer places
+        // can never be rounded back inside the contract. Under `RoundingMode::None` the answer is
+        // therefore the overflow, as it already is on the TypeScript twin.
+        if !fits_amount_contract(product.units(), product.scale()) {
+            return Err(MoneyError::AmountOverflow);
+        }
+        self.replace(product.rounded(scale, mode)?)
     }
 
     pub fn divide(
@@ -180,12 +214,18 @@ impl Money {
         mode: RoundingMode,
     ) -> Result<Self, MoneyError> {
         scale_ok(scale)?;
-        let units = quotient(
-            &self.amount.units * pow10(divisor.scale + scale),
-            &divisor.units * pow10(self.amount.scale),
-            mode,
-        )?;
-        self.replace(Decimal::from_units(units, scale)?)
+        if divisor.units.sign() == Sign::NoSign {
+            return Err(MoneyError::DivisionByZero);
+        }
+        let top = &self.amount.units * pow10(divisor.scale + scale);
+        let bottom = &divisor.units * pow10(self.amount.scale);
+        // Same rule as the product: the quotient this division is about to resolve is measured before
+        // the mode, so `RoundingMode::None` reports the overflow rather than the inexactness.
+        let truncated = &top / &bottom;
+        if !fits_amount_contract(&truncated, scale) {
+            return Err(MoneyError::AmountOverflow);
+        }
+        self.replace(Decimal::from_units(quotient(top, bottom, mode)?, scale)?)
     }
 
     /// Quantise the amount to a whole number of `increment` and report the correction.
@@ -198,11 +238,12 @@ impl Money {
     ///
     /// # Errors
     ///
-    /// Returns `MoneyError::ZeroIncrement` for an increment of zero, `MoneyError::RoundingRequired`
-    /// when `RoundingMode::None` meets an amount that is not a whole number of increments,
-    /// `MoneyError::InvalidScale` when the increment or the amount carries more places than the
-    /// working scale, and `MoneyError::RoundingOverflow` when quantising would need more integer
-    /// places than a monetary amount may hold.
+    /// Returns `MoneyError::ZeroIncrement` for an increment of zero, `MoneyError::InvalidScale` when
+    /// the increment or the amount carries more places than the working scale,
+    /// `MoneyError::InvalidDecimal` when the increment has more integer places than a monetary amount
+    /// may hold, `MoneyError::RoundingRequired` when `RoundingMode::None` meets an amount that is not
+    /// a whole number of increments, and `MoneyError::RoundingOverflow` when quantising would need
+    /// more integer places than a monetary amount may hold.
     pub fn round_to_increment(
         &self,
         increment: &Decimal,
@@ -222,6 +263,12 @@ impl Money {
             .max(self.amount.scale());
         if scale > WORKING_SCALE {
             return Err(MoneyError::InvalidScale);
+        }
+        // An increment is a caller's input, so a refusal names its own defect: an increment with
+        // fifteen integer places is not a monetary amount, whatever the amount would have done with
+        // it. The TypeScript twin's rounding strategy refuses the same increment the same way.
+        if !fits_amount_contract(increment.units(), increment.scale()) {
+            return Err(MoneyError::InvalidDecimal);
         }
         let step = magnitude(&increment.units_at(scale)?);
         let amount_units = self.amount.units_at(scale)?;
@@ -258,7 +305,7 @@ impl Money {
         // Quantising away from zero can leave the amount contract even when both inputs fit it: a
         // fourteen-place amount at a wide step reaches fifteen integer places, which this crate
         // cannot hold. Name the refusal instead of failing inside the decimal constructor.
-        if magnitude(&rounded_units) >= pow10(MAX_INTEGER_DIGITS as u32 + scale) {
+        if !fits_amount_contract(&rounded_units, scale) {
             return Err(MoneyError::RoundingOverflow);
         }
 
@@ -291,14 +338,12 @@ impl Money {
         let Some(scale) = weights.iter().map(Decimal::scale).max() else {
             return Ok(Vec::new());
         };
+        // Every part is a share of this whole, so the whole is what bounds the width of the result,
+        // and resolving it at the currency's scale is where a whole that no longer fits is refused.
         let whole = self
             .amount
             .rounded(self.decimals, RoundingMode::HalfUp)?
             .units;
-        // Every part is a share of this whole, so the whole is what bounds the width of the result.
-        if magnitude(&whole) >= pow10(MAX_INTEGER_DIGITS as u32 + self.decimals) {
-            return Err(MoneyError::AmountOverflow);
-        }
         let mut scaled = weights
             .iter()
             .map(|w| w.units_at(scale))

@@ -12,6 +12,18 @@ storage conversion, or was written to a `numeric(20,6)` column. Every value now 
 checked construction. `allocate` refuses when the whole it is about to split no longer fits. Input
 outside the contract keeps `MONEY_NOT_DECIMAL_STRING`.
 
+The refusal order is now the same as the TypeScript twin's. `Money::multiply` and `Money::divide`
+measure the product and the quotient against the amount contract before the rounding mode is read, so a
+value that cannot be an amount answers `MONEY_AMOUNT_OVERFLOW` under `RoundingMode::None` too: the twins
+used to answer the same `multiply` with `MONEY_AMOUNT_OVERFLOW` and `ROUNDING_REQUIRED`.
+`Money::round_to_increment` refuses an increment with more integer places than a monetary amount may hold
+with `MONEY_NOT_DECIMAL_STRING`, the code the TypeScript strategy already used for that increment.
+`Decimal::rounded` refuses a result that needs more than fourteen integer places with
+`MONEY_AMOUNT_OVERFLOW`: `Money::round` already refused such a carry, but the rounding seam on its own
+answered `100000000000000` for `99999999999999.5` at zero places. The seam still accepts a wide working
+value — a 24-place product still rounds to `1.000000000002` — because the contract belongs to the answer,
+not to the intermediate an operation produced.
+
 ## 0.1.1
 
 Exact scaled integers, monetary arithmetic, rounding and allocation. Shared decimal and money fixtures.

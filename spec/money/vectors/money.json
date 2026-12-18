@@ -13910,5 +13910,790 @@
     "mode": "UP",
     "class": "overflow-probe",
     "error": "MONEY_ROUNDING_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling HALF_UP",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative product past the ceiling HALF_UP",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling HALF_EVEN",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative product past the ceiling HALF_EVEN",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling UP",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative product past the ceiling UP",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling DOWN",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "DOWN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative product past the ceiling DOWN",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "DOWN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative product past the ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling NONE JPY",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "JPY",
+    "factor": "10",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "product past the ceiling NONE KWD",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "KWD",
+    "factor": "10",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "24-place product past the ceiling HALF_UP",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999.999999999999",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "24-place product past the ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999.999999999999",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "ceiling times ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "multiply",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "factor": "99999999999999",
+    "scale": 12,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "quotient past the ceiling HALF_UP",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "quotient past the ceiling HALF_EVEN",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "quotient past the ceiling UP",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "quotient past the ceiling DOWN",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "DOWN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "quotient past the ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative quotient past the ceiling NONE",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative quotient past the ceiling HALF_UP",
+    "class": "overflow-before-mode",
+    "op": "divide",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "divisor": "0.1",
+    "scale": 2,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "carrying a quotient past the ceiling HALF_UP",
+    "class": "overflow-after-none",
+    "op": "divide",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 0,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "carrying a quotient past the ceiling HALF_EVEN",
+    "class": "overflow-after-none",
+    "op": "divide",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 0,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "carrying a quotient past the ceiling UP",
+    "class": "overflow-after-none",
+    "op": "divide",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 0,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "carrying a quotient past the ceiling DOWN",
+    "class": "overflow-after-none",
+    "op": "divide",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 0,
+    "mode": "DOWN",
+    "expected": "99999999999999"
+  },
+  {
+    "label": "carrying a quotient past the ceiling NONE",
+    "class": "overflow-after-none",
+    "op": "divide",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 0,
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "rounding carry past the ceiling HALF_UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative rounding carry past the ceiling HALF_UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "-99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry at zero-decimal currency HALF_UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "JPY",
+    "mode": "HALF_UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry past the ceiling HALF_EVEN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative rounding carry past the ceiling HALF_EVEN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "-99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry at zero-decimal currency HALF_EVEN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "JPY",
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry past the ceiling UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "negative rounding carry past the ceiling UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "-99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry at zero-decimal currency UP",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "JPY",
+    "mode": "UP",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "rounding carry past the ceiling DOWN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "DOWN",
+    "expected": "99999999999999"
+  },
+  {
+    "label": "negative rounding carry past the ceiling DOWN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "-99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "DOWN",
+    "expected": "-99999999999999"
+  },
+  {
+    "label": "rounding carry at zero-decimal currency DOWN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "JPY",
+    "mode": "DOWN",
+    "expected": "99999999999999"
+  },
+  {
+    "label": "rounding carry past the ceiling NONE",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "negative rounding carry past the ceiling NONE",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "-99999999999999.5",
+    "currency": "USD",
+    "decimals": 0,
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "rounding carry at zero-decimal currency NONE",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.5",
+    "currency": "JPY",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "three-decimal rounding carry HALF_EVEN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.9995",
+    "currency": "KWD",
+    "mode": "HALF_EVEN",
+    "error": "MONEY_AMOUNT_OVERFLOW"
+  },
+  {
+    "label": "three-decimal rounding carry DOWN",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.9995",
+    "currency": "KWD",
+    "mode": "DOWN",
+    "expected": "99999999999999.999"
+  },
+  {
+    "label": "three-decimal rounding carry NONE",
+    "class": "rounding-result-width",
+    "op": "round",
+    "amount": "99999999999999.9995",
+    "currency": "KWD",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "out-of-width increment HALF_UP",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment negative amount HALF_UP",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment HALF_EVEN",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "HALF_EVEN",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment negative amount HALF_EVEN",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "HALF_EVEN",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment UP",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment negative amount UP",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment DOWN",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "DOWN",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment negative amount DOWN",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "DOWN",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment NONE",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "NONE",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment negative amount NONE",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "-99999999999999",
+    "currency": "USD",
+    "increment": "100000000000000",
+    "mode": "NONE",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment zero-decimal currency",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "JPY",
+    "increment": "100000000000000",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width increment written negative",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "1.234",
+    "currency": "KWD",
+    "increment": "-100000000000000",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "fitting wide increment DOWN",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "99999999999999",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "99999999999999",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "fitting wide increment NONE",
+    "class": "out-of-width-increment",
+    "op": "roundToIncrement",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "increment": "99999999999999",
+    "mode": "NONE",
+    "expected": {
+      "rounded": "99999999999999",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "24-place product rounded at twelve HALF_UP",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "1.000000000001",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "HALF_UP",
+    "expected": "1.000000000002"
+  },
+  {
+    "label": "24-place product rounded at twelve HALF_EVEN",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "1.000000000001",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "HALF_EVEN",
+    "expected": "1.000000000002"
+  },
+  {
+    "label": "24-place product rounded at twelve UP",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "1.000000000001",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "UP",
+    "expected": "1.000000000003"
+  },
+  {
+    "label": "24-place product rounded at twelve DOWN",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "1.000000000001",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "DOWN",
+    "expected": "1.000000000002"
+  },
+  {
+    "label": "24-place product rounded at twelve NONE",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "1.000000000001",
+    "currency": "USD",
+    "factor": "1.000000000001",
+    "scale": 12,
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "exact product NONE",
+    "class": "wide-working-value",
+    "op": "multiply",
+    "amount": "12.34",
+    "currency": "USD",
+    "factor": "56.78",
+    "scale": 12,
+    "mode": "NONE",
+    "expected": "700.6652"
+  },
+  {
+    "label": "exact quotient NONE",
+    "class": "wide-working-value",
+    "op": "divide",
+    "amount": "99999999999999",
+    "currency": "USD",
+    "divisor": "3",
+    "scale": 12,
+    "mode": "NONE",
+    "expected": "33333333333333"
+  },
+  {
+    "label": "guard quotient rounded at twelve",
+    "class": "wide-working-value",
+    "op": "divide",
+    "amount": "1",
+    "currency": "USD",
+    "divisor": "3",
+    "scale": 12,
+    "mode": "HALF_UP",
+    "expected": "0.333333333333"
+  },
+  {
+    "label": "out-of-width amount round",
+    "class": "input-code-before-mode",
+    "op": "round",
+    "amount": "100000000000000",
+    "currency": "USD",
+    "mode": "NONE",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width amount multiply",
+    "class": "input-code-before-mode",
+    "op": "multiply",
+    "amount": "100000000000000",
+    "currency": "USD",
+    "factor": "1",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width amount divide",
+    "class": "input-code-before-mode",
+    "op": "divide",
+    "amount": "-1000000000000000",
+    "currency": "USD",
+    "divisor": "10",
+    "scale": 2,
+    "mode": "NONE",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "out-of-width amount quantise",
+    "class": "input-code-before-mode",
+    "op": "roundToIncrement",
+    "amount": "100000000000000",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "thirteen fractional places round",
+    "class": "input-code-before-mode",
+    "op": "round",
+    "amount": "1.1234567890123",
+    "currency": "USD",
+    "mode": "HALF_UP",
+    "error": "MONEY_NOT_DECIMAL_STRING"
+  },
+  {
+    "label": "currency scale thirteen",
+    "class": "scale-before-mode",
+    "op": "round",
+    "amount": "1",
+    "currency": "USD",
+    "decimals": 13,
+    "mode": "HALF_UP",
+    "error": "MONEY_INVALID_SCALE"
+  },
+  {
+    "label": "requested scale thirteen multiply",
+    "class": "scale-before-mode",
+    "op": "multiply",
+    "amount": "1",
+    "currency": "USD",
+    "factor": "1",
+    "scale": 13,
+    "mode": "NONE",
+    "error": "MONEY_INVALID_SCALE"
+  },
+  {
+    "label": "requested scale thirteen divide",
+    "class": "scale-before-mode",
+    "op": "divide",
+    "amount": "1",
+    "currency": "USD",
+    "divisor": "1",
+    "scale": 13,
+    "mode": "HALF_UP",
+    "error": "MONEY_INVALID_SCALE"
   }
 ]
