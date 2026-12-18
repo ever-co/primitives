@@ -1,6 +1,6 @@
 # ever-money
 
-Use decimal strings for amounts. The [shared specification](../../spec/money/README.md) defines the wire cases. The native API preserves the input scale of a Decimal. A Money normalizes trailing zeros and keeps the selected currency precision for rounding and minor units.
+Use decimal strings for amounts. The [shared specification](../../spec/money/README.md) defines the wire cases. The native API preserves the input scale of a Decimal. A Money normalizes trailing zeros and keeps the selected currency precision for rounding and minor units. `minor_units` measures the value at its own scale: a Money at the currency's scale gives the currency's minor units, while the correction from `round_to_increment` can carry a finer scale and gives units of that scale.
 
 ```rust
 use ever_money::{Money, RoundingMode};

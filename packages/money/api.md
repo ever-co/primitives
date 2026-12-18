@@ -633,7 +633,10 @@ export declare class Money implements IMoney {
    */
   toStorageString(): DecimalString;
   /**
-   * @returns The value in the currency's minor units.
+   * @returns The value in minor units of its own scale. A value at the currency's scale gives the
+   * currency's minor units; the correction from `roundToIncrement` can carry a finer scale, and its
+   * units are of that scale, so a caller adding one to a currency total converts it first or keeps
+   * it as decimal text.
    */
   toMinorUnits(): bigint;
   /**
@@ -1306,7 +1309,10 @@ export declare class Money implements IMoney {
    */
   toStorageString(): DecimalString;
   /**
-   * @returns The value in the currency's minor units.
+   * @returns The value in minor units of its own scale. A value at the currency's scale gives the
+   * currency's minor units; the correction from `roundToIncrement` can carry a finer scale, and its
+   * units are of that scale, so a caller adding one to a currency total converts it first or keeps
+   * it as decimal text.
    */
   toMinorUnits(): bigint;
   /**
