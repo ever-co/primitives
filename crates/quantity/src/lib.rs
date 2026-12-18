@@ -109,14 +109,20 @@ pub enum StockChange {
 }
 
 impl StockChange {
-    /// Decode the action name. Check units at the point of application.
+    /// Decode an action pair: kind first, then the positive unit count. A pair
+    /// outside the contract is refused here, so no action carries a count that
+    /// its application would have to reject.
     pub fn new(kind: &str, units: i64) -> Result<Self, QuantityError> {
-        match kind {
-            "hold" => Ok(Self::Hold(units)),
-            "release" => Ok(Self::Release(units)),
-            "consume" => Ok(Self::Consume(units)),
-            _ => Err(QuantityError::InvalidAction),
+        let change = match kind {
+            "hold" => Self::Hold(units),
+            "release" => Self::Release(units),
+            "consume" => Self::Consume(units),
+            _ => return Err(QuantityError::InvalidAction),
+        };
+        if !(1..=MAX_UNITS).contains(&units) {
+            return Err(QuantityError::InvalidQuantity);
         }
+        Ok(change)
     }
 }
 

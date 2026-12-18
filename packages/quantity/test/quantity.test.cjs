@@ -3,7 +3,10 @@
 
 const assert = require('node:assert/strict');
 const api = require('../dist/index.cjs');
-const { decimal, stock, plans } = require('../../../spec/quantity/vectors/examples.json');
+const { decimal, reverse, actions, stock, plans } = require('../../../spec/quantity/vectors/examples.json');
+
+const codes = new Set(['INVALID_SCALE', 'INVALID_QUANTITY', 'INVALID_BALANCE', 'INVALID_ACTION', 'UNAVAILABLE', 'HOLD_MISSING']);
+const refused = (expected) => typeof expected === 'string' && codes.has(expected);
 
 const balance = ([onHand, held, reserved]) => ({ onHand, held, protected: reserved });
 const change = ([kind, units]) => ({ kind, units });
@@ -22,6 +25,31 @@ test.each(decimal)('decimal %#', (value, scale, expected) => {
     const [whole, fraction = ''] = value.split('.');
     expect(api.fromBaseUnits(expected, scale)).toBe(scale ? whole + '.' + fraction.padEnd(scale, '0') : whole);
   }
+});
+
+test.each(reverse)('reverse %#', (units, scale, expected) => {
+  if (refused(expected)) {
+    verify(() => api.fromBaseUnits(units, scale), expected);
+    return;
+  }
+  expect(api.fromBaseUnits(units, scale)).toBe(expected);
+  expect(expected.split('.')[1] ?? '').toHaveLength(scale);
+  expect(api.toBaseUnits(expected, scale)).toBe(units);
+});
+
+// An action pair is checked where it is applied: kind, then quantity, then capacity.
+test.each(actions)('action %s %i', (kind, units, expected) => {
+  const roomy = kind === 'hold'
+    ? Object.freeze({onHand: 9007199254740991, held: 0, protected: 0})
+    : Object.freeze({onHand: 9007199254740991, held: 9007199254740991, protected: 0});
+  if (expected === 'ACCEPT') {
+    const after = api.applyStockChange(roomy, {kind, units});
+    expect(after.protected).toBe(0);
+    expect(after.held).toBe(kind === 'hold' ? units : 9007199254740991 - units);
+    return;
+  }
+  verify(() => api.applyStockChange(roomy, {kind, units}), expected);
+  verify(() => api.planStockChanges(roomy, [{kind, units}]), expected);
 });
 
 test.each(stock)('stock $id', ({before, action, expected}) => {
@@ -70,6 +98,32 @@ test('exhaustive small balances conserve units, including inverses and shortages
     }
   }
   expect(checked).toBe(9438);
+});
+
+test('an out-of-contract action is refused before any capacity is consulted', () => {
+  const roomy = (kind) => kind === 'hold'
+    ? {onHand: 9007199254740991, held: 0, protected: 0}
+    : {onHand: 9007199254740991, held: 9007199254740991, protected: 0};
+  for (const units of [0, -1, -9007199254740991, 9007199254740992, 10 ** 18, 2 ** 63]) {
+    for (const kind of ['hold', 'release', 'consume']) {
+      verify(() => api.applyStockChange(roomy(kind), {kind, units}), 'INVALID_QUANTITY');
+    }
+  }
+  for (const kind of ['sell', 'Hold', '', 'transfer']) {
+    for (const units of [1, 0, -1, 9007199254740992]) {
+      verify(() => api.applyStockChange(roomy('hold'), {kind, units}), 'INVALID_ACTION');
+    }
+  }
+});
+
+test('reverse conversion reports exactly the requested scale, never wider', () => {
+  for (let scale = 0; scale <= 12; scale++) {
+    for (const units of [0, 1, 10, 1234567890123456, 9007199254740990, 9007199254740991]) {
+      const text = api.fromBaseUnits(units, scale);
+      expect((text.split('.')[1] ?? '').length).toBe(scale);
+      expect(api.toBaseUnits(text, scale)).toBe(units);
+    }
+  }
 });
 
 test('round trip the entire supported scale range at both integer limits', () => {
