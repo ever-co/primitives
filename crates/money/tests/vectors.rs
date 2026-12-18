@@ -117,6 +117,29 @@ fn shared_money_vectors() -> TestResult<()> {
                         .collect::<Vec<_>>()
                 )
             }
+            "roundToIncrement" => {
+                let mode = match text(&c["mode"])? {
+                    "HALF_EVEN" => RoundingMode::HalfEven,
+                    "HALF_UP" => RoundingMode::HalfUp,
+                    "DOWN" => RoundingMode::Down,
+                    "UP" => RoundingMode::Up,
+                    "NONE" => RoundingMode::None,
+                    other => return Err(format!("mode {other}").into()),
+                };
+                let result = amount.round_to_increment(&decimal(&c["increment"])?, mode);
+
+                if let Some(error) = c.get("error") {
+                    assert_eq!(result.err().map(MoneyError::code), Some(text(error)?));
+                    continue;
+                }
+
+                let (rounded, difference) = result?;
+
+                json!({
+                    "rounded": rounded.amount().to_string(),
+                    "difference": difference.amount().to_string(),
+                })
+            }
             "divide" => {
                 let mode = match c["mode"].as_str().unwrap_or("HALF_UP") {
                     "NONE" => RoundingMode::None,
@@ -137,6 +160,101 @@ fn shared_money_vectors() -> TestResult<()> {
         };
         assert_eq!(actual, c["expected"], "{}", c["label"]);
     }
+    Ok(())
+}
+
+#[test]
+fn wide_increments_keep_the_exact_step_count() -> TestResult<()> {
+    let trillion: Decimal = "1000000000000".parse()?;
+    let cases = [
+        (
+            "0.01",
+            "1000000000000",
+            RoundingMode::Up,
+            "1000000000000",
+            "999999999999.99",
+        ),
+        (
+            "500000000000.01",
+            "1000000000000",
+            RoundingMode::HalfEven,
+            "1000000000000",
+            "499999999999.99",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::HalfUp,
+            "1000000000000",
+            "500000000000",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::HalfEven,
+            "0",
+            "-500000000000",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::Down,
+            "0",
+            "-500000000000",
+        ),
+        (
+            "-0.01",
+            "1000000000000",
+            RoundingMode::Up,
+            "-1000000000000",
+            "-999999999999.99",
+        ),
+        ("0.01", "1000000000000", RoundingMode::Down, "0", "-0.01"),
+        (
+            "1000000000000",
+            "1000000000000",
+            RoundingMode::None,
+            "1000000000000",
+            "0",
+        ),
+        ("-0.12", "0.05", RoundingMode::HalfUp, "-0.1", "0.02"),
+        ("508.625", "0.05", RoundingMode::HalfUp, "508.65", "0.025"),
+        ("1.4999", "1", RoundingMode::HalfUp, "1", "-0.4999"),
+        ("1.5", "1", RoundingMode::HalfUp, "2", "0.5"),
+        ("1.005", "1", RoundingMode::Down, "1", "-0.005"),
+        ("2.5000001", "1", RoundingMode::HalfUp, "3", "0.4999999"),
+    ];
+
+    for (amount, increment, mode, rounded, difference) in cases {
+        let money = Money::new(amount, "USD")?;
+        let (quantised, correction) = money.round_to_increment(&increment.parse()?, mode)?;
+
+        assert_eq!(quantised.amount().to_string(), rounded, "{amount} {mode:?}");
+        assert_eq!(
+            correction.amount().to_string(),
+            difference,
+            "{amount} {mode:?}"
+        );
+        assert_eq!(
+            money
+                .amount()
+                .add(correction.amount())
+                .normalized()
+                .to_string(),
+            quantised.amount().to_string(),
+            "{amount} {mode:?}"
+        );
+    }
+
+    assert_eq!(
+        Money::new("0.01", "USD")?.round_to_increment(&trillion, RoundingMode::None),
+        Err(MoneyError::RoundingRequired)
+    );
+    assert_eq!(
+        Money::new("1", "USD")?.round_to_increment(&"0".parse()?, RoundingMode::HalfUp),
+        Err(MoneyError::ZeroIncrement)
+    );
+
     Ok(())
 }
 

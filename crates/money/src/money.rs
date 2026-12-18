@@ -176,6 +176,83 @@ impl Money {
         Ok(self.replace(Decimal::from_units(units, scale)?))
     }
 
+    /// Quantise the amount to a whole number of `increment` and report the correction.
+    ///
+    /// The step count is the exact integer division of the amount by the increment together with its
+    /// remainder. Scaling the amount up to a fixed guard scale and dividing instead truncates the
+    /// count to zero as soon as the increment is wider than that guard, so `0.01` at a
+    /// `1000000000000` increment would vanish under every mode. Only the increment's distance from
+    /// zero matters, so the decision is taken on magnitudes and the amount's sign is restored.
+    ///
+    /// # Errors
+    ///
+    /// Returns `MoneyError::ZeroIncrement` for an increment of zero, and
+    /// `MoneyError::RoundingRequired` when `RoundingMode::None` meets an amount that is not a whole
+    /// number of increments.
+    pub fn round_to_increment(
+        &self,
+        increment: &Decimal,
+        mode: RoundingMode,
+    ) -> Result<(Self, Self), MoneyError> {
+        if increment.units.sign() == Sign::NoSign {
+            return Err(MoneyError::ZeroIncrement);
+        }
+
+        // The widest of the currency, the increment and the amount itself: a narrower scale would
+        // discard a wider increment, and pre-rounding the amount would invent a tie it never had.
+        // Carrying the amount exactly is also what makes the difference the whole correction from
+        // the input, so `amount + difference` is the quantised value for every input.
+        let scale = self
+            .decimals
+            .max(increment.scale())
+            .max(self.amount.scale());
+        let step = magnitude(&increment.units_at(scale)?);
+        let amount_units = self.amount.units_at(scale)?;
+
+        let negative = amount_units.sign() == Sign::Minus;
+        let absolute = magnitude(&amount_units);
+        let mut steps = &absolute / &step;
+        let rest = &absolute % &step;
+
+        if rest.sign() != Sign::NoSign {
+            let cmp = (&rest * 2u8).cmp(&step);
+            let bump = match mode {
+                RoundingMode::None => return Err(MoneyError::RoundingRequired),
+                RoundingMode::Down => false,
+                RoundingMode::Up => true,
+                RoundingMode::HalfUp => cmp != Ordering::Less,
+                RoundingMode::HalfEven => {
+                    cmp == Ordering::Greater
+                        || (cmp == Ordering::Equal && &steps % 2u8 != BigInt::from(0))
+                }
+            };
+
+            if bump {
+                steps += 1;
+            }
+        }
+
+        let rounded_units = if negative {
+            -(&steps * &step)
+        } else {
+            &steps * &step
+        };
+        let difference_units = &rounded_units - &amount_units;
+
+        Ok((
+            Self {
+                amount: Decimal::from_units(rounded_units, scale)?.normalized(),
+                currency: self.currency.clone(),
+                decimals: scale,
+            },
+            Self {
+                amount: Decimal::from_units(difference_units, scale)?.normalized(),
+                currency: self.currency.clone(),
+                decimals: scale,
+            },
+        ))
+    }
+
     /// Divide the rounded absolute total by weight, rank residuals, then restore the sign.
     pub fn allocate(&self, weights: &[Decimal]) -> Result<Vec<Self>, MoneyError> {
         let Some(scale) = weights.iter().map(Decimal::scale).max() else {

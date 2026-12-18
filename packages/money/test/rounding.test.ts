@@ -162,6 +162,81 @@ describe('cash rounding to an increment', () => {
     }
   });
 
+  it('quantises an amount finer than the currency scale from the amount itself', () => {
+    // Rounding the amount to the currency scale first invented a tie the amount never had, and made
+    // the reported difference smaller than the correction the caller has to record.
+    const below = Money.of('1.4999', 'USD').roundToIncrement('1');
+
+    expect(below.rounded.amount).toBe('1');
+    expect(below.difference.amount).toBe('-0.4999');
+    expect(Money.of('1.4999', 'USD').add(below.difference).amount).toBe('1');
+
+    expect(Money.of('1.5', 'USD').roundToIncrement('1').rounded.amount).toBe('2');
+
+    const tail = Money.of('2.5000001', 'USD').roundToIncrement('1');
+
+    expect(tail.rounded.amount).toBe('3');
+    expect(tail.difference.amount).toBe('0.4999999');
+
+    expect(() => Money.of('1.005', 'USD').roundToIncrement('1', RoundingMode.NONE)).toThrow(
+      expect.objectContaining({ code: 'ROUNDING_REQUIRED' }),
+    );
+
+    const cash = Money.of('508.625', 'USD').roundToIncrement('0.05');
+
+    expect(cash.rounded.amount).toBe('508.65');
+    expect(cash.difference.amount).toBe('0.025');
+    expect(Money.of('508.625', 'USD').add(cash.difference).amount).toBe('508.65');
+  });
+
+  it('quantises amounts whose increment is wider than a division guard', () => {
+    // A twelve-digit increment used to truncate the step count to zero, so the amount vanished under
+    // every mode instead of being quantised or refused.
+    const trillion = '1000000000000';
+
+    const up = Money.of('0.01', 'USD').roundToIncrement(trillion, RoundingMode.UP);
+
+    expect(up.rounded.amount).toBe('1000000000000');
+    expect(up.difference.amount).toBe('999999999999.99');
+    expect(Money.of('0.01', 'USD').add(up.difference).amount).toBe(up.rounded.amount);
+
+    // A tail beyond the guard places is not a tie: it has to carry the amount up one step.
+    const even = Money.of('500000000000.01', 'USD').roundToIncrement(trillion, RoundingMode.HALF_EVEN);
+
+    expect(even.rounded.amount).toBe('1000000000000');
+    expect(even.difference.amount).toBe('499999999999.99');
+
+    // A true tie goes away from zero for HALF_UP and to the even step count for HALF_EVEN.
+    const tie = Money.of('500000000000', 'USD');
+
+    expect(tie.roundToIncrement(trillion, RoundingMode.HALF_UP).rounded.amount).toBe(
+      '1000000000000',
+    );
+    expect(tie.roundToIncrement(trillion, RoundingMode.HALF_EVEN).rounded.amount).toBe('0');
+    expect(tie.roundToIncrement(trillion, RoundingMode.DOWN).rounded.amount).toBe('0');
+
+    // A refund is quantised away from zero the same way a payment is.
+    const refund = Money.of('-0.01', 'USD').roundToIncrement(trillion, RoundingMode.UP);
+
+    expect(refund.rounded.amount).toBe('-1000000000000');
+    expect(refund.difference.amount).toBe('-999999999999.99');
+
+    expect(() =>
+      Money.of('0.01', 'USD').roundToIncrement(trillion, RoundingMode.NONE),
+    ).toThrow(expect.objectContaining({ code: 'ROUNDING_REQUIRED' }));
+
+    // A whole number of increments stays whole in the regime that forbids rounding.
+    expect(
+      Money.of('1000000000000', 'USD').roundToIncrement(trillion, RoundingMode.NONE).rounded.amount,
+    ).toBe('1000000000000');
+
+    // An increment carries no meaning in its sign; only its distance from zero does.
+    const negativeStep = Money.of('0.12', 'USD').roundToIncrement('-0.05');
+
+    expect(negativeStep.rounded.amount).toBe('0.1');
+    expect(negativeStep.difference.amount).toBe('-0.02');
+  });
+
   it('refuses an increment that would make the quantisation meaningless', () => {
     expect(refusalOf(() => Money.of('1', 'USD').roundToIncrement('0'))).toMatch(
       /^MONEY_ROUNDING_INCREMENT_ZERO/,

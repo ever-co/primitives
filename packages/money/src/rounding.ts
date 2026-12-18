@@ -289,21 +289,61 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
       );
     }
 
-    // The working scale is the wider of the currency's and the increment's: quantising to the
-    // currency scale first would discard the increment itself when it carries more digits than the
-    // currency does.
-    const scale = Math.max(decimals, parsedIncrement.scale);
-    const incrementUnits = parsedIncrement.units * pow10(scale - parsedIncrement.scale);
-    const amountUnits = toUnitsAtScale(this.round(amount, scale, mode), scale);
+    // The quantising scale is the widest of the currency, the increment and the amount itself.
+    //
+    // Two defects hide in a narrower scale. Quantising to the currency scale first discards the
+    // increment when the increment carries more digits than the currency does. And rounding the
+    // amount before the step count is taken invents a tie the amount never had: `1.4999` rounded to
+    // `1.50` at two places looks like an exact half of a one-unit increment and jumps to 2, when
+    // its true distance from 1 is below the half. Carrying the amount exactly at its own scale is
+    // also what makes the reported difference the whole correction from the input, so
+    // `amount + difference` is the rounded value for every input, not only for exact ones.
+    const parsedAmount = parseDecimalString(amount);
+    const scale = Math.max(decimals, parsedIncrement.scale, parsedAmount.scale);
+    const rawIncrementUnits = parsedIncrement.units * pow10(scale - parsedIncrement.scale);
+    const stepUnits = rawIncrementUnits < 0n ? -rawIncrementUnits : rawIncrementUnits;
+    const amountUnits = parsedAmount.units * pow10(scale - parsedAmount.scale);
 
-    // How many whole increments the amount covers, rounded with the same strategy. The quotient is
-    // computed with guard digits so that a truncated division cannot look like an exact tie.
-    const quotient = formatDecimalUnits(
-      (amountUnits * pow10(WORKING_SCALE)) / incrementUnits,
-      WORKING_SCALE,
-    );
-    const steps = BigInt(this.round(quotient, 0, mode));
-    const roundedUnits = steps * incrementUnits;
+    // How many whole increments the amount covers, resolved from the exact remainder of the amount
+    // and the increment. Scaling the amount up to the working scale and dividing instead truncates
+    // the step count to zero as soon as the increment is wider than that guard: `0.01` at a
+    // `1000000000000` increment arrived at zero steps under every mode, so the amount vanished
+    // rather than being quantised or refused. Only the increment's distance from zero matters, so
+    // the decision is made on magnitudes and the amount's sign is re-applied.
+    const negative = amountUnits < 0n;
+    const magnitude = negative ? -amountUnits : amountUnits;
+
+    let steps = magnitude / stepUnits;
+    const rest = magnitude % stepUnits;
+
+    if (rest !== 0n) {
+      switch (mode) {
+        case RoundingMode.NONE:
+          throw new DomainError(
+            'ROUNDING_REQUIRED',
+            `ROUNDING_REQUIRED: ${amount} is not a whole number of ${increment} increments and rounding is disabled.`,
+          );
+        case RoundingMode.UP:
+          steps += 1n;
+          break;
+        case RoundingMode.DOWN:
+          break;
+        case RoundingMode.HALF_EVEN:
+          // A tie goes to the even step count, exactly as it goes to the even neighbour in `round`.
+          if (rest * 2n > stepUnits || (rest * 2n === stepUnits && steps % 2n !== 0n)) {
+            steps += 1n;
+          }
+          break;
+        case RoundingMode.HALF_UP:
+        default:
+          if (rest * 2n >= stepUnits) {
+            steps += 1n;
+          }
+          break;
+      }
+    }
+
+    const roundedUnits = (negative ? -steps : steps) * stepUnits;
 
     return {
       rounded: formatDecimalUnits(roundedUnits, scale),

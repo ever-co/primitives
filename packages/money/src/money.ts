@@ -542,7 +542,11 @@ export class Money implements IMoney {
       this.decimals,
       mode,
     );
-    const scale = Math.max(this.decimals, parseDecimalString(increment).scale);
+    const scale = Math.max(
+      this.decimals,
+      parseDecimalString(increment).scale,
+      parseDecimalString(this.amount).scale,
+    );
 
     return {
       rounded: Money.of(rounded, this.currency, scale),

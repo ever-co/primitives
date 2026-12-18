@@ -27,6 +27,7 @@ pub enum MoneyError {
     DivisionByZero,
     RoundingRequired,
     NegativeWeight,
+    ZeroIncrement,
 }
 
 impl MoneyError {
@@ -41,6 +42,7 @@ impl MoneyError {
             Self::DivisionByZero => "MONEY_DIVISION_BY_ZERO",
             Self::RoundingRequired => "ROUNDING_REQUIRED",
             Self::NegativeWeight => "MONEY_ALLOCATION_WEIGHT_NEGATIVE",
+            Self::ZeroIncrement => "MONEY_ROUNDING_INCREMENT_ZERO",
         }
     }
 }

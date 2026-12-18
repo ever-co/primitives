@@ -194,5 +194,1553 @@
     "mode": "NONE",
     "scale": 0,
     "expected": "1"
+  },
+  {
+    "label": "wide step HALF_UP 0.01",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP -0.01",
+    "op": "roundToIncrement",
+    "amount": "-0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 0.00",
+    "op": "roundToIncrement",
+    "amount": "0.00",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 499999999999.99",
+    "op": "roundToIncrement",
+    "amount": "499999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0",
+      "difference": "-499999999999.99"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 500000000000",
+    "op": "roundToIncrement",
+    "amount": "500000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "500000000000"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 500000000000.01",
+    "op": "roundToIncrement",
+    "amount": "500000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "499999999999.99"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP -1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP -999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "-999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_UP 1000000000000",
+    "op": "roundToIncrement",
+    "amount": "1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step HALF_UP -1000000000000",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 0.01",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN -0.01",
+    "op": "roundToIncrement",
+    "amount": "-0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 0.00",
+    "op": "roundToIncrement",
+    "amount": "0.00",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 499999999999.99",
+    "op": "roundToIncrement",
+    "amount": "499999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-499999999999.99"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 500000000000",
+    "op": "roundToIncrement",
+    "amount": "500000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-500000000000"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 500000000000.01",
+    "op": "roundToIncrement",
+    "amount": "500000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "499999999999.99"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN -1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN -999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "-999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN 1000000000000",
+    "op": "roundToIncrement",
+    "amount": "1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step HALF_EVEN -1000000000000",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step UP 0.01",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "999999999999.99"
+    }
+  },
+  {
+    "label": "wide step UP -0.01",
+    "op": "roundToIncrement",
+    "amount": "-0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "-999999999999.99"
+    }
+  },
+  {
+    "label": "wide step UP 0.00",
+    "op": "roundToIncrement",
+    "amount": "0.00",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step UP 499999999999.99",
+    "op": "roundToIncrement",
+    "amount": "499999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "500000000000.01"
+    }
+  },
+  {
+    "label": "wide step UP 500000000000",
+    "op": "roundToIncrement",
+    "amount": "500000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "500000000000"
+    }
+  },
+  {
+    "label": "wide step UP 500000000000.01",
+    "op": "roundToIncrement",
+    "amount": "500000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "499999999999.99"
+    }
+  },
+  {
+    "label": "wide step UP 1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "2000000000000",
+      "difference": "999999999999.99"
+    }
+  },
+  {
+    "label": "wide step UP -1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-2000000000000",
+      "difference": "-999999999999.99"
+    }
+  },
+  {
+    "label": "wide step UP 999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step UP -999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "-999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step UP 1000000000000",
+    "op": "roundToIncrement",
+    "amount": "1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step UP -1000000000000",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step DOWN 0.01",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step DOWN -0.01",
+    "op": "roundToIncrement",
+    "amount": "-0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step DOWN 0.00",
+    "op": "roundToIncrement",
+    "amount": "0.00",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step DOWN 499999999999.99",
+    "op": "roundToIncrement",
+    "amount": "499999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-499999999999.99"
+    }
+  },
+  {
+    "label": "wide step DOWN 500000000000",
+    "op": "roundToIncrement",
+    "amount": "500000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-500000000000"
+    }
+  },
+  {
+    "label": "wide step DOWN 500000000000.01",
+    "op": "roundToIncrement",
+    "amount": "500000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-500000000000.01"
+    }
+  },
+  {
+    "label": "wide step DOWN 1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "wide step DOWN -1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "wide step DOWN 999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-999999999999.99"
+    }
+  },
+  {
+    "label": "wide step DOWN -999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "-999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "999999999999.99"
+    }
+  },
+  {
+    "label": "wide step DOWN 1000000000000",
+    "op": "roundToIncrement",
+    "amount": "1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step DOWN -1000000000000",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step NONE 0.01",
+    "op": "roundToIncrement",
+    "amount": "0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE -0.01",
+    "op": "roundToIncrement",
+    "amount": "-0.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 0.00",
+    "op": "roundToIncrement",
+    "amount": "0.00",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "expected": {
+      "rounded": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step NONE 499999999999.99",
+    "op": "roundToIncrement",
+    "amount": "499999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 500000000000",
+    "op": "roundToIncrement",
+    "amount": "500000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 500000000000.01",
+    "op": "roundToIncrement",
+    "amount": "500000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE -1000000000000.01",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000.01",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE -999999999999.99",
+    "op": "roundToIncrement",
+    "amount": "-999999999999.99",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "wide step NONE 1000000000000",
+    "op": "roundToIncrement",
+    "amount": "1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "expected": {
+      "rounded": "1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "wide step NONE -1000000000000",
+    "op": "roundToIncrement",
+    "amount": "-1000000000000",
+    "currency": "USD",
+    "increment": "1000000000000",
+    "mode": "NONE",
+    "expected": {
+      "rounded": "-1000000000000",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP 508.64",
+    "op": "roundToIncrement",
+    "amount": "508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP 508.62",
+    "op": "roundToIncrement",
+    "amount": "508.62",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP -508.64",
+    "op": "roundToIncrement",
+    "amount": "-508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-508.65",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP 0.03",
+    "op": "roundToIncrement",
+    "amount": "0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0.05",
+      "difference": "0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP -0.03",
+    "op": "roundToIncrement",
+    "amount": "-0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-0.05",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP 508.625",
+    "op": "roundToIncrement",
+    "amount": "508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_UP -508.625",
+    "op": "roundToIncrement",
+    "amount": "-508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-508.65",
+      "difference": "-0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN 508.64",
+    "op": "roundToIncrement",
+    "amount": "508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN 508.62",
+    "op": "roundToIncrement",
+    "amount": "508.62",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN -508.64",
+    "op": "roundToIncrement",
+    "amount": "-508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-508.65",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN 0.03",
+    "op": "roundToIncrement",
+    "amount": "0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "0.05",
+      "difference": "0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN -0.03",
+    "op": "roundToIncrement",
+    "amount": "-0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-0.05",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN 508.625",
+    "op": "roundToIncrement",
+    "amount": "508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 HALF_EVEN -508.625",
+    "op": "roundToIncrement",
+    "amount": "-508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-508.6",
+      "difference": "0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP 508.64",
+    "op": "roundToIncrement",
+    "amount": "508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP 508.62",
+    "op": "roundToIncrement",
+    "amount": "508.62",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.03"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP -508.64",
+    "op": "roundToIncrement",
+    "amount": "-508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-508.65",
+      "difference": "-0.01"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP 0.03",
+    "op": "roundToIncrement",
+    "amount": "0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "0.05",
+      "difference": "0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP -0.03",
+    "op": "roundToIncrement",
+    "amount": "-0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-0.05",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP 508.625",
+    "op": "roundToIncrement",
+    "amount": "508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "508.65",
+      "difference": "0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 UP -508.625",
+    "op": "roundToIncrement",
+    "amount": "-508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-508.65",
+      "difference": "-0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN 508.64",
+    "op": "roundToIncrement",
+    "amount": "508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.04"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN 508.62",
+    "op": "roundToIncrement",
+    "amount": "508.62",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN -508.64",
+    "op": "roundToIncrement",
+    "amount": "-508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-508.6",
+      "difference": "0.04"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN 0.03",
+    "op": "roundToIncrement",
+    "amount": "0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "-0.03"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN -0.03",
+    "op": "roundToIncrement",
+    "amount": "-0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "0",
+      "difference": "0.03"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN 508.625",
+    "op": "roundToIncrement",
+    "amount": "508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "508.6",
+      "difference": "-0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 DOWN -508.625",
+    "op": "roundToIncrement",
+    "amount": "-508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-508.6",
+      "difference": "0.025"
+    }
+  },
+  {
+    "label": "cash step 0.05 NONE 508.64",
+    "op": "roundToIncrement",
+    "amount": "508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE 508.62",
+    "op": "roundToIncrement",
+    "amount": "508.62",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE -508.64",
+    "op": "roundToIncrement",
+    "amount": "-508.64",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE 0.03",
+    "op": "roundToIncrement",
+    "amount": "0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE -0.03",
+    "op": "roundToIncrement",
+    "amount": "-0.03",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE 508.625",
+    "op": "roundToIncrement",
+    "amount": "508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "cash step 0.05 NONE -508.625",
+    "op": "roundToIncrement",
+    "amount": "-508.625",
+    "currency": "USD",
+    "increment": "0.05",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency HALF_UP 1.4999",
+    "op": "roundToIncrement",
+    "amount": "1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_UP 1.5",
+    "op": "roundToIncrement",
+    "amount": "1.5",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "2",
+      "difference": "0.5"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_UP 1.005",
+    "op": "roundToIncrement",
+    "amount": "1.005",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.005"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_UP 2.5000001",
+    "op": "roundToIncrement",
+    "amount": "2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "3",
+      "difference": "0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_UP -1.4999",
+    "op": "roundToIncrement",
+    "amount": "-1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-1",
+      "difference": "0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_UP -2.5000001",
+    "op": "roundToIncrement",
+    "amount": "-2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-3",
+      "difference": "-0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN 1.4999",
+    "op": "roundToIncrement",
+    "amount": "1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN 1.5",
+    "op": "roundToIncrement",
+    "amount": "1.5",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "2",
+      "difference": "0.5"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN 1.005",
+    "op": "roundToIncrement",
+    "amount": "1.005",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.005"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN 2.5000001",
+    "op": "roundToIncrement",
+    "amount": "2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "3",
+      "difference": "0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN -1.4999",
+    "op": "roundToIncrement",
+    "amount": "-1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-1",
+      "difference": "0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency HALF_EVEN -2.5000001",
+    "op": "roundToIncrement",
+    "amount": "-2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "-3",
+      "difference": "-0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP 1.4999",
+    "op": "roundToIncrement",
+    "amount": "1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "2",
+      "difference": "0.5001"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP 1.5",
+    "op": "roundToIncrement",
+    "amount": "1.5",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "2",
+      "difference": "0.5"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP 1.005",
+    "op": "roundToIncrement",
+    "amount": "1.005",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "2",
+      "difference": "0.995"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP 2.5000001",
+    "op": "roundToIncrement",
+    "amount": "2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "3",
+      "difference": "0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP -1.4999",
+    "op": "roundToIncrement",
+    "amount": "-1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-2",
+      "difference": "-0.5001"
+    }
+  },
+  {
+    "label": "amount finer than the currency UP -2.5000001",
+    "op": "roundToIncrement",
+    "amount": "-2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "UP",
+    "expected": {
+      "rounded": "-3",
+      "difference": "-0.4999999"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN 1.4999",
+    "op": "roundToIncrement",
+    "amount": "1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN 1.5",
+    "op": "roundToIncrement",
+    "amount": "1.5",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.5"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN 1.005",
+    "op": "roundToIncrement",
+    "amount": "1.005",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "1",
+      "difference": "-0.005"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN 2.5000001",
+    "op": "roundToIncrement",
+    "amount": "2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "2",
+      "difference": "-0.5000001"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN -1.4999",
+    "op": "roundToIncrement",
+    "amount": "-1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-1",
+      "difference": "0.4999"
+    }
+  },
+  {
+    "label": "amount finer than the currency DOWN -2.5000001",
+    "op": "roundToIncrement",
+    "amount": "-2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "DOWN",
+    "expected": {
+      "rounded": "-2",
+      "difference": "0.5000001"
+    }
+  },
+  {
+    "label": "amount finer than the currency NONE 1.4999",
+    "op": "roundToIncrement",
+    "amount": "1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency NONE 1.5",
+    "op": "roundToIncrement",
+    "amount": "1.5",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency NONE 1.005",
+    "op": "roundToIncrement",
+    "amount": "1.005",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency NONE 2.5000001",
+    "op": "roundToIncrement",
+    "amount": "2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency NONE -1.4999",
+    "op": "roundToIncrement",
+    "amount": "-1.4999",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "amount finer than the currency NONE -2.5000001",
+    "op": "roundToIncrement",
+    "amount": "-2.5000001",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "NONE",
+    "error": "ROUNDING_REQUIRED"
+  },
+  {
+    "label": "step narrower than the currency scale",
+    "op": "roundToIncrement",
+    "amount": "1.2345",
+    "currency": "USD",
+    "increment": "0.001",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1.235",
+      "difference": "0.0005"
+    }
+  },
+  {
+    "label": "half even on a narrower step",
+    "op": "roundToIncrement",
+    "amount": "1.2345",
+    "currency": "USD",
+    "increment": "0.001",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "1.234",
+      "difference": "-0.0005"
+    }
+  },
+  {
+    "label": "negative step carries no meaning",
+    "op": "roundToIncrement",
+    "amount": "0.12",
+    "currency": "USD",
+    "increment": "-0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "0.1",
+      "difference": "-0.02"
+    }
+  },
+  {
+    "label": "negative step on a refund",
+    "op": "roundToIncrement",
+    "amount": "-0.12",
+    "currency": "USD",
+    "increment": "-0.05",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "-0.1",
+      "difference": "0.02"
+    }
+  },
+  {
+    "label": "whole units against a one-unit step",
+    "op": "roundToIncrement",
+    "amount": "7",
+    "currency": "USD",
+    "increment": "1",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "7",
+      "difference": "0"
+    }
+  },
+  {
+    "label": "million-unit step with a tail",
+    "op": "roundToIncrement",
+    "amount": "2500000.5",
+    "currency": "USD",
+    "increment": "1000000",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "3000000",
+      "difference": "499999.5"
+    }
+  },
+  {
+    "label": "million-unit step half even tie",
+    "op": "roundToIncrement",
+    "amount": "2500000",
+    "currency": "USD",
+    "increment": "1000000",
+    "mode": "HALF_EVEN",
+    "expected": {
+      "rounded": "2000000",
+      "difference": "-500000"
+    }
+  },
+  {
+    "label": "zero increment is refused",
+    "op": "roundToIncrement",
+    "amount": "1.23",
+    "currency": "USD",
+    "increment": "0",
+    "mode": "HALF_UP",
+    "error": "MONEY_ROUNDING_INCREMENT_ZERO"
+  },
+  {
+    "label": "zero increment written with places is refused",
+    "op": "roundToIncrement",
+    "amount": "1.23",
+    "currency": "USD",
+    "increment": "0.00",
+    "mode": "HALF_UP",
+    "error": "MONEY_ROUNDING_INCREMENT_ZERO"
+  },
+  {
+    "label": "yen has no minor units",
+    "op": "roundToIncrement",
+    "amount": "1250.4",
+    "currency": "JPY",
+    "increment": "100",
+    "mode": "HALF_UP",
+    "expected": {
+      "rounded": "1300",
+      "difference": "49.6"
+    }
   }
 ]
