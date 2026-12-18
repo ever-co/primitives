@@ -12,6 +12,14 @@ function escapeMarkdown(text) {
 }
 
 
+// A Rust crate may land before its TypeScript twin. The gap has to be recorded here, with the reason,
+// because the twin check below still refuses a crate that is not listed and refuses a listed crate as
+// soon as its package exists.
+const pendingTwins = new Map([
+  ['keys', 'Rust-only this wave: no product verifies a compact JWS in TypeScript yet. @ever-co/keys lands, replaying spec/keys/vectors/keys.json, when one does.'],
+  ['webhooks', 'Rust-only this wave: no product registers or delivers webhooks in TypeScript yet. @ever-co/webhooks lands, replaying spec/webhooks/vectors/targets.json, when one does.'],
+]);
+
 function collectRuntimeDeps(pkg) {
   return [['dependencies', ''], ['optionalDependencies', ' (optional)'], ['peerDependencies', ' (peer)']]
     .flatMap(([group, suffix]) => Object.entries(pkg[group] ?? {}).map(([name, version]) =>
@@ -51,7 +59,12 @@ function generateCatalogContent(packages) {
     assert.match(crate.name, /^ever-[a-z][a-z0-9-]*$/);
     for (const file of ['README.md', 'CHANGELOG.md', 'src/lib.rs']) assert(existsSync(join(dir, file)), file);
     const twin = sortedPackages.find(pkg => pkg.name === '@ever-co/' + name);
-    assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
+    if (twin) {
+      assert.equal(twin.version, crate.version, 'Mismatched TypeScript twin version for ' + crate.name);
+      assert(!pendingTwins.has(name), '@ever-co/' + name + ' exists: drop it from pendingTwins in tools/catalog.mjs');
+    } else {
+      assert(pendingTwins.has(name), 'Missing TypeScript twin for ' + crate.name + ': add the package or record it in pendingTwins');
+    }
     assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
       const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
@@ -60,18 +73,28 @@ function generateCatalogContent(packages) {
       const webhookMac = crate.name === 'ever-webhook-signature' && ['hmac', 'sha2'].includes(dep.name);
       const otp = crate.name === 'ever-otp' && ['ctutils', 'data-encoding', 'hmac', 'sha1', 'sha2', 'zeroize'].includes(dep.name);
       const logFilter = crate.name === 'ever-redaction' && ['serde_json', 'regex', 'unicode-normalization'].includes(dep.name);
-      const urlParser = crate.name === 'ever-outbound-guard' && dep.name === 'url';
+      const urlParser = ['ever-outbound-guard', 'ever-webhooks'].includes(crate.name) && dep.name === 'url';
+      const keyCrypto = crate.name === 'ever-keys' && ['base64', 'ed25519-dalek', 'serde_json', 'sha2'].includes(dep.name);
       const retry = crate.name === 'ever-idempotency' && ['serde_json', 'ryu-js', 'sha2', 'time', 'url'].includes(dep.name);
       const calendar = (crate.name === 'ever-schedule' && ['jiff', 'jiff-tzdb'].includes(dep.name))
         || (crate.name === 'ever-recurrence' && dep.name === 'time');
       const archive = crate.name === 'ever-app-package' && ['serde_json', 'ryu-js', 'sha2', 'unicode-normalization'].includes(dep.name);
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);
       const rules = ['ever-rules', 'ever-formula', 'ever-query'].includes(crate.name) && ['serde_json', 'ryu-js', 'time'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || urlParser || retry || calendar || grammar || rules || archive) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || urlParser || keyCrypto || retry || calendar || grammar || rules || archive) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +
       ' | ' + escapeMarkdown(crate.description) + ' | ' + escapeMarkdown(deps) + ' |\n';
+  }
+  const pending = crates.filter(crate => !sortedPackages.some(pkg => pkg.name === '@ever-co/' + crate.name.replace(/^ever-/, '')));
+  if (pending.length) {
+    content += '\n## Rust crates without a TypeScript twin\n\n';
+    content += '| Crate | Why the twin is not here yet |\n| --- | --- |\n';
+    for (const crate of pending) {
+      content += '| [' + crate.name + '](crates/' + crate.name.replace(/^ever-/, '') + '/README.md) | ' +
+        escapeMarkdown(pendingTwins.get(crate.name.replace(/^ever-/, ''))) + ' |\n';
+    }
   }
   return content;
 }
