@@ -124,6 +124,21 @@ impl StockChange {
         }
         Ok(change)
     }
+
+    /// The pair this action was decoded from, as the stock operations take it.
+    const fn pair(self) -> (&'static str, i64) {
+        match self {
+            Self::Hold(units) => ("hold", units),
+            Self::Release(units) => ("release", units),
+            Self::Consume(units) => ("consume", units),
+        }
+    }
+
+    /// Apply an action `new` has already decoded. The starting tuple is checked
+    /// first here as well, so a balance defect outranks the action's own defect.
+    pub fn apply(self, balance: StockBalance) -> Result<StockBalance, QuantityError> {
+        apply_stock_change(balance, self.pair())
+    }
 }
 
 /// Check the stock invariant before subtracting any counts.
@@ -143,23 +158,24 @@ pub fn available_units(balance: StockBalance) -> Result<i64, QuantityError> {
     Ok(on_hand - held - protected)
 }
 
-/// Compute a new balance for one eligible change. The caller verifies the specific hold.
+/// Compute a new balance for one eligible action, supplied as the pair
+/// `[kind, units]`. The starting tuple is the first stage and the action pair is
+/// the second, so an action that is malformed as well is answered with
+/// `INVALID_BALANCE`, never with the action's own code. The caller verifies the
+/// specific hold.
 pub fn apply_stock_change(
     balance: StockBalance,
-    change: StockChange,
+    action: (&str, i64),
 ) -> Result<StockBalance, QuantityError> {
     let free = available_units(balance)?;
-    let units = match change {
-        StockChange::Hold(n) | StockChange::Release(n) | StockChange::Consume(n) => n,
-    };
-    if !(1..=MAX_UNITS).contains(&units) {
-        return Err(QuantityError::InvalidQuantity);
-    }
+    let change = StockChange::new(action.0, action.1)?;
     let mut next = balance;
     match change {
         StockChange::Hold(n) if n > free => return Err(QuantityError::Unavailable),
         StockChange::Hold(n) => next.held += n,
-        _ if units > balance.held => return Err(QuantityError::HoldMissing),
+        StockChange::Release(n) | StockChange::Consume(n) if n > balance.held => {
+            return Err(QuantityError::HoldMissing);
+        }
         StockChange::Release(n) => next.held -= n,
         StockChange::Consume(n) => {
             next.held -= n;
@@ -169,13 +185,16 @@ pub fn apply_stock_change(
     Ok(next)
 }
 
-/// Apply changes in order, returning only the final balance or the first error.
+/// Apply actions in order, returning only the final balance or the first error.
+/// The starting tuple is validated before any action is decoded, and a pair is
+/// decoded only when the plan reaches it, so the first failure in order is the
+/// answer even when a later pair is malformed.
 pub fn plan_stock_changes(
     balance: StockBalance,
-    changes: &[StockChange],
+    actions: &[(&str, i64)],
 ) -> Result<StockBalance, QuantityError> {
     available_units(balance)?;
-    changes
+    actions
         .iter()
         .copied()
         .try_fold(balance, apply_stock_change)

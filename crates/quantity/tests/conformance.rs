@@ -19,19 +19,22 @@ fn balance(tuple: &Value) -> Result<StockBalance, QuantityError> {
     })
 }
 
-fn action(tuple: &Value) -> Result<StockChange, QuantityError> {
+/// The pair as the fixture writes it. A kind that is not text, or a count an
+/// `i64` cannot carry, is outside what this runtime can express and is reported
+/// with the code the contract names for that defect.
+fn action(tuple: &Value) -> Result<(&str, i64), QuantityError> {
     let kind = tuple[0].as_str().ok_or(QuantityError::InvalidAction)?;
     let units = tuple[1].as_i64().ok_or(QuantityError::InvalidQuantity)?;
-    StockChange::new(kind, units)
+    Ok((kind, units))
 }
 
 fn evaluate(row: &Value) -> Result<Value, QuantityError> {
     let before = balance(&row["before"])?;
-    // The contract validates the starting tuple before any action is decoded.
-    available_units(before)?;
+    // The fixture hands the pair to the operation; the operation orders the
+    // stages, starting tuple first and action pair second.
     let after = if let Some(steps) = row["actions"].as_array() {
-        let changes: Vec<_> = steps.iter().map(action).collect::<Result<_, _>>()?;
-        plan_stock_changes(before, &changes)?
+        let actions: Vec<_> = steps.iter().map(action).collect::<Result<_, _>>()?;
+        plan_stock_changes(before, &actions)?
     } else {
         apply_stock_change(before, action(&row["action"])?)?
     };
@@ -101,7 +104,10 @@ fn shared_examples() -> Result<(), Box<dyn std::error::Error>> {
         if expected == "ACCEPT" {
             let change =
                 built.map_err(|error| format!("{kind} {units} refused with {}", error.code()))?;
-            apply_stock_change(generous(kind), change)
+            change
+                .apply(generous(kind))
+                .map_err(|error| format!("{kind} {units} applied with {}", error.code()))?;
+            apply_stock_change(generous(kind), (kind, units))
                 .map_err(|error| format!("{kind} {units} applied with {}", error.code()))?;
             continue;
         }
@@ -110,6 +116,13 @@ fn shared_examples() -> Result<(), Box<dyn std::error::Error>> {
             Some(expected),
             "{row}"
         );
+        assert_eq!(
+            apply_stock_change(generous(kind), (kind, units))
+                .err()
+                .map(|error| error.code()),
+            Some(expected),
+            "{row} refused by the operation as well"
+        );
         if matches!(kind, "hold" | "release" | "consume") {
             let direct = match kind {
                 "hold" => Hold(units),
@@ -117,16 +130,14 @@ fn shared_examples() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Consume(units),
             };
             assert_eq!(
-                apply_stock_change(generous(kind), direct)
-                    .err()
-                    .map(|error| error.code()),
+                direct.apply(generous(kind)).err().map(|error| error.code()),
                 Some(expected),
                 "{row} refused when applied as well"
             );
         }
     }
 
-    for (name, count) in [("stock", 36), ("plans", 16)] {
+    for (name, count) in [("stock", 44), ("plans", 23)] {
         let rows = examples[name].as_array().ok_or("stock rows")?;
         assert_eq!(rows.len(), count);
         for row in rows {
@@ -171,21 +182,21 @@ fn action_pairs_are_refused_where_they_are_decoded() -> Result<(), QuantityError
         assert_eq!(StockChange::new("consume", units)?, Consume(units));
     }
     assert_eq!(StockChange::new("hold", MAX_UNITS)?, Hold(MAX_UNITS));
-    let decoded = plan_stock_changes(
-        StockBalance {
-            on_hand: MAX_UNITS,
-            held: 0,
-            protected: 0,
-        },
-        &[
-            StockChange::new("hold", MAX_UNITS)?,
-            StockChange::new("release", MAX_UNITS - 1)?,
-        ],
-    )?;
+    let roomy = StockBalance {
+        on_hand: MAX_UNITS,
+        held: 0,
+        protected: 0,
+    };
+    let held = StockChange::new("hold", MAX_UNITS)?;
+    let released = StockChange::new("release", MAX_UNITS - 1)?;
+    let decoded = plan_stock_changes(roomy, &[("hold", MAX_UNITS), ("release", MAX_UNITS - 1)])?;
     assert_eq!(
         (decoded.on_hand, decoded.held, decoded.protected),
         (MAX_UNITS, 1, 0)
     );
+    // The same two pairs, decoded first and applied one at a time, agree.
+    assert_eq!(released.apply(held.apply(roomy)?)?, decoded);
+    assert_eq!((held, released), (Hold(MAX_UNITS), Release(MAX_UNITS - 1)));
     Ok(())
 }
 
@@ -220,8 +231,13 @@ fn out_of_range_inputs_are_checked_before_arithmetic() {
             held: n,
             protected: n,
         };
+        // The starting tuple is the first stage, so it wins over the pair.
         assert_eq!(
-            apply_stock_change(bad, StockChange::Hold(n)),
+            apply_stock_change(bad, ("hold", n)),
+            Err(QuantityError::InvalidBalance)
+        );
+        assert_eq!(
+            StockChange::Hold(n).apply(bad),
             Err(QuantityError::InvalidBalance)
         );
     }
@@ -234,11 +250,7 @@ fn first_failure_wins_even_after_a_successful_change() {
         held: 5,
         protected: MAX_UNITS - 6,
     };
-    let plan = [
-        StockChange::Hold(1),
-        StockChange::Hold(1),
-        StockChange::Consume(7),
-    ];
+    let plan = [("hold", 1), ("hold", 1), ("consume", 7)];
     assert_eq!(
         plan_stock_changes(balance, &plan),
         Err(QuantityError::Unavailable)
@@ -246,6 +258,15 @@ fn first_failure_wins_even_after_a_successful_change() {
     assert_eq!(
         plan_stock_changes(balance, &[plan[2], plan[0]]),
         Err(QuantityError::HoldMissing)
+    );
+    // A malformed pair later in the plan never outranks the first real failure.
+    assert_eq!(
+        plan_stock_changes(balance, &[("consume", 7), ("hold", MAX_UNITS + 1)]),
+        Err(QuantityError::HoldMissing)
+    );
+    assert_eq!(
+        plan_stock_changes(balance, &[("hold", 2), ("sell", 1)]),
+        Err(QuantityError::Unavailable)
     );
     assert_eq!(available_units(balance), Ok(1));
 }
@@ -264,14 +285,27 @@ fn conserve_stock_and_reverse_transfers() -> Result<(), QuantityError> {
                 let free = on_hand - held - protected;
                 assert_eq!(available_units(before)?, free);
                 for n in 1..=11 {
-                    for change in [Hold(n), Release(n), Consume(n)] {
+                    for (kind, limit, error, delta_held, sold, inverse) in [
+                        (
+                            "hold",
+                            free,
+                            QuantityError::Unavailable,
+                            n,
+                            0,
+                            Some(("release", n)),
+                        ),
+                        (
+                            "release",
+                            held,
+                            QuantityError::HoldMissing,
+                            -n,
+                            0,
+                            Some(("hold", n)),
+                        ),
+                        ("consume", held, QuantityError::HoldMissing, -n, n, None),
+                    ] {
                         checked += 1;
-                        let actual = apply_stock_change(before, change);
-                        let (limit, error, delta_held, sold, inverse) = match change {
-                            Hold(_) => (free, QuantityError::Unavailable, n, 0, Some(Release(n))),
-                            Release(_) => (held, QuantityError::HoldMissing, -n, 0, Some(Hold(n))),
-                            Consume(_) => (held, QuantityError::HoldMissing, -n, n, None),
-                        };
+                        let actual = apply_stock_change(before, (kind, n));
                         if n > limit {
                             assert_eq!(actual, Err(error));
                             continue;
