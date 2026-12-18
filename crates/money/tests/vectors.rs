@@ -246,6 +246,39 @@ fn wide_increments_keep_the_exact_step_count() -> TestResult<()> {
         );
     }
 
+    // Quantising away from zero can leave the amount contract even when both inputs fit it.
+    let ceiling = Money::new("99999999999999.999999999999", "USD")?;
+    assert_eq!(
+        ceiling.round_to_increment(&"0.05".parse()?, RoundingMode::HalfEven),
+        Err(MoneyError::RoundingOverflow)
+    );
+    assert_eq!(
+        ceiling.round_to_increment(&"1".parse()?, RoundingMode::Up),
+        Err(MoneyError::RoundingOverflow)
+    );
+    let (stayed, change) = ceiling.round_to_increment(&"1".parse()?, RoundingMode::Down)?;
+    assert_eq!(stayed.amount().to_string(), "99999999999999");
+    assert_eq!(change.amount().to_string(), "-0.999999999999");
+    assert_eq!(stayed.decimals(), 2);
+
+    // An increment with more places than the working scale is refused before any step is counted.
+    assert_eq!(
+        Money::new("1.23", "USD")?
+            .round_to_increment(&"0.0000000000001".parse()?, RoundingMode::HalfUp)
+            .err()
+            .map(MoneyError::code),
+        Some("MONEY_INVALID_SCALE")
+    );
+
+    // The quantised value stays at the scale the currency and the step need, while the correction
+    // keeps the scale where it is exact.
+    let (paid, correction) =
+        Money::new("100.5", "JPY")?.round_to_increment(&"1".parse()?, RoundingMode::HalfUp)?;
+    assert_eq!(paid.amount().to_string(), "101");
+    assert_eq!(paid.decimals(), 0);
+    assert_eq!(paid.minor_units()?, BigInt::from(101));
+    assert_eq!(correction.amount().to_string(), "0.5");
+    assert_eq!(correction.decimals(), 1);
     assert_eq!(
         Money::new("0.01", "USD")?.round_to_increment(&trillion, RoundingMode::None),
         Err(MoneyError::RoundingRequired)

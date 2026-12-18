@@ -2,7 +2,14 @@
 // Copyright 2026 Ever Co. LTD
 import { DomainError } from '@ever-co/errors';
 import { type DecimalString, RoundingMode } from './money.model';
-import { formatDecimalUnits, parseDecimalString, pow10, toUnitsAtScale, WORKING_SCALE } from './decimal';
+import {
+  MAX_INTEGER_DIGITS,
+  formatDecimalUnits,
+  parseDecimalString,
+  pow10,
+  toUnitsAtScale,
+  WORKING_SCALE,
+} from './decimal';
 
 /**
  * The single rounding contract of the platform.
@@ -299,6 +306,11 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
     // also what makes the reported difference the whole correction from the input, so
     // `amount + difference` is the rounded value for every input, not only for exact ones.
     const parsedAmount = parseDecimalString(amount);
+    // `parseDecimalString` only enforces syntax, so an increment or an amount written with thirteen
+    // places would be carried into a scale the money boundary then refuses. Settle it here, where
+    // the reason is the input, not the package's own answer.
+    assertScale(parsedIncrement.scale);
+    assertScale(parsedAmount.scale);
     const scale = Math.max(decimals, parsedIncrement.scale, parsedAmount.scale);
     const rawIncrementUnits = parsedIncrement.units * pow10(scale - parsedIncrement.scale);
     const stepUnits = rawIncrementUnits < 0n ? -rawIncrementUnits : rawIncrementUnits;
@@ -345,8 +357,27 @@ export class HalfUpRoundingStrategy implements RoundingStrategy {
 
     const roundedUnits = (negative ? -steps : steps) * stepUnits;
 
+    // Quantising away from zero can leave the amount contract even when both inputs fit it: a
+    // fourteen-place amount at a wide step reaches fifteen integer places, and this package would
+    // then reject its own answer with a parser error that blames the caller's valid input. Name the
+    // refusal instead.
+    const absoluteRounded = roundedUnits < 0n ? -roundedUnits : roundedUnits;
+    if (absoluteRounded >= pow10(MAX_INTEGER_DIGITS + scale)) {
+      throw new DomainError(
+        'MONEY_ROUNDING_OVERFLOW',
+        `MONEY_ROUNDING_OVERFLOW: ${amount} cannot be quantised to ${increment} within ${MAX_INTEGER_DIGITS} integer places.`,
+      );
+    }
+
+    // A quantised value is a whole number of increments, so it is already exact at the wider of the
+    // currency and the increment. Reporting it at the full quantising scale is what made a one-unit
+    // step on a two-place currency return an amount with three places, a minor-unit count scaled by
+    // the step and a display string carrying a digit the currency does not have. The correction keeps
+    // the full scale, because that is where it is exact.
+    const resultScale = Math.max(decimals, parsedIncrement.scale);
+
     return {
-      rounded: formatDecimalUnits(roundedUnits, scale),
+      rounded: formatDecimalUnits(roundedUnits / pow10(scale - resultScale), resultScale),
       difference: formatDecimalUnits(roundedUnits - amountUnits, scale),
     };
   }

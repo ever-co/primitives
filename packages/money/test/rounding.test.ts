@@ -189,6 +189,50 @@ describe('cash rounding to an increment', () => {
     expect(Money.of('508.625', 'USD').add(cash.difference).amount).toBe('508.65');
   });
 
+  it('refuses a quantised value the amount contract cannot hold', () => {
+    // Both inputs are legal amounts. Quantising away from zero is what crosses the fourteen-place
+    // integer ceiling, so the refusal names itself instead of blaming the input in the parser.
+    const ceiling = Money.of('99999999999999.999999999999', 'USD');
+
+    expect(() => ceiling.roundToIncrement('0.05', RoundingMode.HALF_EVEN)).toThrow(
+      expect.objectContaining({ code: 'MONEY_ROUNDING_OVERFLOW' }),
+    );
+    expect(() => ceiling.roundToIncrement('1', RoundingMode.UP)).toThrow(
+      expect.objectContaining({ code: 'MONEY_ROUNDING_OVERFLOW' }),
+    );
+
+    // Toward zero the same inputs stay inside the contract, and the pair still adds back exactly.
+    const stayed = ceiling.roundToIncrement('1', RoundingMode.DOWN);
+    expect(stayed.rounded.amount).toBe('99999999999999');
+    expect(stayed.difference.amount).toBe('-0.999999999999');
+    expect(ceiling.add(stayed.difference).amount).toBe('99999999999999');
+
+    // An increment written finer than the working scale is refused before any step is counted.
+    expect(() => Money.of('1.23', 'USD').roundToIncrement('0.0000000000001')).toThrow(
+      expect.objectContaining({ code: 'MONEY_INVALID_SCALE' }),
+    );
+  });
+
+  it('keeps the quantised amount at the scale the currency and the step need', () => {
+    const paid = Money.of('1.005', 'USD').roundToIncrement('1');
+
+    expect(paid.rounded.amount).toBe('1');
+    expect(paid.rounded.decimals).toBe(2);
+    expect(paid.rounded.toMinorUnits()).toBe(100n);
+    expect(paid.rounded.toDisplayString()).toBe('1.00');
+    expect(paid.difference.amount).toBe('-0.005');
+    expect(paid.difference.decimals).toBe(3);
+
+    const cash = Money.of('100.5', 'JPY').roundToIncrement('1');
+
+    expect(cash.rounded.amount).toBe('101');
+    expect(cash.rounded.decimals).toBe(0);
+    expect(cash.rounded.toMinorUnits()).toBe(101n);
+    expect(cash.rounded.toDisplayString()).toBe('101');
+    expect(cash.difference.amount).toBe('0.5');
+    expect(cash.difference.decimals).toBe(1);
+  });
+
   it('quantises amounts whose increment is wider than a division guard', () => {
     // A twelve-digit increment used to truncate the step count to zero, so the amount vanished under
     // every mode instead of being quantised or refused.

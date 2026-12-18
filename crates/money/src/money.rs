@@ -2,7 +2,9 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::decimal::{pow10, trim};
-use crate::{BigInt, Decimal, MoneyError, WORKING_SCALE, is_valid_decimal_string};
+use crate::{
+    BigInt, Decimal, MAX_INTEGER_DIGITS, MoneyError, WORKING_SCALE, is_valid_decimal_string,
+};
 use num_bigint::Sign;
 use std::cmp::Ordering;
 
@@ -186,9 +188,11 @@ impl Money {
     ///
     /// # Errors
     ///
-    /// Returns `MoneyError::ZeroIncrement` for an increment of zero, and
-    /// `MoneyError::RoundingRequired` when `RoundingMode::None` meets an amount that is not a whole
-    /// number of increments.
+    /// Returns `MoneyError::ZeroIncrement` for an increment of zero, `MoneyError::RoundingRequired`
+    /// when `RoundingMode::None` meets an amount that is not a whole number of increments,
+    /// `MoneyError::InvalidScale` when the increment or the amount carries more places than the
+    /// working scale, and `MoneyError::RoundingOverflow` when quantising would need more integer
+    /// places than a monetary amount may hold.
     pub fn round_to_increment(
         &self,
         increment: &Decimal,
@@ -206,6 +210,9 @@ impl Money {
             .decimals
             .max(increment.scale())
             .max(self.amount.scale());
+        if scale > WORKING_SCALE {
+            return Err(MoneyError::InvalidScale);
+        }
         let step = magnitude(&increment.units_at(scale)?);
         let amount_units = self.amount.units_at(scale)?;
 
@@ -237,13 +244,29 @@ impl Money {
         } else {
             &steps * &step
         };
+
+        // Quantising away from zero can leave the amount contract even when both inputs fit it: a
+        // fourteen-place amount at a wide step reaches fifteen integer places, which this crate
+        // cannot hold. Name the refusal instead of failing inside the decimal constructor.
+        if magnitude(&rounded_units) >= pow10(MAX_INTEGER_DIGITS as u32 + scale) {
+            return Err(MoneyError::RoundingOverflow);
+        }
+
         let difference_units = &rounded_units - &amount_units;
+
+        // A quantised value is a whole number of increments, so it is already exact at the wider of
+        // the currency and the increment; only the correction needs the full quantising scale.
+        let result_scale = self.decimals.max(increment.scale());
 
         Ok((
             Self {
-                amount: Decimal::from_units(rounded_units, scale)?.normalized(),
+                amount: Decimal::from_units(
+                    &rounded_units / pow10(scale - result_scale),
+                    result_scale,
+                )?
+                .normalized(),
                 currency: self.currency.clone(),
-                decimals: scale,
+                decimals: result_scale,
             },
             Self {
                 amount: Decimal::from_units(difference_units, scale)?.normalized(),
