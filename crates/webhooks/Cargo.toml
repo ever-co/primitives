@@ -1,0 +1,21 @@
+[package]
+name = "ever-webhooks"
+version = "0.1.0"
+description = "Webhook endpoint URL policy: registration and delivery shape, loopback door, header lookup"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-outbound-guard = { path = "../outbound-guard", version = "0.1.0" }
+url.workspace = true
+
+[dev-dependencies]
+ever-errors = { path = "../errors", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,850 @@
+{
+  "provenance": "Address judgements quote either a row of spec/outbound-guard/vectors/targets.json or the published range named in the basis field; host and port are what Node WHATWG URL reports for the URL. The step rules are those of spec/webhooks/README.md. No expected value comes from the Rust crate.",
+  "loopbackNames": [
+    "127.0.0.1",
+    "127.1.2.3",
+    "::1",
+    "::7f00:1",
+    "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:0:7f00:1"
+  ],
+  "targets": [
+    {
+      "name": "a named endpoint on the default port",
+      "url": "https://hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "a named endpoint with the port written out",
+      "url": "https://hooks.example.com:443/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "the second allowed port",
+      "url": "https://hooks.example.com:8443/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 8443,
+      "expectedCode": null
+    },
+    {
+      "name": "a port an endpoint may not register on",
+      "url": "https://hooks.example.com:9000/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 9000,
+      "expectedCode": "PORT_NOT_ALLOWED"
+    },
+    {
+      "name": "the same port is allowed at delivery time",
+      "url": "https://hooks.example.com:9000/orders",
+      "at": "delivery",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 9000,
+      "expectedCode": null
+    },
+    {
+      "name": "plain http is refused outside the door",
+      "url": "http://hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 80,
+      "expectedCode": "INSECURE_URL"
+    },
+    {
+      "name": "plain http to a name is still refused with the door open",
+      "url": "http://hooks.example.com/orders",
+      "at": "registration",
+      "door": true,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "another scheme",
+      "url": "ftp://hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": null,
+      "expectedCode": "INSECURE_URL"
+    },
+    {
+      "name": "user info",
+      "url": "https://user:pw@hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": "CREDENTIALS"
+    },
+    {
+      "name": "an empty password with a user name",
+      "url": "https://user:@hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": "CREDENTIALS"
+    },
+    {
+      "name": "a fragment at registration",
+      "url": "https://hooks.example.com/orders#top",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": "INVALID_URL"
+    },
+    {
+      "name": "the same fragment is part of the URL at delivery",
+      "url": "https://hooks.example.com/orders#top",
+      "at": "delivery",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "not a URL at all",
+      "url": "not a url",
+      "at": "registration",
+      "door": false,
+      "expectedHost": null,
+      "expectedPort": null,
+      "expectedCode": "INVALID_URL"
+    },
+    {
+      "name": "a scheme-less host",
+      "url": "hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": null,
+      "expectedPort": null,
+      "expectedCode": "INVALID_URL"
+    },
+    {
+      "name": "an uppercase scheme is normalized",
+      "url": "HTTPS://hooks.example.com/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "a name with a terminal dot",
+      "url": "https://hooks.example.com./orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com.",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "a non-ASCII name is converted to punycode",
+      "url": "https://exämple.example/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "xn--exmple-cua.example",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "an internal-use name, judged only when it resolves",
+      "url": "https://api.internal/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "api.internal",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "the loopback name, judged only when it resolves",
+      "url": "https://localhost:8443/orders",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "localhost",
+      "expectedPort": 8443,
+      "expectedCode": null
+    },
+    {
+      "name": "a URL longer than the limit",
+      "url": "https://hooks.example.com/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": "URL_TOO_LONG"
+    },
+    {
+      "name": "a URL exactly at the limit",
+      "url": "https://hooks.example.com/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "at": "registration",
+      "door": false,
+      "expectedHost": "hooks.example.com",
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "loopback v4 literal, door closed",
+      "url": "https://127.0.0.1/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "127.0.0.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "loopback v4 literal, door open",
+      "url": "http://127.0.0.1:9000/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "127.0.0.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 9000,
+      "expectedCode": null
+    },
+    {
+      "name": "loopback v4 outside 127.0.0.1, door open",
+      "url": "http://127.1.2.3/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "127.1.2.3",
+        "family": 4,
+        "basis": "RFC 6761 127.0.0.0/8 (loopback)",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "loopback v4 literal on the default port, door open",
+      "url": "http://127.0.0.1/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "127.0.0.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "loopback v6 literal, door open",
+      "url": "http://[::1]:9000/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "::1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 9000,
+      "expectedCode": null
+    },
+    {
+      "name": "IPv4-compatible loopback inside IPv6, door open",
+      "url": "http://[::7f00:1]/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "::7f00:1",
+        "family": 6,
+        "basis": "RFC 4291 IPv4-compatible IPv6 ::/96, deprecated: the 127.0.0.1 it carries is loopback",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "mapped loopback inside IPv6, door open",
+      "url": "http://[::ffff:127.0.0.1]/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "::ffff:7f00:1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "IPv4-translated loopback inside IPv6, door open",
+      "url": "http://[::ffff:0:7f00:1]/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "::ffff:0:7f00:1",
+        "family": 6,
+        "basis": "RFC 6052 IPv4-translated IPv6 (::ffff:0:0/96) carrying 127.0.0.1: loopback, admitted only through the development door, as the platform already treats it (crates/webhooks/src/address.rs:92-96)",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": null
+    },
+    {
+      "name": "RFC1918 10/8",
+      "url": "https://10.255.255.255/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "10.255.255.255",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "RFC1918 10/8 through the door stays refused",
+      "url": "http://10.0.0.5:8080/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "10.0.0.5",
+        "family": 4,
+        "basis": "RFC 1918 10.0.0.0/8"
+      },
+      "expectedHost": null,
+      "expectedPort": 8080,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "RFC1918 172.16/12",
+      "url": "https://172.16.0.0/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "172.16.0.0",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "the public address just below 172.16/12",
+      "url": "https://172.15.255.255/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "172.15.255.255",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "RFC1918 192.168/16",
+      "url": "https://192.168.1.1/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "192.168.1.1",
+        "family": 4,
+        "basis": "RFC 1918 192.168.0.0/16"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "carrier-grade NAT 100.64/10",
+      "url": "https://100.64.0.0/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "100.64.0.0",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "the public address just below 100.64/10",
+      "url": "https://100.63.255.255/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "100.63.255.255",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "link-local, the cloud metadata address",
+      "url": "https://169.254.169.254/latest",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "169.254.169.254",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "link-local through the door stays refused",
+      "url": "http://169.254.169.254/latest",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "169.254.169.254",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "unspecified v4",
+      "url": "https://0.0.0.0/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "0.0.0.0",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "broadcast",
+      "url": "https://255.255.255.255/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "255.255.255.255",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "multicast v4",
+      "url": "https://224.0.0.1/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "224.0.0.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "documentation v4",
+      "url": "https://192.0.2.1/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "192.0.2.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "benchmarking v4",
+      "url": "https://198.18.0.0/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "198.18.0.0",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "public v4",
+      "url": "https://1.1.1.1/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "1.1.1.1",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "the last public v4 below multicast",
+      "url": "https://223.255.255.255/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "223.255.255.255",
+        "family": 4,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "loopback v6, door closed",
+      "url": "https://[::1]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "::1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json",
+        "loopback": true
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "unspecified v6",
+      "url": "https://[::]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "::",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "unique local v6",
+      "url": "https://[fc00::1]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "fc00::1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "link-local v6",
+      "url": "https://[fe80::a]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "fe80::a",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "link-local v6 through the door stays refused",
+      "url": "http://[fe80::a]/orders",
+      "at": "registration",
+      "door": true,
+      "address": {
+        "literal": "fe80::a",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 80,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "documentation v6",
+      "url": "https://[2001:db8::1]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "2001:db8::1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "multicast v6",
+      "url": "https://[ff00::1]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "ff00::1",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "public v6",
+      "url": "https://[2606:4700:4700::1111]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "2606:4700:4700::1111",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "public v6 through a mapped literal",
+      "url": "https://[::ffff:8.8.8.8]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "::ffff:808:808",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "public 6to4",
+      "url": "https://[2002:808:808::]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "2002:808:808::",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": null
+    },
+    {
+      "name": "IPv4-compatible form carrying a public IPv4",
+      "url": "https://[::8.8.8.8]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "::808:808",
+        "family": 6,
+        "basis": "RFC 4291 IPv4-compatible IPv6 ::/96 carrying a PUBLIC IPv4: ever-outbound-guard refuses the prefix, the platform rule it replaces allows it"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    },
+    {
+      "name": "IPv4-translated form carrying a public IPv4",
+      "url": "https://[::ffff:0:808:808]/orders",
+      "at": "registration",
+      "door": false,
+      "address": {
+        "literal": "::ffff:0:808:808",
+        "family": 6,
+        "basis": "spec/outbound-guard/vectors/targets.json"
+      },
+      "expectedHost": null,
+      "expectedPort": 443,
+      "expectedCode": "ADDRESS_REFUSED"
+    }
+  ],
+  "headers": [
+    {
+      "name": "exact name",
+      "headers": [
+        [
+          "X-Signature-256",
+          "t=500,v1=ab"
+        ],
+        [
+          "X-Delivery-Id",
+          "del_1"
+        ]
+      ],
+      "wanted": "X-Signature-256",
+      "expectedValue": "t=500,v1=ab"
+    },
+    {
+      "name": "the wanted name in lower case",
+      "headers": [
+        [
+          "X-Signature-256",
+          "t=500,v1=ab"
+        ]
+      ],
+      "wanted": "x-signature-256",
+      "expectedValue": "t=500,v1=ab"
+    },
+    {
+      "name": "the stored name in lower case, as a receiver sees it",
+      "headers": [
+        [
+          "x-signature-256",
+          "t=500,v1=ab"
+        ]
+      ],
+      "wanted": "X-Signature-256",
+      "expectedValue": "t=500,v1=ab"
+    },
+    {
+      "name": "mixed case",
+      "headers": [
+        [
+          "X-SiGnAtUrE-256",
+          "t=500,v1=ab"
+        ]
+      ],
+      "wanted": "x-signature-256",
+      "expectedValue": "t=500,v1=ab"
+    },
+    {
+      "name": "the first of several copies wins",
+      "headers": [
+        [
+          "x-signature-256",
+          "first"
+        ],
+        [
+          "X-SIGNATURE-256",
+          "second"
+        ]
+      ],
+      "wanted": "X-Signature-256",
+      "expectedValue": "first"
+    },
+    {
+      "name": "the delivery id is looked up the same way",
+      "headers": [
+        [
+          "x-delivery-id",
+          "del_1"
+        ],
+        [
+          "X-Signature-256",
+          "t=500,v1=ab"
+        ]
+      ],
+      "wanted": "X-Delivery-Id",
+      "expectedValue": "del_1"
+    },
+    {
+      "name": "no such field",
+      "headers": [
+        [
+          "X-Delivery-Id",
+          "del_1"
+        ]
+      ],
+      "wanted": "x-signature-256",
+      "expectedValue": null
+    },
+    {
+      "name": "an empty field list",
+      "headers": [],
+      "wanted": "x-signature-256",
+      "expectedValue": null
+    },
+    {
+      "name": "a name with surrounding space is a different name",
+      "headers": [
+        [
+          " x-signature-256",
+          "padded"
+        ],
+        [
+          "x-signature-256",
+          "plain"
+        ]
+      ],
+      "wanted": "x-signature-256",
+      "expectedValue": "plain"
+    },
+    {
+      "name": "case folding is ASCII only",
+      "headers": [
+        [
+          "X-ſIGNATURE-256",
+          "long-s"
+        ]
+      ],
+      "wanted": "x-signature-256",
+      "expectedValue": null
+    },
+    {
+      "name": "a Turkish dotted capital I is not folded",
+      "headers": [
+        [
+          "X-İ-SIGNATURE",
+          "dotted"
+        ]
+      ],
+      "wanted": "x-i-signature",
+      "expectedValue": null
+    }
+  ]
+}
