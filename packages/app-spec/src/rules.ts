@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-import { issueOf, type AppIssue, type AppIssueCode } from './issues.js';
+import { issueOf, type AppIssue } from './issues.js';
 import { judgeSchedule } from './schedule.js';
-import type { Call, Component, Field, Probe, Setting, Spec } from './spec.js';
+import { checkSettings, type Report } from './settings.js';
+import { entries, isThere, type Call, type Component, type Field, type Probe, type Setting, type Spec } from './spec.js';
 
 /** What only the caller can know. A rule whose fact is missing is left out. */
 export interface AppFacts {
@@ -15,6 +16,11 @@ export interface AppFacts {
   readonly looksSecret?: (text: string) => boolean;
   /** Whether an image without a digest is an error instead of a warning. */
   readonly requirePinnedImage?: boolean;
+  /**
+   * Whether a regular expression is found in a text. Undefined when the expression cannot be read. Use an engine that
+   * always ends in good time, because the document says what it has to look for.
+   */
+  readonly matchesPattern?: (pattern: string, text: string) => boolean | undefined;
 }
 
 const secretWords = /SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|APIKEY|API_KEY/;
@@ -33,11 +39,6 @@ function amountOf(text: string): number {
   return Number(text.endsWith('Mi') ? text.slice(0, -2) : text);
 }
 
-/** The correct entries of a list with their positions. */
-function entries<T>(list: Field<readonly Field<T>[]>): (readonly [entry: T, at: number])[] {
-  return (list ?? []).flatMap((entry, at) => entry === null || entry === undefined ? [] : [[entry, at] as const]);
-}
-
 /** The first entry with each name. */
 function byName<T extends { readonly name: Field<string> }>(list: Field<readonly Field<T>[]>): Map<string, T> {
   const found = new Map<string, T>();
@@ -45,13 +46,11 @@ function byName<T extends { readonly name: Field<string> }>(list: Field<readonly
   return found;
 }
 
-const isThere = (value: unknown): boolean => value !== undefined;
-
 /** Check the rules between the fields of an app. The issues are not sorted. */
 export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIssue[] {
   const issues: AppIssue[] = [];
-  const report = (code: AppIssueCode, path: string, params?: AppIssue['params'], level?: AppIssue['level']) =>
-    void issues.push(issueOf(code, '/spec/' + path, params, undefined, level));
+  const report: Report = (code, path, params, more) =>
+    void issues.push(issueOf(code, '/spec/' + path, params, more?.fix, more?.level));
 
   const components = entries(spec.components);
   /** Whether the name and the role of every component are known. */
@@ -62,8 +61,8 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const settings = byName(spec.env);
   const everySettingHasName = (spec.env ?? []).every(setting => setting?.name);
   /** Whether the app runs as containers. A worker or static files need no components. */
-  const runsContainers = !isThere(spec.runtime)
-    || !!spec.runtime && (spec.runtime.form === 'container' || !isThere(spec.runtime.form));
+  const form = spec.runtime === null ? null : spec.runtime?.form;
+  const runsContainers = form === undefined || form === 'container';
 
   function amount(text: Field<string>, [least, most]: readonly [string, string], what: string, path: string): number | undefined {
     if (typeof text !== 'string') return undefined;
@@ -120,7 +119,7 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     if (!build) return;
     amount(build.resources?.memory, limits.build, 'amount of memory', 'build/resources/memory');
     if (build.strategy === 'image' && build.image && !build.image.includes('@sha256:')) {
-      report('image_not_pinned', 'build/image', {}, facts.requirePinnedImage ? 'error' : undefined);
+      report('image_not_pinned', 'build/image', {}, facts.requirePinnedImage ? { level: 'error' } : {});
     }
     for (const [argument, at] of entries(build.args)) {
       exactlyOne('value', 'fromEnv', argument, `build/args/${at}`);
@@ -229,6 +228,10 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const pairs = entries(spec.env).filter(([{ name, generate }]) => name && generate?.kind === 'keypair');
   names('env', spec.env, new Map(pairs.reverse().map(([{ name }, at]) => [name + '_PUBLIC', `/spec/env/${at}/name`])));
   for (const [entry, at] of entries(spec.env)) setting(entry, `env/${at}`);
+  checkSettings(spec, version, {
+    components: named, complete, hasAddress: webs.length > 0 || !complete || !runsContainers,
+    runsContainers: form === null ? undefined : runsContainers,
+  }, report, facts.matchesPattern);
   for (const list of ['jobs', 'cron', 'smoke'] as const) {
     for (const [entry, at] of entries<Call>(spec[list])) {
       call(entry, `${list}/${at}`);
