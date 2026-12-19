@@ -80,10 +80,11 @@ export function pathReason(path: string): PackageReason | null {
 
 /**
  * Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
- * The last step is lowercase, because a later Unicode version may give an old letter its first capital. Paths
- * with a character that is newer than the one version that counts are refused before.
+ * The last step is lowercase, because a later Unicode version may give an old letter its first capital. A path
+ * with a newer character is refused anyway, and is compared as it is.
  */
 function folded(path: string): string {
+  if (!isAssigned(path)) return path;
   return path.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');
 }
 

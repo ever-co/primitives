@@ -166,8 +166,11 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
 
 /// Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
 /// The last step is lowercase, because a later Unicode version may give an old letter its first capital.
-/// Paths with a character that is newer than the one version that counts are refused before.
+/// A path with a newer character is refused anyway, and is compared as it is.
 fn folded(path: &str) -> String {
+    if !is_assigned(path) {
+        return path.to_owned();
+    }
     let normal: String = path.nfc().collect();
     let lower = normal.to_lowercase().to_uppercase().to_lowercase();
     lower.nfc().collect()
