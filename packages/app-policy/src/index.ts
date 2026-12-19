@@ -11,3 +11,4 @@ export {
   readPolicy, readPolicyHead, writePolicy, type HeadRead, type NextKey, type PolicyExpected, type PolicyHead, type PolicyRead,
   type PolicyReason, type PolicyRefusal, type PolicyWritten, type SignedHead, type VerifySignature,
 } from './signed.js';
+export { takePolicy, type LocalChange, type PolicyTaken, type TakeOptions, type Widening, type WideningKind } from './take.js';

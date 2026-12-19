@@ -30,6 +30,8 @@ macro_rules! block {
     };
 }
 
+pub(crate) use block;
+
 /// Who may open an app without a grant, from the fewest people to everybody.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -120,6 +122,7 @@ block! {
 }
 
 block! {
+    #[derive(Eq, Hash)]
     PolicyGrant {
         /// A person (`per_…`), a group (`grp_…`), `admins`, `members`, everyone of a way to sign in
         /// (`source:<id>`), another app (`app:<id>`), an agent (`agt_…`) or a service (`svc_…`). Any other
@@ -214,6 +217,56 @@ pub enum SecondFactor {
     #[default]
     Admins,
     Everyone,
+}
+
+impl PolicyDefault {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Invited => "invited",
+            Self::Members => "members",
+            Self::SignedIn => "signed-in",
+            Self::Public => "public",
+        }
+    }
+}
+
+impl SecondFactor {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Admins => "admins",
+            Self::Everyone => "everyone",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LifetimeName {
+    Home,
+    App,
+    Admin,
+    Fresh,
+}
+
+impl Lifetimes {
+    pub(crate) const fn get(&self, name: LifetimeName) -> Option<&String> {
+        match name {
+            LifetimeName::Home => self.home.as_ref(),
+            LifetimeName::App => self.app.as_ref(),
+            LifetimeName::Admin => self.admin.as_ref(),
+            LifetimeName::Fresh => self.fresh.as_ref(),
+        }
+    }
+
+    pub(crate) const fn get_mut(&mut self, name: LifetimeName) -> &mut Option<String> {
+        match name {
+            LifetimeName::Home => &mut self.home,
+            LifetimeName::App => &mut self.app,
+            LifetimeName::Admin => &mut self.admin,
+            LifetimeName::Fresh => &mut self.fresh,
+        }
+    }
 }
 
 block! {
