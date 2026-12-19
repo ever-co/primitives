@@ -4,7 +4,7 @@
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret' | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'settled_engine_unavailable' | 'need_unavailable' | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret' | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'settled_engine_unavailable' | 'need_unavailable' | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable' | 'rights_waiting' | 'preview_rights_withheld';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -103,6 +103,56 @@ interface AppFacts extends AccessFacts, AppPlace {
  * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
+type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
+/** Something that an app asks for and a person gives. It is plain data that can be stored as JSON. */
+interface Right {
+  readonly kind: RightKind;
+  /** The level, path, origin, class, other service, ability, host or event. */
+  readonly name?: string;
+  /** Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the app. */
+  readonly values?: readonly string[];
+  /** What the author of the document says about it. */
+  readonly purposes?: readonly string[];
+}
+/** Only what is `added` or `wider` needs a person. */
+type RightChange = 'added' | 'wider' | 'narrower' | 'removed' | 'same';
+interface RightLine {
+  readonly change: RightChange;
+  /** What the document asks for. For `removed` what was given. */
+  readonly right: Right;
+  /** What was given in its place, when the change is `wider` or `narrower`. */
+  readonly before?: readonly Right[];
+  /** The right in an English sentence. */
+  readonly sentence: string;
+}
+/** A right in an English sentence. A product may have its own in other languages. */
+export declare function describeRight({ kind, name, values }: Right): string;
+/**
+ * What a document asks for in one place, with the rights that every app has without asking for less. Check the document
+ * first: what is wrong is left out here. The order is always the same, and each kind and name is there once.
+ */
+export declare function rightsOf(document: unknown, place?: AppPlace): Right[];
+/**
+ * Compare what a document asks for with what was given. Leave out `given` for a new app: it has only what an empty
+ * document asks for. A yes to a line counts for its right with these values and reasons, see `keepRights`.
+ */
+export declare function compareRights(given: readonly Right[] | undefined, wanted: readonly Right[]): RightLine[];
+/**
+ * What counts now. A right that became narrower or is gone does so at once. Of one that is new or wider only what was
+ * given already, until `accepted` has exactly the right of its line. Who may open the app stays as it was decided, also
+ * if the document asks for fewer people now.
+ */
+export declare function keepRights(given: readonly Right[] | undefined, wanted: readonly Right[], accepted?: readonly Right[]): Right[];
+/**
+ * The rights that a preview may have whose source nobody vouches for: no connections, and nothing that the app does in
+ * its own name.
+ */
+export declare const previewRights: (rights: readonly Right[]) => Right[];
+/**
+ * A digest of rights, to bind a yes to exactly what a person saw. Take the rights of the lines that need a person. The
+ * order does not matter.
+ */
+export declare function hashRights(rights: readonly Right[]): Promise<string>;
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
@@ -117,14 +167,14 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument, Right, RightChange, RightKind, RightLine };
 ```
 
 ## dist/index.d.ts
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret' | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'settled_engine_unavailable' | 'need_unavailable' | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret' | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'settled_engine_unavailable' | 'need_unavailable' | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable' | 'rights_waiting' | 'preview_rights_withheld';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -223,6 +273,56 @@ interface AppFacts extends AccessFacts, AppPlace {
  * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
+type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
+/** Something that an app asks for and a person gives. It is plain data that can be stored as JSON. */
+interface Right {
+  readonly kind: RightKind;
+  /** The level, path, origin, class, other service, ability, host or event. */
+  readonly name?: string;
+  /** Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the app. */
+  readonly values?: readonly string[];
+  /** What the author of the document says about it. */
+  readonly purposes?: readonly string[];
+}
+/** Only what is `added` or `wider` needs a person. */
+type RightChange = 'added' | 'wider' | 'narrower' | 'removed' | 'same';
+interface RightLine {
+  readonly change: RightChange;
+  /** What the document asks for. For `removed` what was given. */
+  readonly right: Right;
+  /** What was given in its place, when the change is `wider` or `narrower`. */
+  readonly before?: readonly Right[];
+  /** The right in an English sentence. */
+  readonly sentence: string;
+}
+/** A right in an English sentence. A product may have its own in other languages. */
+export declare function describeRight({ kind, name, values }: Right): string;
+/**
+ * What a document asks for in one place, with the rights that every app has without asking for less. Check the document
+ * first: what is wrong is left out here. The order is always the same, and each kind and name is there once.
+ */
+export declare function rightsOf(document: unknown, place?: AppPlace): Right[];
+/**
+ * Compare what a document asks for with what was given. Leave out `given` for a new app: it has only what an empty
+ * document asks for. A yes to a line counts for its right with these values and reasons, see `keepRights`.
+ */
+export declare function compareRights(given: readonly Right[] | undefined, wanted: readonly Right[]): RightLine[];
+/**
+ * What counts now. A right that became narrower or is gone does so at once. Of one that is new or wider only what was
+ * given already, until `accepted` has exactly the right of its line. Who may open the app stays as it was decided, also
+ * if the document asks for fewer people now.
+ */
+export declare function keepRights(given: readonly Right[] | undefined, wanted: readonly Right[], accepted?: readonly Right[]): Right[];
+/**
+ * The rights that a preview may have whose source nobody vouches for: no connections, and nothing that the app does in
+ * its own name.
+ */
+export declare const previewRights: (rights: readonly Right[]) => Right[];
+/**
+ * A digest of rights, to bind a yes to exactly what a person saw. Take the rights of the lines that need a person. The
+ * order does not matter.
+ */
+export declare function hashRights(rights: readonly Right[]): Promise<string>;
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
@@ -237,5 +337,5 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument, Right, RightChange, RightKind, RightLine };
 ```
