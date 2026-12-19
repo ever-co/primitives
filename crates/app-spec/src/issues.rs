@@ -78,6 +78,16 @@ codes! {
     PublicBucketUndeclared = "public_bucket_undeclared",
     BlueprintRepoOutsideOrg = "blueprint_repo_outside_org",
     ExactlyOneOf = "exactly_one_of",
+    ReferenceSyntax = "reference_syntax",
+    ReferenceUnresolved = "reference_unresolved",
+    SecretReferenceNotSecret = "secret_reference_not_secret",
+    PhaseMismatch = "phase_mismatch",
+    TemplateCycle = "template_cycle",
+    TemplateTooDeep = "template_too_deep",
+    GenerateValidateConflict = "generate_validate_conflict",
+    PatternUnsupported = "pattern_unsupported",
+    SecretBuildArg = "secret_build_arg",
+    AuthEnvNotSecret = "auth_env_not_secret",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -85,6 +95,7 @@ codes! {
 pub enum AppParam {
     Text(String),
     Number(u32),
+    Flag(bool),
 }
 impl From<&str> for AppParam {
     fn from(text: &str) -> Self {
@@ -101,11 +112,17 @@ impl From<u32> for AppParam {
         Self::Number(number)
     }
 }
+impl From<bool> for AppParam {
+    fn from(flag: bool) -> Self {
+        Self::Flag(flag)
+    }
+}
 impl fmt::Display for AppParam {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Text(text) => out.write_str(text),
             Self::Number(number) => number.fmt(out),
+            Self::Flag(flag) => flag.fmt(out),
         }
     }
 }

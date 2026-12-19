@@ -4,7 +4,9 @@
 import { issueOf, type AppIssue } from './issues.js';
 import { judgeSchedule } from './schedule.js';
 import { checkSettings, type Report } from './settings.js';
-import { entries, isThere, type Call, type Component, type Field, type Probe, type Setting, type Spec } from './spec.js';
+import {
+  byName, entries, everyHasName, isThere, type Call, type Component, type Field, type Probe, type Setting, type Spec,
+} from './spec.js';
 
 /** What only the caller can know. A rule whose fact is missing is left out. */
 export interface AppFacts {
@@ -41,13 +43,6 @@ function amountOf(text: string): number {
   return Number(text.endsWith('Mi') ? text.slice(0, -2) : text);
 }
 
-/** The first entry with each name. */
-function byName<T extends { readonly name: Field<string> }>(list: Field<readonly Field<T>[]>): Map<string, T> {
-  const found = new Map<string, T>();
-  for (const [entry] of entries(list)) if (entry.name && !found.has(entry.name)) found.set(entry.name, entry);
-  return found;
-}
-
 /** Check the rules between the fields of an app. The issues are not sorted. */
 export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIssue[] {
   const issues: AppIssue[] = [];
@@ -61,9 +56,9 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const webs = components.filter(([{ role }]) => role === 'web');
   const named = byName(spec.components);
   const settings = byName(spec.env);
-  const everySettingHasName = (spec.env ?? []).every(setting => setting?.name);
-  /** Whether the app runs as containers. A worker or static files need no components. */
+  const everySettingHasName = everyHasName(spec.env);
   const form = spec.runtime === null ? null : spec.runtime?.form;
+  /** Whether the app runs as containers. A worker or static files need no components. */
   const runsContainers = form === undefined || form === 'container';
 
   function amount(text: Field<string>, [least, most]: readonly [string, string], what: string, path: string): number | undefined {
@@ -231,10 +226,8 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const pairs = entries(spec.env).filter(([{ name, generate }]) => name && generate?.kind === 'keypair');
   names('env', spec.env, new Map(pairs.reverse().map(([{ name }, at]) => [name + '_PUBLIC', `/spec/env/${at}/name`])));
   for (const [entry, at] of entries(spec.env)) setting(entry, `env/${at}`);
-  checkSettings(spec, version, {
-    components: named, complete, hasAddress: webs.length > 0 || !complete || !runsContainers,
-    runsContainers: form === null ? undefined : runsContainers,
-  }, report, facts.matchesPattern);
+  const hasAddress = webs.length > 0 || !complete || !runsContainers;
+  checkSettings(spec, version, { components: named, complete, form, hasAddress }, report, facts.matchesPattern);
   for (const list of ['jobs', 'cron', 'smoke'] as const) {
     for (const [entry, at] of entries<Call>(spec[list])) {
       call(entry, `${list}/${at}`);

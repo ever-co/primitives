@@ -11,6 +11,17 @@ type List<T> = Field<readonly Field<T>[]>;
 
 export const isThere = (value: unknown): boolean => value !== undefined;
 
+/** Whether the name of every entry is known. */
+export const everyHasName = (list: List<{ readonly name: Field<string> }>): boolean =>
+  list !== null && (list ?? []).every(entry => entry?.name);
+
+/** The first entry with each name. */
+export function byName<T extends { readonly name: Field<string> }>(list: Field<readonly Field<T>[]>): Map<string, T> {
+  const found = new Map<string, T>();
+  for (const [entry] of entries(list)) if (entry.name && !found.has(entry.name)) found.set(entry.name, entry);
+  return found;
+}
+
 /** The correct entries of a list with their positions. */
 export function entries<T>(list: Field<readonly Field<T>[]>): (readonly [entry: T, at: number])[] {
   return (list ?? []).flatMap((entry, at) => entry === null || entry === undefined ? [] : [[entry, at] as const]);

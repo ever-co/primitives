@@ -32,6 +32,8 @@ struct Facts {
     licenses: BTreeMap<String, String>,
     secrets: Vec<String>,
     require_pinned_image: bool,
+    /// The texts that each regular expression finds. One that is not here cannot be read.
+    patterns: Option<BTreeMap<String, Vec<String>>>,
 }
 
 #[derive(Deserialize)]
@@ -80,11 +82,17 @@ impl Row {
         let facts = &self.facts;
         let class = |spdx: &str| facts.licenses.get(spdx).cloned();
         let secret = |text: &str| facts.secrets.iter().any(|one| one == text);
+        let matches = |pattern: &str, text: &str| {
+            let texts = facts.patterns.as_ref()?.get(pattern)?;
+            Some(texts.iter().any(|one| one == text))
+        };
+        let matches: &dyn Fn(&str, &str) -> Option<bool> = &matches;
         let facts = AppFacts {
             repository_is_public: facts.repository_is_public,
             license_class: Some(&class),
             looks_secret: Some(&secret),
             require_pinned_image: facts.require_pinned_image,
+            matches_pattern: facts.patterns.as_ref().map(|_| matches),
         };
         check_document(document, facts)
     }
@@ -93,7 +101,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 252);
+    assert_eq!(vectors.rows.len(), 305);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = row.check(&document);
@@ -119,7 +127,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         found.extend(row.check(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 24);
+    assert_eq!(sentences.len(), 32);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {
