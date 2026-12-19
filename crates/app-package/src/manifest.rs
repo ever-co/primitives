@@ -146,6 +146,20 @@ fn read<T: DeserializeOwned + Serialize>(bytes: &[u8]) -> Option<T> {
     (write(&value)? == bytes).then_some(value)
 }
 
+pub(crate) fn write_manifest(config: &PackagePart, layers: &[PackagePart]) -> Option<Vec<u8>> {
+    let stored = |part: &PackagePart| Stored {
+        media_type: part.part.media_type().to_owned(),
+        digest: part.digest.clone(),
+        size: part.size,
+    };
+    write(&Manifest {
+        schema_version: 2,
+        media_type: MANIFEST_TYPE.to_owned(),
+        config: stored(config),
+        layers: layers.iter().map(stored).collect(),
+    })
+}
+
 /// Check a manifest against its digest and list the parts to fetch, the configuration first.
 pub fn read_manifest(digest: &str, manifest: &[u8]) -> Result<Vec<PackagePart>, PackageIssue> {
     if digest_of(manifest) != digest {

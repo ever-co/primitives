@@ -208,7 +208,7 @@ fn only_characters_of_one_version_of_unicode_may_stand_in_a_path() -> Result<(),
 fn paths() -> Result<(), Failure> {
     let rows: Paths =
         serde_json::from_str(include_str!("../../../spec/app-package/vectors/paths.json"))?;
-    assert_eq!((rows.single.len(), rows.pairs.len()), (89, 24));
+    assert_eq!((rows.single.len(), rows.pairs.len()), (104, 24));
     for row in rows.single {
         match write_archive(&[PackageFile::new(&row.path, b"")], ArchiveRules::default()) {
             Ok(archive) => {

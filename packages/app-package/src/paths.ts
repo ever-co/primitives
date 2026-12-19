@@ -3,7 +3,7 @@
 
 import { isAssigned } from './characters.js';
 
-export type PackageCode = 'package_unsafe' | 'path_too_long' | 'not_ascii';
+export type PackageCode = 'package_unsafe' | 'path_too_long' | 'not_ascii' | 'migration_mark';
 
 export type PackageReason =
   /** The path starts at the root of a disk. */
@@ -24,8 +24,16 @@ export type PackageReason =
   | 'archive_form'
   /** A JSON part is not in its one form or has other fields than it must have. */
   | 'json_form'
-  /** Something that is needed is not there. */
+  /** A value of the configuration is not allowed. */
+  | 'value_form'
+  /** Something is not there that the form of the app needs or that the configuration names. */
   | 'part_missing'
+  /** The form of the app cannot have this part. */
+  | 'part_forbidden'
+  /** The path of a migration does not start with the name of a database. */
+  | 'migration_path'
+  /** A migration says something else about itself than the configuration, or not in its first line. */
+  | 'migration_mark'
   /** The packages of one index belong to different apps or versions. */
   | 'not_one_app'
   /** An index has two packages of one form. */
@@ -36,15 +44,18 @@ export type PackageReason =
 export interface PackageIssue {
   readonly code: PackageCode;
   readonly reason: PackageReason;
-  /** A path, a part of a package or a field of its configuration. Empty when the issue belongs to a whole archive. */
+  /** A path, a part of the package or a field of its configuration. Empty when the issue belongs to a whole archive. */
   readonly path: string;
 }
 
-const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
+const spoiled = /[\0-\x1f\x7f-\x9f\\<>:"|?*]|\p{Surrogate}/u;
 const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
+/** The folder of Git itself. The second one is its short name on Windows. */
+const repository = /^(?:\.git|git~1)$/i;
 
 export function issue(reason: PackageReason, path = ''): PackageIssue {
-  const code = reason === 'path_too_long' || reason === 'not_ascii' ? reason : 'package_unsafe';
+  const own = reason === 'path_too_long' || reason === 'not_ascii' || reason === 'migration_mark';
+  const code = own ? reason : 'package_unsafe';
   return Object.freeze({ code, reason, path });
 }
 
@@ -65,7 +76,7 @@ export function pathReason(path: string): PackageReason | null {
   const segments = path.split('/');
   if (segments.includes('..')) return 'path_outside';
   if (spoiled.test(path) || !isAssigned(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
-  if (segments.some(segment => device.test(segment))) return 'path_reserved';
+  if (segments.some(segment => device.test(segment) || repository.test(segment))) return 'path_reserved';
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 
