@@ -40,11 +40,11 @@ test.each(vectors.pairKeys)('pair %# $domain $member', row => {
 });
 
 test.each(vectors.nameRefusals)('name refusal %# $domain $member', row => {
-  expect(() => lockName(row.domain, row.member)).toThrow(failure(row.code));
+  assert.throws(() => lockName(row.domain, row.member), failure(row.code));
 });
 
 test.each(vectors.registryRefusals)('registry refusal %# $domain', row => {
-  expect(() => deriveKey(row.domain, row.member, registry)).toThrow(failure(row.code));
+  assert.throws(() => deriveKey(row.domain, row.member, registry), failure(row.code));
 });
 
 test('the vector counts follow the registry, so a new domain changes both runtimes at once', () => {
@@ -59,36 +59,43 @@ test('the vector counts follow the registry, so a new domain changes both runtim
 test('a pair range handed to two products is refused before any lock is taken', () => {
   const overlap = structuredClone(registryJson);
   overlap.products[2].pairRange = { from: 1500, to: 3999 };
-  expect(() => loadRegistry(JSON.stringify(overlap))).toThrow(failure('LOCK_REGISTRY_RANGE_OVERLAP'));
+  assert.throws(() => loadRegistry(JSON.stringify(overlap)), failure('LOCK_REGISTRY_RANGE_OVERLAP'));
 });
 
 test('two products registering one domain is refused', () => {
   const duplicate = structuredClone(registryJson);
   duplicate.products[1].domains.push({ name: 'gauzy_release', space: 'bigint' });
-  expect(() => loadRegistry(JSON.stringify(duplicate))).toThrow(failure('LOCK_REGISTRY_DOMAIN_DUPLICATE'));
+  assert.throws(() => loadRegistry(JSON.stringify(duplicate)), failure('LOCK_REGISTRY_DOMAIN_DUPLICATE'));
 });
 
 test('a seed of zero or a malformed seed is refused, because zero is the unseeded hash', () => {
   const zero = structuredClone(registryJson);
   zero.seed = '0000000000000000';
-  expect(() => loadRegistry(JSON.stringify(zero))).toThrow(failure('LOCK_REGISTRY_SEED_INVALID'));
-  expect(() => loadRegistry(JSON.stringify({ ...registryJson, seed: '7' })))
-    .toThrow(failure('LOCK_REGISTRY_SEED_INVALID'));
-  expect(() => loadRegistry(JSON.stringify({ ...registryJson, version: 2 })))
-    .toThrow(failure('LOCK_REGISTRY_VERSION_UNSUPPORTED'));
+  assert.throws(() => loadRegistry(JSON.stringify(zero)), failure('LOCK_REGISTRY_SEED_INVALID'));
+  assert.throws(() => loadRegistry(JSON.stringify({ ...registryJson, seed: '7' })), failure('LOCK_REGISTRY_SEED_INVALID'));
+  assert.throws(() => loadRegistry(JSON.stringify({ ...registryJson, version: 2 })),
+    failure('LOCK_REGISTRY_VERSION_UNSUPPORTED'));
 });
 
 test('a pair domain asking for a key1 outside its product range is refused', () => {
   const outside = structuredClone(registryJson);
   outside.products[0].domains.find(domain => domain.name === 'gauzy_report_build').key1 = 4001;
-  expect(() => loadRegistry(JSON.stringify(outside))).toThrow(failure('LOCK_REGISTRY_KEY_OUTSIDE_RANGE'));
+  assert.throws(() => loadRegistry(JSON.stringify(outside)), failure('LOCK_REGISTRY_KEY_OUTSIDE_RANGE'));
 });
 
 test('the derivation is the published PostgreSQL algorithm on known shapes', () => {
-  // spec/advisory-lock/README.md: an empty name and a one-byte name are legal lock names.
-  expect(hashtextExtended('', 0n)).toBe(0n);
-  expect(hashtextExtended('a', 0n)).toBe(2583214253516307330n);
-  expect(() => deriveKey('Release', 'primary', registry)).toThrow(failure('LOCK_DOMAIN_INVALID'));
-  expect(() => deriveKey('gauzy_release', ' padded ', registry)).toThrow(failure('LOCK_MEMBER_INVALID'));
-  expect(() => deriveKey('demand_worker', 'x'.repeat(513), registry)).toThrow(failure('LOCK_MEMBER_INVALID'));
+  // spec/advisory-lock/README.md: an empty name and a one-byte name are legal lock names, and neither
+  // is a special case: PostgreSQL's `hash_bytes_extended` (`src/common/hashfn.c:381`) sets
+  // `a = b = c = 0x9e3779b9 + len + 3923095` and has no early return for a zero-length key, so the
+  // answer is whatever `final(a, b, c)` leaves. These two rows are the signed `int8` PostgreSQL would
+  // return, the same values the Rust crate and its independent oracle publish in
+  // `crates/advisory-lock/tests/pg_semantics.rs:313-326` and `:80-87`, and they are pinned here
+  // because `spec/advisory-lock/vectors/keys.json` holds no zero-length or one-byte name.
+  expect(hashtextExtended('', 0n)).toBe(-6939563903564495251n);
+  expect(hashtextExtended('a', 0n)).toBe(3591986179850072241n);
+  expect(hashtextExtended('', 0n)).not.toBe(hashtextExtended('a', 0n));
+  expect(hashtextExtended('a', 0n)).not.toBe(hashtextExtended('a', 1n));
+  assert.throws(() => deriveKey('Release', 'primary', registry), failure('LOCK_DOMAIN_INVALID'));
+  assert.throws(() => deriveKey('gauzy_release', ' padded ', registry), failure('LOCK_MEMBER_INVALID'));
+  assert.throws(() => deriveKey('demand_worker', 'x'.repeat(513), registry), failure('LOCK_MEMBER_INVALID'));
 });
