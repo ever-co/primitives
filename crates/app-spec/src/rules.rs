@@ -7,13 +7,15 @@ use crate::schedule::{Schedule, judge_schedule};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+type ClassOf<'a> = &'a dyn Fn(&str) -> Option<String>;
+
 /// What only the caller can know. A rule whose fact is missing is left out.
 #[derive(Clone, Copy, Default)]
 pub struct AppFacts<'a> {
     /// Whether everybody can read the repository with the app's source code.
     pub repository_is_public: Option<bool>,
     /// Class of a licence by its SPDX expression, such as `green`. `None` when it is not known.
-    pub license_class: Option<&'a dyn Fn(&str) -> Option<String>>,
+    pub license_class: Option<ClassOf<'a>>,
     /// Whether a text looks like a real secret.
     pub looks_secret: Option<&'a dyn Fn(&str) -> bool>,
     /// Whether an image without a digest is an error instead of a warning.
@@ -399,10 +401,14 @@ impl<'a> Rules<'a> {
                     self.report(Code::HttpJobRequiresWebComponent, &place, []);
                 }
             }
-            Field::Absent if has_http && !is_smoke => {
-                if self.runs_containers && self.complete && self.webs == 0 {
-                    self.report(Code::HttpJobRequiresWebComponent, &place, []);
-                }
+            Field::Absent
+                if has_http
+                    && !is_smoke
+                    && self.runs_containers
+                    && self.complete
+                    && self.webs == 0 =>
+            {
+                self.report(Code::HttpJobRequiresWebComponent, &place, []);
             }
             _ => {}
         }

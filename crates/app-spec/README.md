@@ -17,7 +17,7 @@ assert_eq!(issues[0].path, "/spec/componets");
 assert_eq!(issues[0].to_string(), "`componets` is not known here. Did you mean `components`?");
 ```
 
-An issue has a stable `code`, a `level`, a JSON Pointer as `path` and named `params`. It never repeats a value of the document, because a value may be a secret. Errors come first, then everything in the order of the paths. A document without an `Error` has the right form. `fix`, where it is there, is one change that settles the issue: write `value` at `path`.
+An issue has a stable `code`, a `level`, a JSON Pointer as `path` and named `params`. It never repeats a value of the document, because a value may be a secret. Errors come first, then everything in the order of the paths. A document without an `Error` keeps every rule of this crate. `fix`, where it is there, is one change that settles the issue: write `value` at `path`.
 
 `to_string` gives an English sentence. For another language translate the messages of `app_rules` and put the `params` in.
 
@@ -25,9 +25,38 @@ An issue has a stable `code`, a `level`, a JSON Pointer as `path` and named `par
 
 A document without `spec.appSpecVersion` has version 1 and keeps its meaning. A field of version 2 in it is the error `needs_spec_version_2`. A document with a version that this crate does not know gets `newer_version_not_effective`, and its unknown fields are only warnings, so that a person can still read it. `app_spec_version_of` gives the version that a document states.
 
+## What only you know
+
+Some rules need more than the document. Pass what you know in `AppFacts`, and leave out what you do not know: its rule is then silent.
+
+```rust
+use ever_app_spec::{AppFacts, AppIssueCode, check_document};
+use serde_json::json;
+
+let class = |spdx: &str| (spdx == "AGPL-3.0-only").then(|| "amber".to_owned());
+let facts = AppFacts {
+    repository_is_public: Some(true),
+    license_class: Some(&class),
+    looks_secret: Some(&|text| text.starts_with("sk_")),
+    require_pinned_image: true,
+};
+let document = json!({
+    "kind": "app",
+    "spec": { "license": { "spdx": "AGPL-3.0-only", "class": "green" } },
+});
+let issues = check_document(&document, facts);
+assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
+```
+
+## Secrets
+
+`is_secret_setting` says whether an entry of `env` is a secret. Never read its field `secret` alone: a generated value is a secret without saying so, and a page that hides only `secret: true` would show it.
+
 ## Scope
 
-This version checks the form: names, types, limits and the shape of texts. It does not check rules between fields, for example that a command names an existing component.
+This version checks the form of every field and the rules between the fields that came with version 1, for example that a command names an existing component. It judges the app itself and not yet what a target or an environment changes. It does not yet check references such as `${env.NAME}`, and not yet the rules between the fields that are new in version 2.
+
+`source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
 Limit the size of the file and the number of YAML aliases before you parse it. Only `kind`, `name`, `title` and `spec` are judged, other keys beside them belong to other readers. Fields that start with `x-` are never judged, so nothing may act on them. This also holds for a name of an environment or of a language: `x-prod` is a note of the author and no environment. Use `environments_of` instead of reading `environments` yourself.
 
