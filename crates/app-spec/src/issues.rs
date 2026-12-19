@@ -236,7 +236,7 @@ pub fn issue_of<const N: usize>(
 }
 
 /// Put the parameters into a sentence. `None` when one of them is not there.
-fn fill(text: &str, params: &BTreeMap<&'static str, AppParam>) -> Option<String> {
+pub(crate) fn fill(text: &str, params: &BTreeMap<&'static str, AppParam>) -> Option<String> {
     let mut filled = String::new();
     let mut rest = text;
     while let Some((before, after)) = rest.split_once('{') {
