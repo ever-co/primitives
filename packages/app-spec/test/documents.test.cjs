@@ -4,7 +4,7 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const {
-  appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, environmentsOf, isSecretSetting,
+  appCategories, appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, environmentsOf, isSecretSetting,
   newestAppSpecVersion,
 } = require('../dist/index.cjs');
 const { documents, rows, settings } = require('../../../spec/app-spec/vectors/documents.json');
@@ -22,9 +22,10 @@ function changed(document, [pointer, ...value]) {
 }
 
 /** What a product would know, from the lists of an example. */
-function factsOf({ licenses, patterns, secrets, ...facts } = {}) {
+function factsOf({ described, licenses, patterns, secrets, ...facts } = {}) {
   return {
     ...facts,
+    ...(described && { hasDescription: (right, name) => !!described[right]?.includes(name) }),
     ...(licenses && { licenseClass: spdx => licenses[spdx] }),
     ...(patterns && { matchesPattern: (pattern, text) => patterns[pattern]?.includes(text) }),
     ...(secrets && { looksSecret: text => secrets.includes(text) }),
@@ -119,6 +120,11 @@ test('both packages carry the same schema and codes', () => {
     expect(read('packages/app-spec/src/' + name)).toBe(source);
     expect(read('crates/app-spec/src/' + name)).toBe(source);
   }
+});
+
+test('the categories are data', () => {
+  expect(appCategories).toEqual(require('../../../spec/app-spec/categories.json'));
+  expect(Object.isFrozen(appCategories)).toBe(true);
 });
 
 test('the schema uses only what the reader understands', () => {

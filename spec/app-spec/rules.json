@@ -53,6 +53,15 @@
     { "code": "generate_validate_conflict", "rule": "R9", "level": "error", "parameters": [], "message": "A value that is generated like this does not always pass this check.", "hint": "It has {generated} characters." },
     { "code": "pattern_unsupported", "level": "error", "parameters": [], "message": "This regular expression cannot be used. It must not look ahead or back, and must not repeat what it found before." },
     { "code": "secret_build_arg", "rule": "R11", "level": "warning", "parameters": [], "message": "A build argument is stored in the image, and this one takes a secret." },
-    { "code": "auth_env_not_secret", "rule": "R15", "level": "error", "parameters": ["reason"], "message": "This must be the name of a setting that is a secret." }
+    { "code": "auth_env_not_secret", "rule": "R15", "level": "error", "parameters": ["reason"], "message": "This must be the name of a setting that is a secret." },
+    { "code": "form_forbids_field", "rule": "V2-02", "level": "error", "parameters": ["form"], "message": "An app with the form `{form}` cannot have this." },
+    { "code": "public_route_too_wide", "rule": "V2-05", "level": "error", "parameters": [], "message": "This cannot be a public route. Write one path, or the beginning of some paths with `/*` at its end, and no more than everybody may open.", "hint": "It covers `{covers}`, which only the platform may call." },
+    { "code": "public_access_proposed", "rule": "V2-06", "level": "warning", "parameters": [], "message": "The app opens to everybody only after a person has agreed. Until then it is there for the members of the workspace." },
+    { "code": "purpose_missing", "rule": "V2-07", "level": "error", "parameters": [], "message": "Say in one sentence what the app does with it. A person reads this before giving the right." },
+    { "code": "secret_in_document", "rule": "V2-08", "level": "error", "parameters": [], "message": "A secret never stands in the document. Use `prompt` or `generate`." },
+    { "code": "reserved_name", "rule": "V2-09", "level": "error", "parameters": ["other"], "message": "This name, or one that the app gets because of it, already belongs to `{other}`.", "hint": "It is the one that ends with `{ending}`." },
+    { "code": "need_declared_twice", "level": "error", "parameters": ["other"], "message": "The app has this need already because of `{other}`. Keep one of the two." },
+    { "code": "environment_wider_access", "level": "error", "parameters": ["limit"], "message": "An environment can only let in fewer people than the document, which says `{limit}`." },
+    { "code": "category_unknown", "level": "warning", "parameters": [], "message": "The list of apps does not have this category, so nobody finds the app there." }
   ]
 }

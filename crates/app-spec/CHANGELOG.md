@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+Add the rules of version 2 that need nothing but the document: what each form of an app can have, how wide a public route may be, who may open an environment, a reason for everything a person is asked for, secrets, names that are taken already, and needs that are there twice. The categories in which people find an app are data now and come with the crate.
+
+To upgrade: `AppFacts` has the new field `has_description`. Set it to `None`, or to a function that knows which models, connections and hosts your product describes itself. Documents of version 2 have more issues, and two codes are others there: a setting with `secret: true` and a `value` is `secret_in_document` instead of `literal_secret_value`, and a name that starts with `EVER_WORKS_` is `reserved_name` instead of `reserved_env_name`. An app with the form `worker` or `static` needs the block with the same name.
+
+A document of version 1 has one new warning, `reserved_name`, for a setting or a component with a name of the platform such as `EVER_APP_URL`. It stays valid.
+
 ## 0.3.0
 
 Check where the value of a setting comes from: the references in `from` and `template`, what they need, secrets that come with them, the phase in which a setting is there, circles and depth. Check that a generated value passes `validate`, that a call signs in with a secret, and which settings a build and the public address use. All rules of version 1 are in this crate now.

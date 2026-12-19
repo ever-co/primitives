@@ -2,6 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 export { checkDocument } from './check.js';
+export { appCategories, type AppRight } from './access.js';
 export type { AppFacts } from './rules.js';
 export { appDocumentSchema, appSpecVersionOf, environmentsOf, isSecretSetting } from './form.js';
 export {

@@ -3,16 +3,19 @@
 
 #![doc = include_str!("../README.md")]
 
+mod access;
 mod block;
 mod check;
 mod form;
 mod generated;
 mod issues;
+mod names;
 mod reference;
 mod rules;
 mod schedule;
 mod settings;
 
+pub use access::{APP_CATEGORIES, AppRight};
 pub use check::check_document;
 pub use form::{APP_DOCUMENT_SCHEMA, app_spec_version_of, environments_of, is_secret_setting};
 pub use issues::{

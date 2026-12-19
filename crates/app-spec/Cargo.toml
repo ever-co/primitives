@@ -1,6 +1,6 @@
 [package]
 name = "ever-app-spec"
-version = "0.3.0"
+version = "0.4.0"
 description = "Format, checks and stable issues of the document that describes a web app"
 readme = "README.md"
 edition.workspace = true
@@ -16,3 +16,4 @@ workspace = true
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+ever-app-route = { path = "../app-route", version = "0.5.0" }

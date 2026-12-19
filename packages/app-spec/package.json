@@ -1,6 +1,6 @@
 {
   "name": "@ever-co/app-spec",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Format, checks and stable issues of the document that describes a web app",
   "license": "Apache-2.0",
   "repository": {
@@ -43,5 +43,8 @@
   "scripts": {
     "build": "node ../../tools/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ever-co/app-route": "workspace:^"
   }
 }

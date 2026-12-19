@@ -4,7 +4,7 @@
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -38,8 +38,16 @@ export declare const appRules: readonly AppRule[];
 export declare function describeIssue(issue: AppIssue): string;
 /** Errors first, then by place, then by code. Entries of a list follow their position. */
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
+/** The categories in which people find an app. */
+export declare const appCategories: readonly string[];
+/** Something that the app may use and that a person is asked for. */
+type AppRight = 'model' | 'connection' | 'host';
+interface AccessFacts {
+  /** Whether a right has a description that a person can read, so that the document needs none. */
+  readonly hasDescription?: (right: AppRight, name: string) => boolean;
+}
 /** What only the caller can know. A rule whose fact is missing is left out. */
-interface AppFacts {
+interface AppFacts extends AccessFacts {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -76,14 +84,14 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRule };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRight, AppRule };
 ```
 
 ## dist/index.d.ts
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -117,8 +125,16 @@ export declare const appRules: readonly AppRule[];
 export declare function describeIssue(issue: AppIssue): string;
 /** Errors first, then by place, then by code. Entries of a list follow their position. */
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
+/** The categories in which people find an app. */
+export declare const appCategories: readonly string[];
+/** Something that the app may use and that a person is asked for. */
+type AppRight = 'model' | 'connection' | 'host';
+interface AccessFacts {
+  /** Whether a right has a description that a person can read, so that the document needs none. */
+  readonly hasDescription?: (right: AppRight, name: string) => boolean;
+}
 /** What only the caller can know. A rule whose fact is missing is left out. */
-interface AppFacts {
+interface AppFacts extends AccessFacts {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -155,5 +171,5 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRule };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRight, AppRule };
 ```

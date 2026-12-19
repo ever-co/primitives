@@ -79,6 +79,17 @@ impl<'a> Block<'a> {
         self.read(name, |value| value.as_array().map(Vec::as_slice))
     }
 
+    /// The correct blocks of a block whose keys are names, in the order of the names.
+    pub(crate) fn members(self, name: &str) -> Vec<(&'a str, Self)> {
+        let blocks = self.block(name).given().into_iter();
+        let blocks = blocks.flat_map(|blocks| blocks.0.iter());
+        let mut found: Vec<_> = blocks
+            .filter_map(|(name, block)| Some((name.as_str(), Self::of(block)?)))
+            .collect();
+        found.sort_by_key(|&(name, _)| name);
+        found
+    }
+
     /// The correct blocks of a list with their positions.
     pub(crate) fn blocks(self, name: &str) -> impl Iterator<Item = (usize, Self)> + use<'a> {
         let list = self.list(name).given().unwrap_or_default();

@@ -8,7 +8,7 @@ use serde_json::json;
 
 let document = json!({
     "kind": "app",
-    "spec": { "appSpecVersion": 2, "runtime": { "form": "worker" }, "componets": [] },
+    "spec": { "appSpecVersion": 2, "access": { "default": "members" }, "componets": [] },
 });
 let issues = check_document(&document, AppFacts::default());
 assert_eq!(issues.len(), 1);
@@ -40,6 +40,7 @@ let facts = AppFacts {
     looks_secret: Some(&|text| text.starts_with("sk_")),
     require_pinned_image: true,
     matches_pattern: None,
+    has_description: None,
 };
 let document = json!({
     "kind": "app",
@@ -48,6 +49,8 @@ let document = json!({
 let issues = check_document(&document, facts);
 assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
 ```
+
+A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `has_description` if your product has its own sentence for some of them, so that the document needs none there.
 
 ## Regular expressions
 
@@ -61,7 +64,9 @@ A generated value must pass the expression too. The check tries three samples. T
 
 ## Scope
 
-This version checks the form of every field and all rules between the fields that came with version 1, for example that a command names an existing component. Of version 2 it also knows the references `${app.url}` and `${needs.NAME.url}`, but not yet the other rules between its new fields. It judges the app itself and not yet what a target or an environment changes.
+This crate judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question. What a target or an environment changes is not judged yet, except for names, secrets and who may open the app.
+
+`public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
@@ -69,4 +74,4 @@ Limit the size of the file and the number of YAML aliases before you parse it. O
 
 Check every path again when you open the file, after links are followed. This crate cannot see where a link leads.
 
-`APP_DOCUMENT_SCHEMA` is the JSON Schema as text, for editors. The keywords `x-since`, `x-code` and `x-unknown` are its own, other validators ignore them.
+`APP_DOCUMENT_SCHEMA` is the JSON Schema as text, for editors. The keywords `x-since`, `x-code` and `x-unknown` are its own, other validators ignore them. `APP_CATEGORIES` has the categories in which people find an app.
