@@ -102,7 +102,7 @@ fn read(text: &str) -> Option<Reference<'_>> {
     }
 }
 
-/// Read what stands between `${` and `}`. This form came with version 2.
+/// Read what stands between `${` and `}`. This form came with version 2. Blanks in it are a mistake.
 fn read_new(text: &str) -> Option<Reference<'_>> {
     if text == "app.url" {
         return Some(Reference::Address);
@@ -131,7 +131,10 @@ fn next_opening(template: &str, version: u32) -> Option<(&str, bool)> {
         match pair {
             b"{{" => Some((after()?, false)),
             b"${" if version > 1 => after()
-                .filter(|after| after.starts_with("app.") || after.starts_with("needs."))
+                .filter(|after| {
+                    let name = after.trim_start_matches(is_blank);
+                    name.starts_with("app.") || name.starts_with("needs.")
+                })
                 .map(|after| (after, true)),
             _ => None,
         }

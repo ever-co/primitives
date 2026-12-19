@@ -48,7 +48,7 @@ function read(text: string): Reference | undefined {
   }
 }
 
-/** Read what stands between `${` and `}`. This form came with version 2. */
+/** Read what stands between `${` and `}`. This form came with version 2. Blanks in it are a mistake. */
 function readNew(text: string): Reference | undefined {
   if (text === 'app.url') return { to: 'address' };
   const name = /^needs\.([^.]*)\.url$/.exec(text)?.[1];
@@ -69,7 +69,7 @@ export function referenceIn(from: string, version: number): Reference | undefine
  */
 export function referencesIn(template: string, version: number): (Reference | undefined)[] {
   const found: (Reference | undefined)[] = [];
-  const start = version > 1 ? /\{\{|\$\{(?=app\.|needs\.)/g : /\{\{/g;
+  const start = version > 1 ? /\{\{|\$\{(?=\s*(?:app|needs)\.)/g : /\{\{/g;
   for (let match = start.exec(template); match; match = start.exec(template)) {
     const isNew = match[0] === '${';
     const end = template.indexOf(isNew ? '}' : '}}', start.lastIndex);

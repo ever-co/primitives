@@ -109,7 +109,7 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 
 An app that runs as a worker or as static files needs no component for its address and no `build.strategy` for its commit.
 
-1. The references of version 2 are written exactly as here, without blanks inside. In `template` only a `${` with `app.` or `needs.` behind it starts one. Every other `$` is plain text, because other programs use it too, and so is a `}}` without a beginning.
+1. The references of version 2 are written exactly as here, without blanks inside. In `template` only a `${` with `app.` or `needs.` behind it starts one. Blanks may stand between them, so `${ app.url }` is a mistake and not plain text. Every other `$` is plain text, because other programs use it too, and so is a `}}` without a beginning. A text that needs `${app.url}` word by word goes into `value`.
 2. If a template has more than one reference, `number` says which one is meant.
 3. A name is not reported while an entry of the same list has a wrong name or none, because that entry may be the one that is meant.
 4. A setting that uses a secret is a secret too, through any number of templates.
