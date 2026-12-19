@@ -59,6 +59,7 @@ test('issues have one order', () => {
   const sorted = [
     issue('error', '', 'b'), issue('error', '/a', 'a'), issue('error', '/a', 'b'), issue('error', '/a/2', 'a'), issue('error', '/a/10', 'a'),
     issue('error', '/a/10/b', 'a'), issue('error', '/a/!', 'a'), issue('error', '/a/1a', 'a'), issue('error', '/a/\uffee', 'a'), issue('error', '/a/\u{1f600}', 'a'), issue('error', '/a!', 'a'),
+    ...['/spec', '/spec/', '/spec//x', '/spec/1', '/spec/1/', '/spec/1/0', '/spec/9', '/spec/01', '/spec/10', '/spec/1a', '/spec/a'].map(path => issue('error', path, 'a')),
     issue('warning', '/a', 'a'), issue('info', '/', 'a'),
   ];
   expect([...sorted].reverse().sort(compareIssues)).toEqual(sorted);

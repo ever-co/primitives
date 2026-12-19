@@ -196,9 +196,13 @@ impl fmt::Display for AppIssue {
     }
 }
 
-/// Compare one step of two paths. Positions in a list come first, by their number.
+/// Compare one step of two paths. An empty step comes first, so that the beginning of a path always
+/// comes before its continuation. Then come positions in a list, by their number.
 pub(crate) fn compare_steps(left: &str, right: &str) -> Ordering {
     let is_number = |step: &str| !step.is_empty() && step.bytes().all(|byte| byte.is_ascii_digit());
+    if left.is_empty() || right.is_empty() {
+        return left.len().cmp(&right.len());
+    }
     match (is_number(left), is_number(right)) {
         (true, true) => left.len().cmp(&right.len()).then_with(|| left.cmp(right)),
         (true, false) => Ordering::Less,
