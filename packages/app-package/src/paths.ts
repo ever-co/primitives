@@ -74,7 +74,7 @@ export function conflicts(paths: readonly string[]): number[] {
     else files.set(key, index);
   }
   for (const key of files.keys()) {
-    for (let at = key.indexOf('/'); at > 0; at = key.indexOf('/', at + 1)) {
+    for (let at = key.indexOf('/', 1); at > 0; at = key.indexOf('/', at + 1)) {
       const file = files.get(key.slice(0, at));
       if (file !== undefined) found.add(file);
     }

@@ -108,7 +108,7 @@ fn archives() -> Result<(), Failure> {
     let rows: Archives = serde_json::from_str(include_str!(
         "../../../spec/app-package/vectors/archives.json"
     ))?;
-    assert_eq!((rows.written.len(), rows.read.len()), (17, 52));
+    assert_eq!((rows.written.len(), rows.read.len()), (18, 52));
     for row in rows.written {
         let contents: Vec<_> = row
             .files
