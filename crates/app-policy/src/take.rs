@@ -2,13 +2,14 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::document::{
-    AppRoute, LifetimeName, PolicyApp, PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant,
-    PolicyPerson, PolicyRoute, PolicySignIn, PolicyState, ResourcePolicy, block,
+    LifetimeName, PolicyApp, PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant, PolicyPerson,
+    PolicyRoute, PolicySignIn, PolicyState, ResourcePolicy, block,
 };
 use crate::policy::{SignInRules, lifetime_of};
 use crate::time::time_of;
 use ever_app_route::{PathKind, PathRules, is_public_route_path, route_path};
 use serde::{Deserialize, Serialize};
+use std::cmp::Reverse;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// What a change at the gateway took away.
@@ -120,9 +121,9 @@ pub struct TakeOptions<'a> {
     /// The document that is in force: the last `document` of this function. Without it nothing is wider than
     /// before.
     pub in_force: Option<&'a PolicyDocument>,
-    /// Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is
-    /// compared with its last one and is not new, and the route of another app is known after that app moved
-    /// away.
+    /// The entries that earlier calls gave as `former`, the latest at the end. An app that comes back is
+    /// compared with its last one and is not new, and the route of another app is known after that app is
+    /// gone or moved away.
     pub former: &'a [PolicyApp],
     /// Every change made at this gateway, also those that a document has taken in.
     pub changes: &'a [LocalChange],
@@ -308,7 +309,10 @@ fn take_routes(
 ) -> Vec<PolicyRoute> {
     // Any other path matches nothing, so it opens nothing and covers nothing.
     let old = old.iter().filter(|route| is_public_route_path(&route.path));
-    let old: Vec<&PolicyRoute> = old.collect();
+    let mut old: Vec<&PolicyRoute> = old.collect();
+    // Of several routes that fit, an exact one counts first and then the longest, so it says in which way a
+    // path is open.
+    old.sort_by_key(|route| (route.path.ends_with("/*"), Reverse(route.path.len())));
     keep(next, &old, |route| {
         if !is_public_route_path(&route.path) {
             return false;
@@ -379,18 +383,6 @@ const fn is_there(app: &PolicyApp) -> bool {
 
 const fn is_open(app: &PolicyApp) -> bool {
     !matches!(app.state, Some(PolicyState::Off | PolicyState::Removed))
-}
-
-/// Where the route of an app leads. Hosts have no letter case, and a slash at the end changes nothing.
-fn target_of(app: &PolicyApp) -> (&'static str, String) {
-    let (kind, target) = match &app.route {
-        AppRoute::Binding(target) => ("binding", target),
-        AppRoute::Inner(target) => ("inner", target),
-        AppRoute::Service(target) => ("service", target),
-        AppRoute::Port(port) => return ("port", port.to_string()),
-    };
-    let target = target.trim_end_matches('/').to_ascii_lowercase();
-    (kind, target)
 }
 
 /// Whether a path goes on to the app although it is in the old list. In another spelling it is the same path.
@@ -661,7 +653,7 @@ pub fn take_policy(next: &PolicyDocument, options: &TakeOptions<'_>) -> PolicyTa
                     ..Widening::of(WideningKind::GroupClaim, claim)
                 })
             {
-                group.claim = old.cloned();
+                group.claim = None;
             }
         }
         let sign_in = document.sign_in.take();
@@ -684,18 +676,14 @@ pub fn take_policy(next: &PolicyDocument, options: &TakeOptions<'_>) -> PolicyTa
     let mut users: HashMap<_, BTreeSet<(&str, &str)>> = HashMap::new();
     let had = options.former.iter().chain(in_force_apps.clone());
     for app in had.chain(&next.apps) {
-        // An app that is gone gives its port free.
-        if !matches!(app.route, AppRoute::Port(_)) || next_apps.contains_key(&key_of(app)) {
-            users.entry(target_of(app)).or_default().insert(key_of(app));
-        }
+        users.entry(&app.route).or_default().insert(key_of(app));
     }
     let shared_with = |app: &PolicyApp| {
-        let target = target_of(app);
         let old = by_key.get(&key_of(app));
-        if !is_open(app) || old.is_some_and(|old| is_open(old) && target_of(old) == target) {
+        if !is_open(app) || old.is_some_and(|old| is_open(old) && old.route == app.route) {
             return None;
         }
-        let mut others = users.get(&target)?.iter();
+        let mut others = users.get(&app.route)?.iter();
         let (id, environment) = others.find(|other| **other != key_of(app))?;
         Some(format!("{id} {environment}"))
     };
@@ -728,7 +716,7 @@ pub fn take_policy(next: &PolicyDocument, options: &TakeOptions<'_>) -> PolicyTa
     }
     let moved = in_force_apps.filter(|app| {
         let now = next_apps.get(&key_of(app));
-        now.is_none_or(|now| target_of(now) != target_of(app))
+        now.is_none_or(|now| now.route != app.route)
     });
     PolicyTaken {
         opened: answers.opened,

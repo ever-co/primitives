@@ -81,7 +81,7 @@ fn widening() -> Result<(), Failure> {
             changes, widening, ..
         },
     ) = vectors()?;
-    assert_eq!(widening.len(), 176);
+    assert_eq!(widening.len(), 177);
     for row in widening {
         let note = &row.note;
         let (set, remove) = (row.set, row.remove);

@@ -49,8 +49,8 @@ export interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
   /**
-   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
-   * last one and is not new, and the route of another app is known after that app moved away.
+   * The entries that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app is gone or moved away.
    */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
@@ -82,11 +82,8 @@ const appKey = (id: string, environment: string) => `${id} ${environment}`;
 const isThere = ({ state }: PolicyApp) => state !== 'removed';
 const isOpen = (app: PolicyApp) => isThere(app) && app.state !== 'off';
 
-/** Where the route of an app leads. Hosts have no letter case, and a slash at the end changes nothing. */
-function targetOf({ route }: PolicyApp): string {
-  const [[kind, target] = []] = Object.entries(route);
-  return `${kind} ${String(target).toLowerCase().replace(/\/+$/, '')}`;
-}
+/** Where the route of an app leads. */
+const targetOf = ({ route }: PolicyApp): string => Object.entries(route).flat().join(' ');
 
 function keyOf({ kind, canWait, app, environment, person, group, lifetime, value, methods, grant, change }: Widening): string {
   const fields = grant && [grant.subject, grant.role, grant.mailDomain, grant.until];
@@ -134,6 +131,9 @@ const allows = (route: PublicRoute, method: string): boolean =>
   methodsOf(route).includes(method) || method === 'HEAD' && methodsOf(route).includes('GET');
 const coversPath = (old: PublicRoute, route: PublicRoute): boolean =>
   old.path.endsWith('/*') ? route.path.startsWith(old.path.slice(0, -1)) : route.path === old.path;
+/** Of several routes that fit, an exact one counts first and then the longest, so it says in which way a path is open. */
+const compareRoutes = (a: PublicRoute, b: PublicRoute): number =>
+  Number(a.path.endsWith('/*')) - Number(b.path.endsWith('/*')) || b.path.length - a.path.length;
 const isSameKind = (a: PublicRoute, b: PublicRoute): boolean => (a.tokenOnly === true) === (b.tokenOnly === true);
 
 /** What two routes both open, in the way of the old one. */
@@ -149,7 +149,7 @@ const coversRoute = (old: PublicRoute, route: PublicRoute): boolean =>
 
 function takeRoutes(next: readonly PublicRoute[], old: readonly PublicRoute[], waits: Waits): PublicRoute[] {
   // Any other path matches nothing, so it opens nothing and covers nothing.
-  const before = old.filter(({ path }) => isPublicRoutePath(path));
+  const before = old.filter(({ path }) => isPublicRoutePath(path)).sort(compareRoutes);
   return keep(next, before, route => {
     if (!isPublicRoutePath(route.path)) return false;
     const around = before.filter(one => isSameKind(one, route) && coversPath(one, route));
@@ -269,10 +269,8 @@ export function takePolicy(next: PolicyDocument, options: TakeOptions = {}): Pol
   /** Every app that has or had a route, in the order of their names. */
   const users = new Map<string, Set<string>>();
   for (const app of [...former, ...oldApps.values(), ...next.apps]) {
-    const [target, key] = [targetOf(app), appKey(app.id, app.environment)];
-    // An app that is gone gives its port free.
-    if ('port' in app.route && !nextApps.has(key)) continue;
-    users.set(target, (users.get(target) ?? new Set()).add(key));
+    const target = targetOf(app);
+    users.set(target, (users.get(target) ?? new Set()).add(appKey(app.id, app.environment)));
   }
   function sharedWith(app: PolicyApp, key: string): string | undefined {
     const [old, target] = [oldApps.get(key), targetOf(app)];
@@ -295,9 +293,8 @@ export function takePolicy(next: PolicyDocument, options: TakeOptions = {}): Pol
   const claims = new Map(inForce?.groups.map(({ id, claim }) => [id, claim]));
   const groups = next.groups.map((group): PolicyGroup => {
     const { claim: value, ...rest } = group;
-    const old = claims.get(group.id);
-    if (!inForce || value === undefined || value === old || !waits({ kind: 'group_claim', canWait: true, group: group.id, value })) return group;
-    return { ...rest, ...(old !== undefined && { claim: old }) };
+    const isNew = inForce !== undefined && value !== undefined && value !== claims.get(group.id);
+    return isNew && waits({ kind: 'group_claim', canWait: true, group: group.id, value }) ? rest : group;
   });
   const signIn = inForce ? takeSignIn(next.signIn, inForce.signIn, entry => waits({ ...entry, canWait: true })) : next.signIn;
   const document: PolicyDocument = {

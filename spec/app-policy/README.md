@@ -26,7 +26,7 @@ A field that is marked with `?` may be left out, but it is never `null`. A field
 | Field of an app | Value |
 | --- | --- |
 | `id` (`app_…`), `environment`, `host` | An app stands once for each environment, and a host stands once |
-| `route` | Exactly one of `binding`, `inner`, `service` (up to 256 visible ASCII characters) and `port` (1 to 65535) |
+| `route` | Exactly one of `binding` (a capital letter, then up to 63 more, digits or `_`), `inner` (a host, as in `host`), `service` (`http://<name>.<namespace>:<port>`) and `port` (1 to 65535). The two names of a service have up to 63 small letters, digits and `-`, the last one is not a number, and the port has no zero in front. So each route has one spelling |
 | `access.default` | `invited`, `members`, `signed-in` or `public` |
 | `access.publicRoutes[]` | `path`, `methods?`, `tokenOnly?`, as [the rules for requests](../app-route/README.md) read them |
 | `access.roles` | Names of the roles that the app has beside `user` and `admin` |
@@ -114,7 +114,7 @@ Then the result is compared with the document in force. Without one nothing is w
 | Kind | What opens | While it waits |
 | --- | --- | --- |
 | `new_admin` | An active person is in `admins` and was not | The person is not in `admins` |
-| `group_claim` | A group has a `claim` that it did not have. `value` is the new one | The old one, or none |
+| `group_claim` | A group has a `claim` that it did not have. `value` is the new one | The group has no claim |
 | `longer_lifetime` | A lifetime of `signIn` is longer, with every default | The old one |
 | `weaker_second_factor`, `fails_open` | Fewer people need a second factor, or an expired document still lets people in | The old value |
 | `route_shared` | An app has the route of another one. `value` has the `id` and the `environment` of that one | The app is `off`. Its route and host are the new ones |
@@ -135,11 +135,11 @@ The entries follow the document: first people, then groups, then `signIn`, then 
 
 A grant is old if one grant in force with the same subject gives at least as much: the same role or `admin`, no mail domain or the same one, and an end that is not earlier. Every role gives at least `user`. Two grants both give the role that they share, or the other one if one of them is `admin`, and otherwise `user`. They give the one mail domain, or nothing if there are two, and the earlier end. For `members_grant` the role does not count, only the end. Other grants to people, groups, agents and services are the usual way to let somebody in, so they are never named.
 
-A route is open already as far as routes of the same kind cover its path. Such a route has the same path, or it ends with `/*` and the path starts with the rest. `HEAD` is open where `GET` is. A path that is never public opens nothing.
+A route is open already as far as routes of the same kind cover its path. Such a route has the same path, or it ends with `/*` and the path starts with the rest. `HEAD` is open where `GET` is. A path that is never public opens nothing. If several old routes say in which way a path stays open, the exact one counts first and then the longest.
 
 An app is compared with the one in force with the same `id` and `environment`. If it is not there or `removed`, the last entry in `former` counts. Without one the app is new, and is compared with an app for `members` that has nothing else. Its check paths are named, but they do not wait (`canWait` is false). Nothing is said about an app that is `removed` now.
 
-A route is shared if an app that is neither `off` nor `removed` has it, and so does another entry of `apps`, with another `id` or another `environment`: in the new document, in `former`, or in the one in force unless it is `removed` there. A `port` is free again when its app is gone, so there only the apps that the new document has count, with each route that they have or had. If there are several such entries, the first in the order of `id` and `environment` is named. Nothing is said if the app itself was in force with this route and was neither `off` nor `removed`. So an app that waits still waits in the next document, and one that somebody said yes to does not ask again. Two routes are the same if they have the same kind and the same text, without regard to the case of ASCII letters and to slashes at the end. Another spelling of the same address, such as one without its port, is another route.
+A route is shared if an app that is neither `off` nor `removed` has it, and so does another entry of `apps`, with another `id` or another `environment`: in the new document, in `former`, or in the one in force unless it is `removed` there. If there are several such entries, the first in the order of `id` and `environment` is named. Nothing is said if the app itself was in force with this route and was neither `off` nor `removed`. So an app that waits still waits in the next document, and one that somebody said yes to does not ask again. Two routes are the same if they have the same kind and the same text.
 
 In the answer `former` has the apps in force that the new document does not have any more, or only with the state `removed` or with another route.
 

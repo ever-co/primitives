@@ -40,7 +40,7 @@ export interface PolicyApp {
   readonly id: string;
   readonly environment: string;
   readonly host: string;
-  /** Where the gateway finds the app. Exactly one field. */
+  /** Where the gateway finds the app. Exactly one field. A service is `http://<name>.<namespace>:<port>`. */
   readonly route: { readonly binding: string } | { readonly inner: string } | { readonly service: string } | { readonly port: number };
   readonly access: PolicyAccess;
   readonly signIn?: {
@@ -119,7 +119,6 @@ export type KnowsBlock = (name: OpenBlock, value: Block) => boolean;
 export const name = like(/^[A-Za-z0-9._:-]{1,128}$/);
 const id = (prefix: string) => like(new RegExp(`^${prefix}_[A-Za-z0-9_-]{1,64}$`));
 const short = text(value => value.length > 0 && Array.from(value).length <= 256);
-const target = like(/^[!-~]{1,256}$/);
 const time = text(value => timeOf(value) !== undefined);
 const span = text(value => spanOf(value) !== undefined);
 const host = text(value => normalizeHost(value) === value);
@@ -127,8 +126,16 @@ const origin = text(value => normalizeOrigin(value) === value);
 const path = like(/^\//);
 const header = like(/^[A-Za-z0-9_-]{1,128}$/);
 
+const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
+const address = new RegExp(`^http://${label}\\.(${label}):([1-9][0-9]{0,4})$`);
+const service = text(value => {
+  const [, namespace = '', port] = address.exec(value) ?? [];
+  // A host that ends with a number is read as an IP address.
+  return Number(port) <= 65_535 && !/^(?:[0-9]+|0x[0-9a-f]*)$/.test(namespace);
+});
+/** Each route has one spelling, so two of them are the same exactly if their text is. */
 const route: Shape = (value, at, found) => {
-  block({}, { binding: target, inner: target, service: target, port: whole(1, 65_535) })(value, at, found);
+  block({}, { binding: like(/^[A-Z][A-Z0-9_]{0,63}$/), inner: host, service, port: whole(1, 65_535) })(value, at, found);
   if (isBlock(value) && Object.keys(value).length !== 1) found.push({ reason: 'form', path: at });
 };
 

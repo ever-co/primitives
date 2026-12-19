@@ -40,7 +40,7 @@ interface PolicyApp {
   readonly id: string;
   readonly environment: string;
   readonly host: string;
-  /** Where the gateway finds the app. Exactly one field. */
+  /** Where the gateway finds the app. Exactly one field. A service is `http://<name>.<namespace>:<port>`. */
   readonly route: {
     readonly binding: string;
   } | {
@@ -331,8 +331,8 @@ interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
   /**
-   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
-   * last one and is not new, and the route of another app is known after that app moved away.
+   * The entries that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app is gone or moved away.
    */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
@@ -403,7 +403,7 @@ interface PolicyApp {
   readonly id: string;
   readonly environment: string;
   readonly host: string;
-  /** Where the gateway finds the app. Exactly one field. */
+  /** Where the gateway finds the app. Exactly one field. A service is `http://<name>.<namespace>:<port>`. */
   readonly route: {
     readonly binding: string;
   } | {
@@ -694,8 +694,8 @@ interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
   /**
-   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
-   * last one and is not new, and the route of another app is known after that app moved away.
+   * The entries that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app is gone or moved away.
    */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
