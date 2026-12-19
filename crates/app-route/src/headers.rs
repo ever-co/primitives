@@ -13,7 +13,7 @@ const PASSED: [&str; 7] = [
     "x-ever-token",
     "x-ever-email-signature",
 ];
-const ALWAYS_REMOVED: [&str; 9] = [
+const ALWAYS_REMOVED: [&str; 15] = [
     "connection",
     "keep-alive",
     "proxy-connection",
@@ -23,6 +23,19 @@ const ALWAYS_REMOVED: [&str; 9] = [
     "x-real-ip",
     "x-original-url",
     "x-rewrite-url",
+    // Many apps read the address of the caller from these, and a caller can send them freely.
+    "cf-connecting-ip",
+    "true-client-ip",
+    "x-client-ip",
+    "x-cluster-client-ip",
+    "fastly-client-ip",
+    // Some programs take their own outgoing proxy from this one.
+    "proxy",
+];
+const OTHER_METHOD: [&str; 3] = [
+    "x-http-method-override",
+    "x-http-method",
+    "x-method-override",
 ];
 const TOKEN: &[u8] = b"evg_";
 
@@ -33,6 +46,8 @@ pub struct HeaderRules<'a> {
     pub refused_names: &'a [&'a str],
     /// The gateway accepted the upgrade of this request, so `Upgrade` is forwarded.
     pub upgrade: bool,
+    /// The route is public, so a field that names another method than the one decided on is removed.
+    pub public_route: bool,
 }
 
 /// What an `Authorization` value is for.
@@ -154,6 +169,7 @@ where
         !(own
             || refused.contains(&name)
             || ALWAYS_REMOVED.contains(&name.as_str())
+            || (rules.public_route && OTHER_METHOD.contains(&name.as_str()))
             || name.starts_with("x-forwarded-"))
             && (name != "authorization" || read_authorization(value.as_ref()) == Authorization::App)
     };

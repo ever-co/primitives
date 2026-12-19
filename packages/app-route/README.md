@@ -35,11 +35,11 @@ import {
   callerAddress, filterRequestHeaders, filterSetCookie, readAuthorization, splitCookies, type HeaderField,
 } from '@ever-co/app-route';
 
-function forward(fields: HeaderField[], cookies: string[], peer: string, forwardedFor: string[]) {
+function forward(fields: HeaderField[], cookies: string[], peer: string, forwardedFor: string[], publicRoute: boolean) {
   const session = splitCookies(cookies);
   if (!session.ok) return session.code;
   const caller = callerAddress(peer, forwardedFor, { ranges: ['10.0.0.0/8'] });
-  const kept = filterRequestHeaders(fields, { refusedNames: ['Remote-User'] })
+  const kept = filterRequestHeaders(fields, { refusedNames: ['Remote-User'], publicRoute })
     .filter(([name]) => name.toLowerCase() !== 'cookie');
   if (session.forward !== null) kept.push(['Cookie', session.forward]);
   if (caller !== null) kept.push(['X-Forwarded-For', caller]);
@@ -47,7 +47,7 @@ function forward(fields: HeaderField[], cookies: string[], peer: string, forward
 }
 ```
 
-`filterRequestHeaders` drops every field that an app could take for a word of its gateway, the fields of one connection and those named in `Connection`. Name the fields the app trusts and those that steer your hosting platform in `refusedNames`. Read the address of the caller and the authorization first, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`.
+`filterRequestHeaders` drops every field that an app could take for a word of its gateway, the fields of one connection and those named in `Connection`. Name the fields the app trusts and those that steer your hosting platform in `refusedNames`. Set `publicRoute` on a public route, so that no field names another method than the one you decided on. Read the address of the caller and the authorization first, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`.
 
 `readAuthorization` finds tokens of the gateway, which start with `evg_`. Verify the given token. Answer 401 when the owner is the gateway and the token is null.
 
