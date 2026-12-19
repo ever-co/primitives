@@ -99,6 +99,46 @@ Up to the fifth step no part is needed. In the examples `signed` names the keys 
 
 A writer refuses a document with a problem, and `owner` at `/owner` if `next` names another owner than the document.
 
+## Putting a document in force
+
+[Documents that follow each other](vectors/take.json) give the document in force, what it opens (`opens`) and what would wait. In each row the document and the one in force (`inForce`) are the example with changes, and the apps of `former` are those of the example with changes. `held` is the difference that is left out of the new document while everything waits. Without `hold` the new document counts as it is. With it, and with a yes to every entry, the result is the same.
+
+First the changes made at the gateway are laid over the document. The rows of `local` show them.
+
+1. `localSeen` names the last change that the document has taken in. If no change has this number and this id, the document has taken in none of them, and that is reported. Without `localSeen` it has taken in none either.
+2. A person whom a change took is in the document with the status `removed` and without groups, after all others if the document does not name this person. An app that a change took has the state `off`, unless it is `removed`.
+3. If the document has taken in the last change that took a person or an app, and the person is `active` or the app is not `paused`, `off` or `removed`, the document gives it back. That waits, with or without `hold`, and a yes in `accepted` does not count for it. The change itself has to lose what it takes.
+
+Then the result is compared with the document in force. Without one nothing is wider than before.
+
+| Kind | What opens | While it waits |
+| --- | --- | --- |
+| `new_admin` | An active person is in `admins` and was not | The person is not in `admins` |
+| `longer_lifetime` | A lifetime of `signIn` is longer, with every default | The old one |
+| `weaker_second_factor`, `fails_open` | Fewer people need a second factor, or an expired document still lets people in | The old value |
+| `wider_default` | The default lets in more people: `invited`, `members`, `signed-in`, `public` | The old one |
+| `public_route`, `token_route` | Nothing of a route was public, or not in this way. `token_route` is one with `tokenOnly` | What both documents open, in the old way |
+| `more_methods` | Some methods of a route were public. `methods` has the others | The methods that were public |
+| `foreign_origin`, `frame_origin` | An origin is new in `foreignOrigins` or `frameable` | It is not there |
+| `cross_origin`, `app_cors` | `resourcePolicy` is `cross-origin` or `cors` is `app`, and was not | The old value |
+| `app_grant` | A grant to another app | What both grants give |
+| `admin_grant` | A grant with the role `admin` to anybody but an app | What both grants give |
+| `source_grant` | Another grant to everyone of one way to sign in | What both grants give |
+| `members_grant` | A grant to `members` in an app whose default was `invited`, whatever its role | What both grants give |
+| `admins_may_open` | `adminsMayOpen` was `false` and is not any more | `false` |
+| `check_path` | A new check path | It is not there |
+| `opened_path` | A path is not in `closedPaths` any more. It is compared letter for letter | It stays closed, after the others |
+
+The entries follow the document: first people, then `signIn`, then each app in the order of the table. An entry that stands twice in the document is named once.
+
+A grant is old if one grant in force with the same subject gives at least as much: the same role or `admin`, no mail domain or the same one, and an end that is not earlier. Every role gives at least `user`. Two grants both give the role that they share, or the other one if one of them is `admin`, and otherwise `user`. They give the one mail domain, or nothing if there are two, and the earlier end. For `members_grant` the role does not count, only the end. Other grants to people, groups, agents and services are the usual way to let somebody in, so they are never named.
+
+A route is open already as far as routes of the same kind cover its path. Such a route has the same path, or it ends with `/*` and the path starts with the rest. `HEAD` is open where `GET` is. A path that is never public opens nothing.
+
+An app is compared with the one in force with the same `id` and `environment`. If it is not there or `removed`, the last entry in `former` counts. Without one the app is new, and is compared with an app for `members` that has nothing else. Its check paths are named, but they do not wait (`canWait` is false). Nothing is said about an app that is `removed` now.
+
+`removed` has the apps in force that the new document does not have any more, or only with the state `removed`.
+
 ## Rights
 
 [Rights](vectors/rights.json) depend on the app, the caller and the time. All grants that fit add up. If a row has `sameAs`, that caller gets the same answer.

@@ -291,7 +291,72 @@ export declare function writePolicy(document: PolicyDocument, options?: {
   next?: NextKey;
   knows?: KnowsBlock;
 }): Promise<PolicyWritten>;
-export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, VerifySignature };
+/** A change that an administrator made at the gateway itself. */
+interface LocalChange {
+  /** It goes up with every change. */
+  readonly number: number;
+  /** A random id, because a store that began anew counts from the beginning again. */
+  readonly id: string;
+  /** The person who was removed, or the app that was closed. Left out for any other change, such as the end of all sessions. */
+  readonly takes?: {
+    readonly person: string;
+  } | {
+    readonly app: string;
+    readonly environment: string;
+  };
+}
+type WideningKind =
+/** A document gives back what a change at the gateway took. It always waits. */
+'person_back' | 'app_back' | 'new_admin' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
+/** One thing that a document opens. Two of them are the same if all their fields are. */
+interface Widening {
+  readonly kind: WideningKind;
+  /** False for a check path of a new app: it counts at once, because the first release is tried through it. */
+  readonly canWait: boolean;
+  readonly app?: string;
+  readonly environment?: string;
+  readonly person?: string;
+  /** Which lifetime became longer. */
+  readonly lifetime?: 'home' | 'app' | 'admin' | 'fresh';
+  /** The new default, path, origin, duration or second factor. */
+  readonly value?: string;
+  /** The methods that are public now and were not before. */
+  readonly methods?: readonly string[];
+  readonly grant?: PolicyGrant;
+  /** Number of the last change that took the person or the app. */
+  readonly change?: number;
+}
+interface TakeOptions {
+  /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
+  readonly inForce?: PolicyDocument;
+  /** Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not new. */
+  readonly former?: readonly PolicyApp[];
+  /** Every change made at this gateway, also those that a document has taken in. */
+  readonly changes?: readonly LocalChange[];
+  /** Whether what opens more waits until somebody says yes at the gateway. */
+  readonly hold?: boolean;
+  /** Those that somebody said yes to. */
+  readonly accepted?: readonly Widening[];
+}
+interface PolicyTaken {
+  /** What is in force now. */
+  readonly document: PolicyDocument;
+  /** What opens more than before. Show it to the administrators. */
+  readonly opened: readonly Widening[];
+  /** What would open more, and is not in force. */
+  readonly waiting: readonly Widening[];
+  /** Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`. */
+  readonly removed: readonly PolicyApp[];
+  /** The document names a change that this gateway did not make, so it has taken in none of them. Report that. */
+  readonly localChangesUnknown: boolean;
+}
+/**
+ * Put a document in force that was read by this package: lay the changes made at the gateway over it, and say what it opens
+ * that was closed before. What waits keeps only what the old and the new document both give, and everything else of the
+ * document counts at once. Call it again with the same document after a yes and after each change at the gateway.
+ */
+export declare function takePolicy(next: PolicyDocument, options?: TakeOptions): PolicyTaken;
+export type { Block, HeadRead, KnowsBlock, LocalChange, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyTaken, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, TakeOptions, VerifySignature, Widening, WideningKind };
 ```
 
 ## dist/index.d.ts
@@ -585,5 +650,70 @@ export declare function writePolicy(document: PolicyDocument, options?: {
   next?: NextKey;
   knows?: KnowsBlock;
 }): Promise<PolicyWritten>;
-export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, VerifySignature };
+/** A change that an administrator made at the gateway itself. */
+interface LocalChange {
+  /** It goes up with every change. */
+  readonly number: number;
+  /** A random id, because a store that began anew counts from the beginning again. */
+  readonly id: string;
+  /** The person who was removed, or the app that was closed. Left out for any other change, such as the end of all sessions. */
+  readonly takes?: {
+    readonly person: string;
+  } | {
+    readonly app: string;
+    readonly environment: string;
+  };
+}
+type WideningKind =
+/** A document gives back what a change at the gateway took. It always waits. */
+'person_back' | 'app_back' | 'new_admin' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
+/** One thing that a document opens. Two of them are the same if all their fields are. */
+interface Widening {
+  readonly kind: WideningKind;
+  /** False for a check path of a new app: it counts at once, because the first release is tried through it. */
+  readonly canWait: boolean;
+  readonly app?: string;
+  readonly environment?: string;
+  readonly person?: string;
+  /** Which lifetime became longer. */
+  readonly lifetime?: 'home' | 'app' | 'admin' | 'fresh';
+  /** The new default, path, origin, duration or second factor. */
+  readonly value?: string;
+  /** The methods that are public now and were not before. */
+  readonly methods?: readonly string[];
+  readonly grant?: PolicyGrant;
+  /** Number of the last change that took the person or the app. */
+  readonly change?: number;
+}
+interface TakeOptions {
+  /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
+  readonly inForce?: PolicyDocument;
+  /** Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not new. */
+  readonly former?: readonly PolicyApp[];
+  /** Every change made at this gateway, also those that a document has taken in. */
+  readonly changes?: readonly LocalChange[];
+  /** Whether what opens more waits until somebody says yes at the gateway. */
+  readonly hold?: boolean;
+  /** Those that somebody said yes to. */
+  readonly accepted?: readonly Widening[];
+}
+interface PolicyTaken {
+  /** What is in force now. */
+  readonly document: PolicyDocument;
+  /** What opens more than before. Show it to the administrators. */
+  readonly opened: readonly Widening[];
+  /** What would open more, and is not in force. */
+  readonly waiting: readonly Widening[];
+  /** Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`. */
+  readonly removed: readonly PolicyApp[];
+  /** The document names a change that this gateway did not make, so it has taken in none of them. Report that. */
+  readonly localChangesUnknown: boolean;
+}
+/**
+ * Put a document in force that was read by this package: lay the changes made at the gateway over it, and say what it opens
+ * that was closed before. What waits keeps only what the old and the new document both give, and everything else of the
+ * document counts at once. Call it again with the same document after a yes and after each change at the gateway.
+ */
+export declare function takePolicy(next: PolicyDocument, options?: TakeOptions): PolicyTaken;
+export type { Block, HeadRead, KnowsBlock, LocalChange, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyTaken, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, TakeOptions, VerifySignature, Widening, WideningKind };
 ```

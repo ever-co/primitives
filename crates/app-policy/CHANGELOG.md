@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Say what a new document opens that was closed before, such as a public route, a new administrator or a longer session. If you want, each of these waits until somebody says yes at the gateway, while the rest of the document counts at once. The same function lays the changes made at the gateway itself over the document, so an older document does not give a removed person or a closed app back.
+
 ## 0.1.0
 
 Initial release. The signed document of a gateway: reading and writing it in parts, its checks, a new key or owner, who has which role in an app, calls between apps, and the age of a document.

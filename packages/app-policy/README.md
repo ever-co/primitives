@@ -1,6 +1,6 @@
 # @ever-co/app-policy
 
-Let a gateway decide alone who may open which web app. The platform writes one document for each gateway and signs it. The gateway checks it, keeps it, and then needs nobody for an answer. The package reads, checks and writes this document and looks up rights in it. It has no I/O, and the Rust crate `ever-app-policy` gives the same answer.
+Let a gateway decide alone who may open which web app. The platform writes one document for each gateway and signs it. The gateway checks it, keeps it, and then needs nobody for an answer. The package reads, checks and writes this document, says what it opens, and looks up rights in it. It has no I/O, and the Rust crate `ever-app-policy` gives the same answer.
 
 ```ts
 import { readPolicy, readPolicyHead } from '@ever-co/app-policy';
@@ -46,6 +46,30 @@ Store the highest version before you use the document. To read a stored document
 If the head has `next`, it names the key for the documents after this one, and the new owner if that changes too. Such a head has two signatures, the second one in `nextSignature`. Pin `next.key` when the document is in force. From then on the old key counts for nothing.
 
 The fields of `limits` and of the `services` of an app belong to the program that uses them. Give a function `knows` that says whether you know everything in such a block. Without it a block that is not empty refuses the document.
+
+## Putting a document in force
+
+`takePolicy` compares a document that you read with the one that is in force:
+
+```ts
+import { Policy, takePolicy } from '@ever-co/app-policy';
+
+const taken = takePolicy(received, {
+  inForce, // `document` of the last call
+  former, // apps that earlier calls gave as `removed`
+  changes, // every change that somebody made at this gateway
+  hold: true, // what opens more waits for a yes
+  accepted, // entries of `waiting` that somebody said yes to
+});
+const policy = new Policy(taken.document);
+```
+
+- `opened` is what the document opens now and `waiting` what it would open. Show both to the administrators. An entry has the kind, the place and the new value, so a yes counts for exactly what somebody saw. Keep the document as you received it and call `takePolicy` again after a yes.
+- What waits keeps only what the old and the new document both give, and the rest of the document counts at once. So a removal never waits because something else does.
+- A new app has nothing to compare with. It starts with the default `members`, and everything that opens it further can wait. Its check paths do not wait (`canWait: false`), because the first release is tried through them.
+- An app that was removed and comes back is not new if you give its last entry in `former`. Otherwise two documents, one without the app and one with it, could open what one document cannot. Keep what `removed` gives for a while, such as 30 days.
+- Give every change that an administrator made at the gateway in `changes`, with a number that goes up and a random id. A removed person stays removed and a closed app stays off. If the document has taken the change in and still gives the person or the app back, that waits (`person_back`, `app_back`), also without `hold`. After a yes keep the change, but without `takes`.
+- `localChangesUnknown` says that the document names a change that this gateway did not make, for example because its store came back from a copy. Then every change counts. Report it.
 
 ## Rights
 
