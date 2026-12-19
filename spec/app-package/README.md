@@ -32,7 +32,7 @@ A reader refuses everything that is not exactly in this form. It is told how man
 
 They are checked in this order. For the last one, both paths are brought to the composed form, then to lower case, to upper case and to lower case again, and composed again. With lower case as the last step the answer for a letter does not change when a later version of Unicode gives it a capital.
 
-Only Unicode 17 counts, whatever version a runtime knows. [characters.json](characters.json) holds its characters with a meaning, taken from the Unicode Character Database: lengths of runs from U+0000 on, where runs with and without a meaning take turns and the first one has a meaning. Surrogates count as characters without one.
+Only Unicode 17 counts, whatever version a runtime knows. [characters.json](characters.json) holds its characters with a meaning, taken from the Unicode Character Database: lengths of runs from U+0000 on, where runs with and without a meaning take turns and the first one has a meaning. Surrogates count as characters without one. A path with a character outside of it is refused, and is compared with others as it is.
 
 A path of at most 100 bytes stands whole in the name. A longer one is split at its last `/` that leaves at most 155 bytes before it and between 1 and 100 bytes after it.
 
