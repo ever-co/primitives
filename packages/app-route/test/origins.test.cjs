@@ -2,7 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 const {
-  answerPreflight, checkOrigin, checkOwnPage, normalizeOrigin, protectiveHeaders, readableBy,
+  answerPreflight, checkOrigin, checkOwnPage, normalizeOrigin, protectiveHeaders, readableAnswer, readableBy,
 } = require('../dist/index.cjs');
 const vectors = require('../../../spec/app-route/vectors/origins.json');
 const answers = require('../../../spec/app-route/vectors/answers.json');
@@ -45,6 +45,14 @@ test.each(vectors.preflights)('preflight: $note', row => {
 
 test.each(vectors.readable)('answer of the gateway: $note', ({ rules, origin, allowed }) => {
   expect(readableBy(origin, rulesOf(rules))).toEqual(allowed ? [...reading(origin), ['Vary', 'Origin']] : []);
+});
+
+test.each(vectors.answers)('answer of the app: $note', ({ rules, answeredBy, origin, fields, result }) => {
+  const before = structuredClone(fields);
+  const given = readableAnswer(fields, origin, rulesOf(rules), answeredBy);
+  expect(given).toEqual(result);
+  expect(fields).toEqual(before);
+  expect(readableAnswer(given, origin, rulesOf(rules), answeredBy)).toEqual(given);
 });
 
 test.each(answers)('protective fields: $note', ({ fields, frameable, resourcePolicy, added }) => {

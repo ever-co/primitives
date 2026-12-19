@@ -19,7 +19,7 @@ export type CookieProfile = 'web' | 'local';
 const single = /^(?:__Host-ever_(?:app|home|state)|ever_(?:app|home|state)_local)$/;
 const reserved = /^(?:__(?:host|secure)-ever_|ever_(?:app|home|state)_local[ \t]*(?:=|$))/i;
 
-function trim(text: string): string {
+export function trim(text: string): string {
   return text.replace(/^[ \t]+|[ \t]+$/g, '');
 }
 

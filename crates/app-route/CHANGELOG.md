@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+Add the decision who may read an answer of the app. An answer that names whatever origin asked no longer opens the app to another one.
+
 ## 0.3.0
 
 Add the decision about requests from other origins, the answer to preflights, and the protective fields of an answer.
