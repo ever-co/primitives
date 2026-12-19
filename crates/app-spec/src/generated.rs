@@ -45,7 +45,8 @@ pub(crate) fn length_of(made: Block<'_>) -> Length {
 }
 
 /// Three values as they could be generated. They are always the same, and between them they start with a
-/// small letter, a capital letter and a digit as far as the kind has them. Empty for a pair of keys.
+/// small letter, a capital letter and a digit as far as the kind has them. Empty when the number of
+/// characters is not fixed.
 pub(crate) fn samples_of(made: Block<'_>) -> Vec<String> {
     let kind = made.text("kind").given().unwrap_or_default();
     let Length::Fixed(length) = length_of(made) else {
@@ -55,7 +56,7 @@ pub(crate) fn samples_of(made: Block<'_>) -> Vec<String> {
         ("base64", _) => "+/",
         ("chars", Field::Absent | Field::Given("alnum")) => "",
         ("chars", Field::Given("alnum-symbols")) => "!#%+,-.:=?@^_~",
-        ("chars", Field::Given("base64url")) => "-_",
+        ("chars", Field::Given("base64url")) | ("keypair", _) => "-_",
         ("chars", Field::Given(_)) | ("hex" | "uuid", _) => HEX,
         _ => return Vec::new(),
     };
@@ -78,10 +79,13 @@ pub(crate) fn samples_of(made: Block<'_>) -> Vec<String> {
                     _ => letters[position],
                 })
                 .collect(),
-            "base64" => {
-                // The last letter has bits that are not used, they are zero.
-                let unused = (3 - bytes_of(made).unwrap_or_default() as usize % 3) % 3;
-                let last = length as usize - unused - 1;
+            "base64" | "keypair" => {
+                // The last letter has bits that are not used, they are zero. A key has 32 bytes and no `=`
+                // at its end.
+                let is_key = kind == "keypair";
+                let bytes = if is_key { Some(32) } else { bytes_of(made) };
+                let unused = (3 - bytes.unwrap_or_default() as usize % 3) % 3;
+                let last = length as usize - if is_key { 0 } else { unused } - 1;
                 let step = [1, 4, 16][unused];
                 positions
                     .enumerate()
