@@ -63,7 +63,7 @@ A path of at most 100 bytes stands whole in the name. A longer one is split at i
 
 The code of an issue is `path_too_long`, `not_ascii` or, for every other reason, `package_unsafe`. Besides the reasons above there are `not_a_file` for an entry of another type, `not_as_stated` for another number of files or bytes, and `archive_form` for everything else.
 
-A manifest or an index that is not in its one form is `json_form`, one with another digest is `not_as_stated`. The writer of an index gives `part_missing` without any package, `not_one_app` with the name of each field that differs, and `form_twice` with the form.
+A manifest or an index that is not in its one form is `json_form`, one with another digest is `not_as_stated`. The writer of an index gives `part_missing` without any package, `not_one_app` with the name of each field that differs, `form_twice` with the form, and `json_form` when a digest or a size is not well formed.
 
 A writer gives all issues, sorted by path and then in the order of the paths table, `archive_form`, `not_ascii`. A reader gives the first one. It looks at the number of bytes, then at the entries in their order, then at the end and the number of files, then at paths that are there twice in another spelling, then at the content.
 

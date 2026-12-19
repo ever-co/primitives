@@ -180,6 +180,20 @@ pub fn read_manifest(digest: &str, manifest: &[u8]) -> Result<Vec<PackagePart>, 
 pub fn write_index(packages: &[PackageHead]) -> Result<WrittenIndex, Vec<PackageIssue>> {
     let mut issues = Vec::new();
     let mut found = |reason, path: &str| issues.push(PackageIssue::new(reason, path));
+    let entry = |package: &PackageHead| Entry {
+        media_type: MANIFEST_TYPE.to_owned(),
+        digest: package.digest.clone(),
+        size: package.size,
+        annotations: Annotations {
+            form: package.config.form,
+        },
+    };
+    let index = write(&Index {
+        schema_version: 2,
+        media_type: INDEX_TYPE.to_owned(),
+        manifests: packages.iter().map(entry).collect(),
+    });
+    let index = index.filter(|_| packages.iter().all(|package| is_digest(&package.digest)));
     if packages.is_empty() {
         found(PackageReason::PartMissing, "index");
     }
@@ -200,19 +214,9 @@ pub fn write_index(packages: &[PackageHead]) -> Result<WrittenIndex, Vec<Package
             found(PackageReason::FormTwice, config.form.name());
         }
     }
-    let entry = |package: &PackageHead| Entry {
-        media_type: MANIFEST_TYPE.to_owned(),
-        digest: package.digest.clone(),
-        size: package.size,
-        annotations: Annotations {
-            form: package.config.form,
-        },
-    };
-    let index = write(&Index {
-        schema_version: 2,
-        media_type: INDEX_TYPE.to_owned(),
-        manifests: packages.iter().map(entry).collect(),
-    });
+    if index.is_none() {
+        found(PackageReason::JsonForm, "index");
+    }
     match index {
         Some(index) if issues.is_empty() => Ok(WrittenIndex {
             digest: digest_of(&index),

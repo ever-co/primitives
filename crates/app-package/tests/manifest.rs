@@ -130,7 +130,7 @@ fn manifests() -> Result<(), Failure> {
 #[test]
 fn indexes_are_written() -> Result<(), Failure> {
     let rows = vectors()?.bound;
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 15);
     for row in rows {
         let heads = row.packages.into_iter().map(|head| PackageHead {
             digest: head.digest,
