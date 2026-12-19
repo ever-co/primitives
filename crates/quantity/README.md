@@ -16,10 +16,10 @@ assert_eq!(from_base_units(available_units(next)?, 3)?, "1.250");
 # assert!(example().is_ok());
 ```
 
-Add, take away and compare the counts themselves. Arithmetic works on the same unit count `to_base_units` returns, so a reversal and a difference between two levels stay exact.
+Add, take away, compare, scale by an exact ratio and split the counts themselves. Arithmetic works on the same unit count `to_base_units` returns, so a reversal, a difference between two levels and a split into lots stay exact.
 
 ```rust
-use ever_quantity::{add, compare, negate, subtract, sum};
+use ever_quantity::{add, allocate, compare, divide_units, multiply_ratio, negate, subtract, sum};
 
 # fn quantities() -> Result<(), ever_quantity::QuantityError> {
 let on_hand = 5_000;
@@ -29,11 +29,15 @@ assert_eq!(subtract(on_hand, &[sold, 250])?, 3_500);
 assert_eq!(sum(&[on_hand, sold])?, 6_250);
 assert_eq!(negate(sold)?, -1_250);
 assert_eq!(subtract(0, &[sold])?, negate(sold)?);
+assert_eq!(multiply_ratio(sold, 3, 5)?, 750);
+assert_eq!(divide_units(on_hand, 3)?, [1_667, 1_667, 1_666]);
+assert_eq!(allocate(sold, &[3, 1])?, [938, 312]);
+assert_eq!(multiply_ratio(1_249, 1, 2), Err(ever_quantity::QuantityError::InvalidQuantity));
 # Ok(()) }
 # assert!(quantities().is_ok());
 ```
 
-A count outside -9,007,199,254,740,991 through 9,007,199,254,740,991 is `INVALID_QUANTITY`, and a total that leaves that range is refused at the step that leaves it. An arithmetic result is a quantity, not yet a movement: `("hold", -1250)` is still `INVALID_QUANTITY`.
+A count outside -9,007,199,254,740,991 through 9,007,199,254,740,991 is `INVALID_QUANTITY`, a total that leaves that range is refused at the step that leaves it, and a ratio that does not divide is refused for the same reason: the kit does not choose a rounding direction. A split and a share keep every unit - the lots of `divide_units` sum to the count and the lots of `allocate` sum to the count - and the remainder goes to the leading or largest lots. An arithmetic result is a quantity, not yet a movement: `("hold", -1250)` is still `INVALID_QUANTITY`.
 
 Every action is the pair `("hold", 20)`: the starting balance is the first stage, the pair the second. All counts must fit the [shared exact range](../../spec/quantity/README.md). Handle errors by their stable `QuantityError::code`. Validate hold ownership and expiry and commit ledger, revision and balance together in the host. A plan returns the first failure without exposing an intermediate balance.
 

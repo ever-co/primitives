@@ -111,6 +111,73 @@ export function negate(value: number): number {
   return Number(checkedTotal(-BigInt(count(value))));
 }
 
+/** Whether a number of lots, or a ratio denominator, is one an operation can use: a count above zero. The published code set names no refusal of its own for a divisor an operation cannot use, so dividing into zero parts is `INVALID_QUANTITY`. */
+function divisor(parts: number): bigint {
+  const value = BigInt(count(parts));
+  if (value <= 0n) throw new QuantityError('INVALID_QUANTITY');
+  return value;
+}
+
+/** Floor division on integers, the direction a share needs: `-7` shared by `2` is `-4`, not `-3`. */
+function floorDiv(value: bigint, by: bigint): bigint {
+  const quotient = value / by;
+  const remainder = value % by;
+  return remainder !== 0n && (remainder < 0n) !== (by < 0n) ? quotient - 1n : quotient;
+}
+
+/** Scale a unit count by the exact ratio `numerator / denominator`, answering only when the division is exact. A ratio that leaves a remainder is a result the given precision cannot state, so it is refused with `INVALID_QUANTITY` rather than rounded, and the rounding stays with the caller. The product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which a `number` cannot hold exactly and a `BigInt` can, so the ratio is measured on `BigInt` and the published count is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
+export function multiplyRatio(value: number, numerator: number, denominator: number): number {
+  const product = BigInt(count(value)) * BigInt(count(numerator));
+  const by = divisor(denominator);
+  if (product % by !== 0n) throw new QuantityError('INVALID_QUANTITY');
+  return Number(checkedTotal(product / by));
+}
+
+/** Split a unit count into `parts` lots: the quotient to every lot, the remainder carried by the leading lots in list order. The answer is exactly `parts` counts, their sum is `total`, and no two lots differ by more than one unit. `parts` above `total` is an answer with empty lots, not a refusal; zero parts is `INVALID_QUANTITY`. */
+export function divideUnits(total: number, parts: number): number[] {
+  const amount = BigInt(count(total));
+  const lots = divisor(parts);
+  const each = floorDiv(amount, lots);
+  const rest = amount - each * lots;
+  const answer: number[] = [];
+  for (let index = 0n; index < lots; index += 1n) {
+    answer.push(Number(each + (index < rest ? 1n : 0n)));
+  }
+  return answer;
+}
+
+/** Share a unit count across one lot per weight, in proportion to the weights and exactly: every lot gets the floor of its share, and the leftover units - always fewer than the number of lots - go to the lots with the largest remainders, ranked remainder first, then the larger weight, then the earlier lot - the same ranking the money kit publishes for `Money.allocate`. The answer sums to `total` and no lot differs from its exact share by a whole unit. An empty list, an all-zero list of weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`; a weight of zero is a lot that gets nothing and never borrows a unit. */
+export function allocate(total: number, weights: readonly number[]): number[] {
+  if (!Array.isArray(weights) || weights.length === 0) throw new QuantityError('INVALID_QUANTITY');
+  const amount = BigInt(count(total));
+  const weightTotal = weights.reduce((carry: bigint, weight: number) => {
+    const value = count(weight);
+    if (value < 0) throw new QuantityError('INVALID_QUANTITY');
+    return checkedTotal(carry + BigInt(value));
+  }, 0n);
+  if (weightTotal === 0n) throw new QuantityError('INVALID_QUANTITY');
+  const shares = weights.map((weight: number) => {
+    const value = count(weight);
+    const scaled = amount * BigInt(value);
+    const floor = floorDiv(scaled, weightTotal);
+    return { weight: value, floor, remainder: scaled - floor * weightTotal };
+  });
+  const leftover = Number(amount - shares.reduce((carry, share) => carry + share.floor, 0n));
+  const ranked = shares
+    .map((share, index) => ({ share, index }))
+    .sort((left, right) => {
+      if (left.share.remainder !== right.share.remainder) {
+        return left.share.remainder < right.share.remainder ? 1 : -1;
+      }
+      if (left.share.weight !== right.share.weight) {
+        return left.share.weight < right.share.weight ? 1 : -1;
+      }
+      return left.index - right.index;
+    });
+  const leading = new Set(ranked.slice(0, leftover).map(({ index }) => index));
+  return shares.map((share, index) => Number(share.floor + (leading.has(index) ? 1n : 0n)));
+}
+
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;

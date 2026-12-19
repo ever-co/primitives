@@ -35,6 +35,20 @@ test.each(examples.negate)('negate %id', ({ value, expected }) => {
   verify(() => api.negate(value), expected);
 });
 
+test.each(examples.multiplyRatio)('multiplyRatio %id', ({ value, numerator, denominator, expected }) => {
+  verify(() => api.multiplyRatio(value, numerator, denominator), expected);
+});
+
+test.each(examples.divideUnits)('divideUnits %id', ({ total, parts, expected }) => {
+  if (typeof expected === 'string') assert.throws(() => api.divideUnits(total, parts), { code: expected });
+  else assert.deepEqual(api.divideUnits(total, parts), expected);
+});
+
+test.each(examples.allocate)('allocate %id', ({ total, weights, expected }) => {
+  if (typeof expected === 'string') assert.throws(() => api.allocate(total, weights), { code: expected });
+  else assert.deepEqual(api.allocate(total, weights), expected);
+});
+
 test('arithmetic is exact and conserves units on every small pair', () => {
   let checked = 0;
   for (let left = -9; left <= 9; left++) {
@@ -64,6 +78,45 @@ test('arithmetic is exact and conserves units on every small pair', () => {
   expect(checked).toBe(2193);
 });
 
+test('a ratio and a split answer in exact units', () => {
+  expect(api.multiplyRatio(MAX_UNITS, MAX_UNITS, MAX_UNITS)).toBe(MAX_UNITS);
+  expect(api.multiplyRatio(MAX_UNITS, 2, 2)).toBe(MAX_UNITS);
+  assert.throws(() => api.multiplyRatio(MAX_UNITS, MAX_UNITS, 1), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.multiplyRatio(MAX_UNITS, 1, 2), { code: 'INVALID_QUANTITY' });
+  expect(api.multiplyRatio(0, MAX_UNITS, 3)).toBe(0);
+
+  let checked = 0;
+  for (let value = -9; value <= 9; value++) {
+    for (let parts = 1; parts <= 9; parts++) {
+      const lots = api.divideUnits(value, parts);
+      expect(lots.length).toBe(parts);
+      expect(lots.reduce((carry, lot) => carry + lot, 0)).toBe(value);
+      expect(Math.max(...lots) - Math.min(...lots)).toBe(value % parts === 0 ? 0 : 1);
+      checked += 3;
+    }
+    for (const weights of [[1], [1, 1], [1, 2, 3], [3, 1], [0, 1], [5, 5, 1]]) {
+      const weightTotal = weights.reduce((carry, weight) => carry + weight, 0);
+      const lots = api.allocate(value, weights);
+      expect(lots.length).toBe(weights.length);
+      expect(lots.reduce((carry, lot) => carry + lot, 0)).toBe(value);
+      weights.forEach((weight, index) => {
+        if (weight === 0) expect(lots[index]).toBe(0);
+        // a lot never differs from the floor of its exact share by a whole unit
+        const floor = Math.floor((value * weight) / weightTotal);
+        expect(lots[index] - floor).toBeGreaterThanOrEqual(0);
+        expect(lots[index] - floor).toBeLessThanOrEqual(1);
+      });
+      checked += 3;
+    }
+    expect(api.divideUnits(value, 1)).toEqual([value]);
+    expect(api.allocate(value, [1])).toEqual([value]);
+    expect(api.multiplyRatio(value, 2, 2)).toBe(value);
+    expect(api.multiplyRatio(value, 1, 1)).toBe(value);
+    checked += 3;
+  }
+  expect(checked).toBe(19 * (27 + 18 + 3));
+});
+
 test('arithmetic refuses a count this runtime cannot hold exactly', () => {
   for (const wide of [
     MAX_UNITS + 1, -(MAX_UNITS + 1), Number.MAX_VALUE, -Number.MAX_VALUE,
@@ -77,6 +130,9 @@ test('arithmetic refuses a count this runtime cannot hold exactly', () => {
     assert.throws(() => api.compare(wide, 0), { code: 'INVALID_QUANTITY' });
     assert.throws(() => api.compare(0, wide), { code: 'INVALID_QUANTITY' });
     assert.throws(() => api.negate(wide), { code: 'INVALID_QUANTITY' });
+    assert.throws(() => api.multiplyRatio(wide, 1, 1), { code: 'INVALID_QUANTITY' });
+    assert.throws(() => api.divideUnits(wide, 1), { code: 'INVALID_QUANTITY' });
+    assert.throws(() => api.allocate(wide, [1]), { code: 'INVALID_QUANTITY' });
   }
   assert.throws(() => api.add(MAX_UNITS, 1), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.subtract(0, [MAX_UNITS + 1]), { code: 'INVALID_QUANTITY' });
@@ -94,6 +150,21 @@ test('a fold is refused at the step that leaves the range, not by its final tota
   assert.equal(api.sum([MAX_UNITS, -1, 1]), MAX_UNITS);
   assert.throws(() => api.subtract(0, [1, MAX_UNITS]), { code: 'INVALID_QUANTITY' });
   assert.equal(api.subtract(0, [MAX_UNITS, -1]), -(MAX_UNITS - 1));
+});
+
+test('a ratio that does not divide and a divisor the operation cannot use are refused', () => {
+  assert.throws(() => api.multiplyRatio(1, 1, 2), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.multiplyRatio(4503599627370495, 1, 2), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.multiplyRatio(1, 1, 0), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.multiplyRatio(1, 1, -1), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.multiplyRatio(MAX_UNITS, 2, 1), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.divideUnits(5, 0), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.divideUnits(MAX_UNITS + 1, 1), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(5, []), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(5, [0, 0]), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(5, [-1]), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(5, [MAX_UNITS, MAX_UNITS]), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(5, '1,2'), { code: 'INVALID_QUANTITY' });
 });
 
 test('a negative arithmetic result re-enters the stock boundary as a refusal', () => {
