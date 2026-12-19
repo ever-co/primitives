@@ -30,6 +30,8 @@ macro_rules! block {
     };
 }
 
+pub(crate) use block;
+
 /// Who may open an app without a grant, from the fewest people to everybody.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -82,8 +84,8 @@ pub enum SignInMode {
     Own,
 }
 
-/// Where the gateway finds the app.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+/// Where the gateway finds the app. A service is `http://<name>.<namespace>:<port>`.
+#[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AppRoute {
     Binding(String),
@@ -120,6 +122,7 @@ block! {
 }
 
 block! {
+    #[derive(Eq, Hash)]
     PolicyGrant {
         /// A person (`per_…`), a group (`grp_…`), `admins`, `members`, everyone of a way to sign in
         /// (`source:<id>`), another app (`app:<id>`), an agent (`agt_…`) or a service (`svc_…`). Any other
@@ -216,6 +219,56 @@ pub enum SecondFactor {
     Everyone,
 }
 
+impl PolicyDefault {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Invited => "invited",
+            Self::Members => "members",
+            Self::SignedIn => "signed-in",
+            Self::Public => "public",
+        }
+    }
+}
+
+impl SecondFactor {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Admins => "admins",
+            Self::Everyone => "everyone",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LifetimeName {
+    Home,
+    App,
+    Admin,
+    Fresh,
+}
+
+impl Lifetimes {
+    pub(crate) const fn get(&self, name: LifetimeName) -> Option<&String> {
+        match name {
+            LifetimeName::Home => self.home.as_ref(),
+            LifetimeName::App => self.app.as_ref(),
+            LifetimeName::Admin => self.admin.as_ref(),
+            LifetimeName::Fresh => self.fresh.as_ref(),
+        }
+    }
+
+    pub(crate) const fn get_mut(&mut self, name: LifetimeName) -> &mut Option<String> {
+        match name {
+            LifetimeName::Home => &mut self.home,
+            LifetimeName::App => &mut self.app,
+            LifetimeName::Admin => &mut self.admin,
+            LifetimeName::Fresh => &mut self.fresh,
+        }
+    }
+}
+
 block! {
     #[derive(Default)]
     Lifetimes {
@@ -287,6 +340,36 @@ fn is_id(text: &str, prefix: &str) -> bool {
     is_made_of(rest, 64, |c| c.is_ascii_alphanumeric() || b"_-".contains(c))
 }
 
+fn is_binding(text: &str) -> bool {
+    let is_right = |c: &u8| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_';
+    text.starts_with(|c: char| c.is_ascii_uppercase()) && is_made_of(text, 64, is_right)
+}
+
+fn is_label(text: &str) -> bool {
+    let is_right = |c: &u8| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-';
+    is_made_of(text, 63, is_right) && !text.starts_with('-') && !text.ends_with('-')
+}
+
+/// `http://<name>.<namespace>:<port>`.
+fn is_service(text: &str) -> bool {
+    let address = text.strip_prefix("http://");
+    let Some((host, port)) = address.and_then(|address| address.split_once(':')) else {
+        return false;
+    };
+    let is_one = |number: u16| number > 0 && number.to_string() == port;
+    let is_port = port.parse().is_ok_and(is_one);
+    // A host that ends with a number is read as an IP address.
+    let is_number = |text: &str| match text.strip_prefix("0x") {
+        Some(hex) => hex.bytes().all(|c| c.is_ascii_hexdigit()),
+        None => text.bytes().all(|c| c.is_ascii_digit()),
+    };
+    let names = host.split_once('.');
+    is_port
+        && names.is_some_and(|(name, namespace)| {
+            is_label(name) && is_label(namespace) && !is_number(namespace)
+        })
+}
+
 fn is_header(text: &str) -> bool {
     is_made_of(text, 128, |c| {
         c.is_ascii_alphanumeric() || b"_-".contains(c)
@@ -303,7 +386,6 @@ fn lasts(text: &str, least: u64, most: u64) -> bool {
 /// An id or a name that a program gives.
 pub const NAME: Shape = Text(is_name);
 const SHORT: Shape = Text(|text| (1..=256).contains(&text.chars().count()));
-const TARGET: Shape = Text(|text| is_made_of(text, 256, u8::is_ascii_graphic));
 const TIME: Shape = Text(|text| time_of(text).is_some());
 const SPAN: Shape = Text(|text| span_of(text).is_some());
 const HOST: Shape = Text(|text| normalize_host(text).as_deref() == Some(text));
@@ -315,13 +397,14 @@ const HEADER: Shape = Text(is_header);
 const FLAG: Shape = Check(Value::is_boolean);
 const NAMES: Shape = List(&NAME);
 
+/// Each route has one spelling, so two of them are the same exactly if their text is.
 const ROUTE: Shape = With(
     &Block(
         &[],
         &[
-            ("binding", TARGET),
-            ("inner", TARGET),
-            ("service", TARGET),
+            ("binding", Text(is_binding)),
+            ("inner", HOST),
+            ("service", Text(is_service)),
             ("port", Whole(1, 65_535)),
         ],
     ),
