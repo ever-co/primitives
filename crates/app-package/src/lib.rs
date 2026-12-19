@@ -4,6 +4,7 @@
 #![doc = include_str!("../README.md")]
 
 mod archive;
+mod characters;
 mod config;
 mod json;
 mod manifest;

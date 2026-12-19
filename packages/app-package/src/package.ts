@@ -83,7 +83,7 @@ function contentIssues(config: PackageConfig, files: Readonly<Record<ArchiveName
     ...files.migrations.filter(file => {
       const stated = statedPhase(file);
       return stated === 'mistaken' || stated === 'contract' && phases.get(file.path) !== stated;
-    }).map(({ path }) => issue('migration_phase', 'migrations/' + path)),
+    }).map(({ path }) => issue('migration_mark', 'migrations/' + path)),
     ...(config.marks ?? []).filter(({ file }) => !known.has(file)).map(({ file }) => issue('part_missing', file)),
   ];
 }

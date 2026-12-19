@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+use crate::characters::is_assigned;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use unicode_normalization::UnicodeNormalization;
@@ -35,7 +36,7 @@ pub enum PackageReason {
     /// The path of a migration does not start with the name of a database.
     MigrationPath,
     /// A migration says something else about itself than the configuration, or not in its first line.
-    MigrationPhase,
+    MigrationMark,
     /// The packages of one index belong to different apps or versions.
     NotOneApp,
     /// An index has two packages of one form.
@@ -61,7 +62,7 @@ impl PackageReason {
             Self::PartMissing => "part_missing",
             Self::PartForbidden => "part_forbidden",
             Self::MigrationPath => "migration_path",
-            Self::MigrationPhase => "migration_phase",
+            Self::MigrationMark => "migration_mark",
             Self::NotOneApp => "not_one_app",
             Self::FormTwice => "form_twice",
             Self::PathTooLong => "path_too_long",
@@ -86,11 +87,13 @@ impl PackageIssue {
         }
     }
 
-    /// The stable code for a caller: `package_unsafe`, `path_too_long` or `not_ascii`.
+    /// The stable code for a caller: `package_unsafe`, `path_too_long`, `not_ascii` or `migration_mark`.
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self.reason {
-            PackageReason::PathTooLong | PackageReason::NotAscii => self.reason.name(),
+            PackageReason::PathTooLong | PackageReason::NotAscii | PackageReason::MigrationMark => {
+                self.reason.name()
+            }
             _ => "package_unsafe",
         }
     }
@@ -146,6 +149,7 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
     } else if path.split('/').any(|segment| segment == "..") {
         Some(PackageReason::PathOutside)
     } else if path.contains(spoiled)
+        || !is_assigned(path)
         || path
             .split('/')
             .any(|segment| segment.is_empty() || segment.ends_with(['.', ' ']))
@@ -162,6 +166,7 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
 
 /// Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
 /// The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+/// Paths with a character that is newer than the one version that counts are refused before.
 fn folded(path: &str) -> String {
     let normal: String = path.nfc().collect();
     let lower = normal.to_lowercase().to_uppercase().to_lowercase();

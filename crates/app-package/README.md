@@ -55,7 +55,7 @@ assert_eq!(read.iter().map(|file| file.path.as_ref()).collect::<Vec<_>>(), ["lib
 
 `write_archive` names every issue of the input at once, in the order of the paths. `read_archive` stops at the first one. It accepts an archive only if `write_archive` would have written it and if it has the number of files and bytes that you state. Take these numbers from the signed part of the package. Until it answers `Ok`, write nothing to a disk. Then write only below a new empty folder.
 
-An issue has a `code()` for programs and a `reason` that says more. The code is `package_unsafe`, `path_too_long` or `not_ascii`. With `code: true` in the rules every file except a WebAssembly module must be ASCII. The archive is not compressed.
+An issue has a `code()` for programs and a `reason` that says more. The code is `package_unsafe`, `path_too_long`, `not_ascii` or `migration_mark`. With `code: true` in the rules every file except a WebAssembly module must be ASCII. The archive is not compressed.
 
 ## Sorted JSON
 

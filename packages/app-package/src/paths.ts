@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-export type PackageCode = 'package_unsafe' | 'path_too_long' | 'not_ascii';
+import { isAssigned } from './characters.js';
+
+export type PackageCode = 'package_unsafe' | 'path_too_long' | 'not_ascii' | 'migration_mark';
 
 export type PackageReason =
   /** The path starts at the root of a disk. */
@@ -31,7 +33,7 @@ export type PackageReason =
   /** The path of a migration does not start with the name of a database. */
   | 'migration_path'
   /** A migration says something else about itself than the configuration, or not in its first line. */
-  | 'migration_phase'
+  | 'migration_mark'
   /** The packages of one index belong to different apps or versions. */
   | 'not_one_app'
   /** An index has two packages of one form. */
@@ -50,7 +52,8 @@ const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
 const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
 
 export function issue(reason: PackageReason, path = ''): PackageIssue {
-  const code = reason === 'path_too_long' || reason === 'not_ascii' ? reason : 'package_unsafe';
+  const own = reason === 'path_too_long' || reason === 'not_ascii' || reason === 'migration_mark';
+  const code = own ? reason : 'package_unsafe';
   return Object.freeze({ code, reason, path });
 }
 
@@ -70,14 +73,15 @@ export function pathReason(path: string): PackageReason | null {
   if (path.startsWith('/')) return 'path_absolute';
   const segments = path.split('/');
   if (segments.includes('..')) return 'path_outside';
-  if (spoiled.test(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
+  if (spoiled.test(path) || !isAssigned(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
   if (segments.some(segment => device.test(segment))) return 'path_reserved';
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 
 /**
  * Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
- * The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+ * The last step is lowercase, because a later Unicode version may give an old letter its first capital. Paths
+ * with a character that is newer than the one version that counts are refused before.
  */
 function folded(path: string): string {
   return path.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');

@@ -133,7 +133,7 @@ fn content_issues(
     let mut issues: Vec<_> = wrong
         .map(|(file, _)| {
             let path = format!("migrations/{}", file.path);
-            issue(PackageReason::MigrationPhase, &path)
+            issue(PackageReason::MigrationMark, &path)
         })
         .collect();
     let names = |part: &'static str, files: &[PackageFile<'_>]| -> Vec<String> {
