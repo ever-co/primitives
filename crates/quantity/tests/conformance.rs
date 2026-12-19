@@ -3,8 +3,8 @@
 
 use ever_quantity::StockChange::{Consume, Hold, Release};
 use ever_quantity::{
-    MAX_UNITS, QuantityError, StockBalance, StockChange, apply_stock_change, available_units,
-    from_base_units, plan_stock_changes, to_base_units,
+    MAX_UNITS, QuantityError, StockBalance, StockChange, apply_stock_action, available_units,
+    from_base_units, plan_stock_actions, to_base_units,
 };
 use serde_json::{Value, json};
 
@@ -34,9 +34,9 @@ fn evaluate(row: &Value) -> Result<Value, QuantityError> {
     // stages, starting tuple first and action pair second.
     let after = if let Some(steps) = row["actions"].as_array() {
         let actions: Vec<_> = steps.iter().map(action).collect::<Result<_, _>>()?;
-        plan_stock_changes(before, &actions)?
+        plan_stock_actions(before, &actions)?
     } else {
-        apply_stock_change(before, action(&row["action"])?)?
+        apply_stock_action(before, action(&row["action"])?)?
     };
     Ok(json!([after.on_hand, after.held, after.protected]))
 }
@@ -107,7 +107,7 @@ fn shared_examples() -> Result<(), Box<dyn std::error::Error>> {
             change
                 .apply(generous(kind))
                 .map_err(|error| format!("{kind} {units} applied with {}", error.code()))?;
-            apply_stock_change(generous(kind), (kind, units))
+            apply_stock_action(generous(kind), (kind, units))
                 .map_err(|error| format!("{kind} {units} applied with {}", error.code()))?;
             continue;
         }
@@ -117,7 +117,7 @@ fn shared_examples() -> Result<(), Box<dyn std::error::Error>> {
             "{row}"
         );
         assert_eq!(
-            apply_stock_change(generous(kind), (kind, units))
+            apply_stock_action(generous(kind), (kind, units))
                 .err()
                 .map(|error| error.code()),
             Some(expected),
@@ -189,7 +189,7 @@ fn action_pairs_are_refused_where_they_are_decoded() -> Result<(), QuantityError
     };
     let held = StockChange::new("hold", MAX_UNITS)?;
     let released = StockChange::new("release", MAX_UNITS - 1)?;
-    let decoded = plan_stock_changes(roomy, &[("hold", MAX_UNITS), ("release", MAX_UNITS - 1)])?;
+    let decoded = plan_stock_actions(roomy, &[("hold", MAX_UNITS), ("release", MAX_UNITS - 1)])?;
     assert_eq!(
         (decoded.on_hand, decoded.held, decoded.protected),
         (MAX_UNITS, 1, 0)
@@ -233,7 +233,7 @@ fn out_of_range_inputs_are_checked_before_arithmetic() {
         };
         // The starting tuple is the first stage, so it wins over the pair.
         assert_eq!(
-            apply_stock_change(bad, ("hold", n)),
+            apply_stock_action(bad, ("hold", n)),
             Err(QuantityError::InvalidBalance)
         );
         assert_eq!(
@@ -252,20 +252,20 @@ fn first_failure_wins_even_after_a_successful_change() {
     };
     let plan = [("hold", 1), ("hold", 1), ("consume", 7)];
     assert_eq!(
-        plan_stock_changes(balance, &plan),
+        plan_stock_actions(balance, &plan),
         Err(QuantityError::Unavailable)
     );
     assert_eq!(
-        plan_stock_changes(balance, &[plan[2], plan[0]]),
+        plan_stock_actions(balance, &[plan[2], plan[0]]),
         Err(QuantityError::HoldMissing)
     );
     // A malformed pair later in the plan never outranks the first real failure.
     assert_eq!(
-        plan_stock_changes(balance, &[("consume", 7), ("hold", MAX_UNITS + 1)]),
+        plan_stock_actions(balance, &[("consume", 7), ("hold", MAX_UNITS + 1)]),
         Err(QuantityError::HoldMissing)
     );
     assert_eq!(
-        plan_stock_changes(balance, &[("hold", 2), ("sell", 1)]),
+        plan_stock_actions(balance, &[("hold", 2), ("sell", 1)]),
         Err(QuantityError::Unavailable)
     );
     assert_eq!(available_units(balance), Ok(1));
@@ -305,7 +305,7 @@ fn conserve_stock_and_reverse_transfers() -> Result<(), QuantityError> {
                         ("consume", held, QuantityError::HoldMissing, -n, n, None),
                     ] {
                         checked += 1;
-                        let actual = apply_stock_change(before, (kind, n));
+                        let actual = apply_stock_action(before, (kind, n));
                         if n > limit {
                             assert_eq!(actual, Err(error));
                             continue;
@@ -316,7 +316,7 @@ fn conserve_stock_and_reverse_transfers() -> Result<(), QuantityError> {
                         assert_eq!(after.on_hand, on_hand - sold);
                         assert_eq!(available_units(after)?, free - delta_held - sold);
                         if let Some(reverse) = inverse {
-                            assert_eq!(apply_stock_change(after, reverse)?, before);
+                            assert_eq!(apply_stock_action(after, reverse)?, before);
                         }
                     }
                 }

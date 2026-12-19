@@ -137,7 +137,7 @@ impl StockChange {
     /// Apply an action `new` has already decoded. The starting tuple is checked
     /// first here as well, so a balance defect outranks the action's own defect.
     pub fn apply(self, balance: StockBalance) -> Result<StockBalance, QuantityError> {
-        apply_stock_change(balance, self.pair())
+        apply_stock_change(balance, self)
     }
 }
 
@@ -158,12 +158,21 @@ pub fn available_units(balance: StockBalance) -> Result<i64, QuantityError> {
     Ok(on_hand - held - protected)
 }
 
+/// Apply a typed change. Directly constructed variants get the same validation
+/// as incoming action pairs, including the starting balance check.
+pub fn apply_stock_change(
+    balance: StockBalance,
+    change: StockChange,
+) -> Result<StockBalance, QuantityError> {
+    apply_stock_action(balance, change.pair())
+}
+
 /// Compute a new balance for one eligible action, supplied as the pair
 /// `[kind, units]`. The starting tuple is the first stage and the action pair is
 /// the second, so an action that is malformed as well is answered with
 /// `INVALID_BALANCE`, never with the action's own code. The caller verifies the
 /// specific hold.
-pub fn apply_stock_change(
+pub fn apply_stock_action(
     balance: StockBalance,
     action: (&str, i64),
 ) -> Result<StockBalance, QuantityError> {
@@ -185,17 +194,27 @@ pub fn apply_stock_change(
     Ok(next)
 }
 
-/// Apply actions in order, returning only the final balance or the first error.
-/// The starting tuple is validated before any action is decoded, and a pair is
-/// decoded only when the plan reaches it, so the first failure in order is the
-/// answer even when a later pair is malformed.
+/// Apply typed changes in order, preserving the first error and checking even an empty plan.
 pub fn plan_stock_changes(
+    balance: StockBalance,
+    changes: &[StockChange],
+) -> Result<StockBalance, QuantityError> {
+    apply_pairs(balance, changes.iter().copied().map(StockChange::pair))
+}
+
+/// Apply raw actions in order. Decode each pair only when it is reached, so a
+/// malformed later pair cannot hide an earlier balance or stock error.
+pub fn plan_stock_actions(
     balance: StockBalance,
     actions: &[(&str, i64)],
 ) -> Result<StockBalance, QuantityError> {
+    apply_pairs(balance, actions.iter().copied())
+}
+
+fn apply_pairs<'a>(
+    balance: StockBalance,
+    mut actions: impl Iterator<Item = (&'a str, i64)>,
+) -> Result<StockBalance, QuantityError> {
     available_units(balance)?;
-    actions
-        .iter()
-        .copied()
-        .try_fold(balance, apply_stock_change)
+    actions.try_fold(balance, apply_stock_action)
 }
