@@ -3,7 +3,7 @@
   "codes": [
     { "code": "required", "level": "error", "parameters": ["name"], "message": "`{name}` is missing." },
     { "code": "invalid_type", "level": "error", "parameters": ["expected"], "message": "This must be {expected}." },
-    { "code": "invalid_enum", "level": "error", "parameters": ["allowed"], "message": "Use one of these values: {allowed}." },
+    { "code": "invalid_enum", "level": "error", "parameters": ["allowed"], "message": "Use one of these values: {allowed}.", "hint": "This one is a text, so write it as `{quoted}`." },
     { "code": "out_of_range", "level": "error", "parameters": ["what", "bound", "limit"], "message": "The {what} must be {bound} {limit}." },
     { "code": "pattern", "level": "error", "parameters": [], "message": "The value does not have the form that is allowed here." },
     { "code": "path_outside_repository", "level": "error", "parameters": [], "message": "The path must lie in the repository: without `..`, `.git`, a backslash or a slash at the start." },

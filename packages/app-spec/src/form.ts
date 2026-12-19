@@ -93,12 +93,15 @@ function closest(name: string, known: readonly string[]): string | undefined {
   return best;
 }
 
+const highestVersion = 1000;
+
 /** The version that a document states. Undefined when the statement is no version. */
 export function appSpecVersionOf(document: unknown): number | undefined {
   const spec = isObject(document) ? document['spec'] : undefined;
   const version = isObject(spec) ? spec['appSpecVersion'] : undefined;
   if (version === undefined) return 1;
-  return Number.isInteger(version) && version as number >= 1 ? version as number : undefined;
+  if (!Number.isInteger(version)) return undefined;
+  return version as number >= 1 && version as number <= highestVersion ? version as number : undefined;
 }
 
 /** Compare a document with the schema. The issues are not sorted. */
@@ -153,10 +156,12 @@ export function checkForm(document: unknown): AppIssue[] {
     }
     const allowed = schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
     if (allowed) {
-      if (!allowed.includes(value as Primitive)) {
-        report('invalid_enum', path, { allowed: [...new Set(allowed.map(String))].join(', ') });
-      }
-      return;
+      if (allowed.includes(value as Primitive)) return;
+      const names = [...new Set(allowed.map(String))].join(', ');
+      // YAML reads a version without quotes as a number.
+      const meant = allowed.find(one => typeof value === 'number' && typeof one === 'string' && Number(one) === value);
+      if (meant === undefined) return report('invalid_enum', path, { allowed: names });
+      return report('invalid_enum', path, { allowed: names, quoted: `"${meant}"` }, { path, value: String(meant) });
     }
     if (!schema.type) return;
     if (!hasType(schema.type, value)) return report('invalid_type', path, { expected: names[schema.type] });

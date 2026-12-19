@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Ever Co. LTD
+
+use serde::{Deserialize, Serialize};
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+use std::fmt::{self, Write as _};
+use std::sync::LazyLock;
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppIssueLevel {
+    Error,
+    Warning,
+    Info,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppIssueCode {
+    Required,
+    InvalidType,
+    InvalidEnum,
+    OutOfRange,
+    Pattern,
+    PathOutsideRepository,
+    UnknownField,
+    UnknownFieldNewerVersion,
+    OverrideNotAllowed,
+    #[serde(rename = "needs_spec_version_2")]
+    NeedsSpecVersion2,
+    NewerVersionNotEffective,
+}
+
+impl AppIssueCode {
+    /// The stable text of the code.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Required => "required",
+            Self::InvalidType => "invalid_type",
+            Self::InvalidEnum => "invalid_enum",
+            Self::OutOfRange => "out_of_range",
+            Self::Pattern => "pattern",
+            Self::PathOutsideRepository => "path_outside_repository",
+            Self::UnknownField => "unknown_field",
+            Self::UnknownFieldNewerVersion => "unknown_field_newer_version",
+            Self::OverrideNotAllowed => "override_not_allowed",
+            Self::NeedsSpecVersion2 => "needs_spec_version_2",
+            Self::NewerVersionNotEffective => "newer_version_not_effective",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum AppParam {
+    Text(String),
+    Number(u32),
+}
+impl From<&str> for AppParam {
+    fn from(text: &str) -> Self {
+        Self::Text(text.to_owned())
+    }
+}
+impl From<String> for AppParam {
+    fn from(text: String) -> Self {
+        Self::Text(text)
+    }
+}
+impl From<u32> for AppParam {
+    fn from(number: u32) -> Self {
+        Self::Number(number)
+    }
+}
+impl fmt::Display for AppParam {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Text(text) => out.write_str(text),
+            Self::Number(number) => number.fmt(out),
+        }
+    }
+}
+
+/// One change that settles an issue: write this value at this place.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct AppFix {
+    pub path: String,
+    pub value: AppParam,
+}
+
+/// One thing to know about a document. It never repeats a value of the document.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct AppIssue {
+    pub code: AppIssueCode,
+    /// Number of the rule, when the code stands for one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule: Option<&'static str>,
+    pub level: AppIssueLevel,
+    /// JSON Pointer to the place. A missing field is named by the place where it belongs.
+    pub path: String,
+    pub params: BTreeMap<&'static str, AppParam>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fix: Option<AppFix>,
+}
+
+/// What a code means. The sentence has the parameters in braces.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppRule {
+    pub code: AppIssueCode,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule: Option<String>,
+    pub level: AppIssueLevel,
+    pub parameters: Vec<String>,
+    pub message: String,
+    /// A second sentence, used when its parameters are there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Catalogue {
+    newest: u32,
+    codes: Vec<AppRule>,
+}
+
+static CATALOGUE: LazyLock<Catalogue> =
+    LazyLock::new(|| match serde_json::from_str(include_str!("rules.json")) {
+        Ok(catalogue) => catalogue,
+        Err(error) => panic!("invalid list of codes: {error}"),
+    });
+
+/// The newest version of the format that this crate knows.
+#[must_use]
+pub fn newest_app_spec_version() -> u32 {
+    CATALOGUE.newest
+}
+
+/// Every code with its level and sentence. A code never changes its meaning.
+#[must_use]
+pub fn app_rules() -> &'static [AppRule] {
+    &CATALOGUE.codes
+}
+
+fn rule_of(code: AppIssueCode) -> &'static AppRule {
+    match app_rules().iter().find(|rule| rule.code == code) {
+        Some(rule) => rule,
+        None => panic!("the list of codes misses {}", code.as_str()),
+    }
+}
+
+pub(crate) fn issue<const N: usize>(
+    code: AppIssueCode,
+    path: &str,
+    params: [(&'static str, AppParam); N],
+) -> AppIssue {
+    let rule = rule_of(code);
+    AppIssue {
+        code,
+        rule: rule.rule.as_deref(),
+        level: rule.level,
+        path: path.to_owned(),
+        params: params.into(),
+        fix: None,
+    }
+}
+
+/// Put the parameters into a sentence. `None` when one of them is not there.
+fn fill(text: &str, params: &BTreeMap<&'static str, AppParam>) -> Option<String> {
+    let mut filled = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('{') {
+        let (name, tail) = after.split_once('}')?;
+        filled.push_str(before);
+        write!(filled, "{}", params.get(name)?).ok()?;
+        rest = tail;
+    }
+    Some(filled + rest)
+}
+
+/// The English sentence of the issue. A product may have its own in other languages.
+impl fmt::Display for AppIssue {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let rule = rule_of(self.code);
+        match fill(&rule.message, &self.params) {
+            Some(message) => out.write_str(&message)?,
+            None => out.write_str(&rule.message)?,
+        }
+        let hint = rule.hint.as_ref();
+        if let Some(hint) = hint.and_then(|hint| fill(hint, &self.params)) {
+            write!(out, " {hint}")?;
+        }
+        Ok(())
+    }
+}
+
+fn compare_paths(left: &str, right: &str) -> Ordering {
+    let is_number = |step: &str| !step.is_empty() && step.bytes().all(|byte| byte.is_ascii_digit());
+    let steps = left.split('/').zip(right.split('/'));
+    let first = steps
+        .map(|(x, y)| {
+            let numbers = is_number(x) && is_number(y);
+            let length = if numbers {
+                x.len().cmp(&y.len())
+            } else {
+                Ordering::Equal
+            };
+            length.then_with(|| x.cmp(y))
+        })
+        .find(|order| order.is_ne());
+    first.unwrap_or_else(|| left.split('/').count().cmp(&right.split('/').count()))
+}
+
+/// Errors first, then by place, then by code. Entries of a list follow their position.
+#[must_use]
+pub fn compare_issues(left: &AppIssue, right: &AppIssue) -> Ordering {
+    left.level
+        .cmp(&right.level)
+        .then_with(|| compare_paths(&left.path, &right.path))
+        .then_with(|| left.code.as_str().cmp(right.code.as_str()))
+}

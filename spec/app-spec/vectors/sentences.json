@@ -1,0 +1,16 @@
+[
+  { "issue": {"code": "required", "level": "error", "path": "/spec/env/0/name", "params": {"name": "name"}}, "text": "`name` is missing." },
+  { "issue": {"code": "unknown_field", "level": "error", "path": "/spec/componets", "params": {"name": "componets", "closest": "components"}}, "text": "`componets` is not known here. Did you mean `components`?" },
+  { "issue": {"code": "unknown_field", "level": "error", "path": "/spec/banana", "params": {"name": "banana"}}, "text": "`banana` is not known here." },
+  { "issue": {"code": "unknown_field", "level": "error", "path": "/spec/{closest}", "params": {"name": "{closest}"}}, "text": "`{closest}` is not known here." },
+  { "issue": {"code": "invalid_type", "level": "error", "path": "/spec/needs/12/hosts/0", "params": {"expected": "a text or a block with fields"}}, "text": "This must be a text or a block with fields." },
+  { "issue": {"code": "invalid_enum", "level": "error", "path": "/spec/dependencies/redis/version", "params": {"allowed": "7", "quoted": "\"7\""}, "fix": {"path": "/spec/dependencies/redis/version", "value": "7"}}, "text": "Use one of these values: 7. This one is a text, so write it as `\"7\"`." },
+  { "issue": {"code": "invalid_enum", "level": "error", "path": "/spec/runtime/form", "params": {"allowed": "container, worker, static"}}, "text": "Use one of these values: container, worker, static." },
+  { "issue": {"code": "out_of_range", "level": "error", "path": "/spec/components", "params": {"what": "number of entries", "bound": "at most", "limit": 10}}, "text": "The number of entries must be at most 10." },
+  { "issue": {"code": "pattern", "level": "error", "path": "/spec/env/0/name", "params": {}}, "text": "The value does not have the form that is allowed here." },
+  { "issue": {"code": "path_outside_repository", "level": "error", "path": "/spec/desktop/icon", "params": {}}, "text": "The path must lie in the repository: without `..`, `.git`, a backslash or a slash at the start." },
+  { "issue": {"code": "unknown_field_newer_version", "level": "warning", "path": "/spec/robots", "params": {"name": "robots"}}, "text": "`robots` is not known to this reader and is ignored." },
+  { "issue": {"code": "needs_spec_version_2", "rule": "V2-01", "level": "error", "path": "/spec/tools", "params": {"name": "tools"}, "fix": {"path": "/spec/appSpecVersion", "value": 2}}, "text": "`tools` belongs to version 2 of the format. Write `appSpecVersion: 2`." },
+  { "issue": {"code": "newer_version_not_effective", "level": "error", "path": "/spec/appSpecVersion", "params": {"version": 3, "newest": 2}}, "text": "The document has version 3. This reader knows version 2, so the document cannot come into force by itself." },
+  { "issue": {"code": "override_not_allowed", "level": "error", "path": "/spec/targets/node/access", "params": {"name": "access", "allowed": "build, components, needs, reason, runtime, supported"}}, "text": "`access` cannot be changed here. What can be changed: build, components, needs, reason, runtime, supported." }
+]

@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Ever Co. LTD
+
+use ever_app_spec::*;
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+
+type Failure = Box<dyn std::error::Error>;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Vectors {
+    documents: BTreeMap<String, Value>,
+    rows: Vec<Row>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Row {
+    note: String,
+    base: String,
+    change: Vec<Vec<Value>>,
+    issues: Value,
+}
+
+/// Write a value at a JSON Pointer. Without a value the field is removed.
+fn change(document: &mut Value, pointer: &str, value: Option<Value>) -> Result<(), Failure> {
+    let Some((block, last)) = pointer.rsplit_once('/') else {
+        *document = value.ok_or("no document")?;
+        return Ok(());
+    };
+    let last = last.replace("~1", "/").replace("~0", "~");
+    match (document.pointer_mut(block).ok_or("no such place")?, value) {
+        (Value::Object(fields), Some(value)) => drop(fields.insert(last, value)),
+        (Value::Object(fields), None) => drop(fields.remove(&last)),
+        (Value::Array(entries), Some(value)) => entries[last.parse::<usize>()?] = value,
+        _ => return Err(format!("{pointer} cannot be changed").into()),
+    }
+    Ok(())
+}
+
+fn vectors() -> Result<Vectors, Failure> {
+    let source = include_str!("../../../spec/app-spec/vectors/documents.json");
+    Ok(serde_json::from_str(source)?)
+}
+
+impl Row {
+    fn document(&self, vectors: &Vectors) -> Result<Value, Failure> {
+        let mut document = vectors.documents[&self.base].clone();
+        for step in &self.change {
+            let pointer = step[0].as_str().ok_or("no pointer")?;
+            change(&mut document, pointer, step.get(1).cloned())?;
+        }
+        Ok(document)
+    }
+}
+
+#[test]
+fn documents() -> Result<(), Failure> {
+    let vectors = vectors()?;
+    assert_eq!(vectors.rows.len(), 106);
+    for row in &vectors.rows {
+        let mut document = row.document(&vectors)?;
+        let issues = check_document(&document);
+        assert_eq!(serde_json::to_value(&issues)?, row.issues, "{}", row.note);
+        for issue in &issues {
+            assert!(!issue.to_string().contains("private"), "{}", row.note);
+            if let Some(fix) = &issue.fix {
+                change(&mut document, &fix.path, Some(json!(fix.value)))?;
+            }
+        }
+        let rest = check_document(&document);
+        assert!(rest.iter().all(|issue| issue.fix.is_none()), "{}", row.note);
+    }
+    Ok(())
+}
+
+#[test]
+fn sentences() -> Result<(), Failure> {
+    let source = include_str!("../../../spec/app-spec/vectors/sentences.json");
+    let sentences: Vec<Value> = serde_json::from_str(source)?;
+    let vectors = vectors()?;
+    let mut found = Vec::new();
+    for row in &vectors.rows {
+        found.extend(check_document(&row.document(&vectors)?));
+    }
+    assert_eq!(sentences.len(), 14);
+    for sentence in &sentences {
+        let wanted = &sentence["issue"];
+        let same = |issue: &&AppIssue| {
+            json!(issue.code) == wanted["code"] && json!(issue.params) == wanted["params"]
+        };
+        let issue = found.iter().find(same).ok_or("no example has this issue")?;
+        assert_eq!(sentence["text"], issue.to_string());
+    }
+    Ok(())
+}
+
+#[test]
+fn versions() {
+    let version_of =
+        |version: Value| app_spec_version_of(&json!({"spec": {"appSpecVersion": version}}));
+    assert_eq!(
+        [1, 2, 3, 1000].map(|v| version_of(json!(v))),
+        [1, 2, 3, 1000].map(Some)
+    );
+    let wrong = [
+        json!(0),
+        json!(-1),
+        json!(1.5),
+        json!(1001),
+        json!("2"),
+        Value::Null,
+    ];
+    assert_eq!(wrong.map(version_of), [None; 6]);
+    let none = [
+        Value::Null,
+        json!({}),
+        json!({"spec": 1}),
+        json!({"spec": {}}),
+    ];
+    assert_eq!(
+        none.map(|document| app_spec_version_of(&document)),
+        [Some(1); 4]
+    );
+    assert_eq!(newest_app_spec_version(), 2);
+}
+
+#[test]
+fn one_order() -> Result<(), Failure> {
+    use AppIssueCode::{InvalidEnum as B, InvalidType as C, Required as D};
+    use AppIssueLevel::{Error, Info, Warning};
+    let issue = |(level, path, code): &(AppIssueLevel, &str, AppIssueCode)| AppIssue {
+        code: *code,
+        rule: None,
+        level: *level,
+        path: (*path).to_owned(),
+        params: BTreeMap::new(),
+        fix: None,
+    };
+    let sorted = [
+        (Error, "", D),
+        (Error, "/a", B),
+        (Error, "/a", C),
+        (Error, "/a/2", B),
+        (Error, "/a/10", B),
+        (Error, "/a/10/b", B),
+        (Error, "/a/\u{ffee}", B),
+        (Error, "/a/\u{1f600}", B),
+        (Error, "/a!", B),
+        (Warning, "/a", B),
+        (Info, "/", B),
+    ];
+    for (at, left) in sorted.iter().enumerate() {
+        for (other, right) in sorted.iter().enumerate() {
+            let order = compare_issues(&issue(left), &issue(right));
+            assert_eq!(order, at.cmp(&other), "{left:?} {right:?}");
+        }
+    }
+    assert_eq!(
+        compare_issues(&issue(&sorted[0]), &issue(&sorted[0])),
+        Ordering::Equal
+    );
+    Ok(())
+}
+
+#[test]
+fn codes_have_one_spelling() -> Result<(), Failure> {
+    let source = include_str!("../../../spec/app-spec/rules.json");
+    assert_eq!(include_str!("../src/rules.json"), source);
+    let source: Value = serde_json::from_str(source)?;
+    assert_eq!(serde_json::to_value(app_rules())?, source["codes"]);
+    for rule in app_rules() {
+        assert_eq!(json!(rule.code), rule.code.as_str());
+    }
+    Ok(())
+}
+
+fn patterns(schema: &Map<String, Value>, found: &mut Vec<String>) {
+    for (key, value) in schema {
+        match value {
+            Value::String(pattern) if key == "pattern" => found.push(pattern.clone()),
+            Value::Object(block) => patterns(block, found),
+            Value::Array(entries) => {
+                let blocks = entries.iter().filter_map(Value::as_object);
+                blocks.for_each(|block| patterns(block, found));
+            }
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn every_pattern_compiles() -> Result<(), Failure> {
+    let source = include_str!("../../../spec/app-spec/schema.json");
+    assert_eq!(APP_DOCUMENT_SCHEMA, source);
+    let schema: Map<String, Value> = serde_json::from_str(source)?;
+    let mut found = Vec::new();
+    patterns(&schema, &mut found);
+    assert!(found.len() > 40);
+    for pattern in found {
+        regex::Regex::new(&pattern)?;
+    }
+    Ok(())
+}
