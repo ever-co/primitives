@@ -244,7 +244,7 @@ dependencies = [
 
 [[package]]
 name = "ever-app-policy"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ever-app-package",
  "ever-app-route",
