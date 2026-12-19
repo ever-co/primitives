@@ -150,6 +150,11 @@ pub(crate) struct Finding {
     pub(crate) issue: AppIssue,
     block: Option<&'static Schema>,
 }
+impl From<AppIssue> for Finding {
+    fn from(issue: AppIssue) -> Self {
+        Self { issue, block: None }
+    }
+}
 
 /// The JSON Schema of the document as text, for editors and for other checks.
 pub const APP_DOCUMENT_SCHEMA: &str = include_str!("schema.json");
@@ -240,6 +245,14 @@ pub fn environments_of(document: &Value) -> Vec<(&str, &Map<String, Value>)> {
     found
 }
 
+/// Whether a setting of `env` is a secret. A generated value always is, so never read the field `secret`
+/// alone. If that field is not a plain `false`, the setting counts as a secret.
+#[must_use]
+pub fn is_secret_setting(setting: &Value) -> bool {
+    let secret = setting.get("secret");
+    setting.get("generate").is_some() || secret.is_some_and(|secret| secret != &Value::Bool(false))
+}
+
 fn same(left: &Value, right: &Value) -> bool {
     match (left.as_f64(), right.as_f64()) {
         (Some(left), Some(right)) => left == right,
@@ -259,26 +272,22 @@ struct Check {
     findings: Vec<Finding>,
 }
 
+/// Every step gives the value as the rules may read it: a wrong one is null, so that no rule judges it
+/// again, and fields that the schema does not know are left out.
 impl Check {
     fn report<const N: usize>(
         &mut self,
         code: AppIssueCode,
         path: &str,
         params: [(&'static str, AppParam); N],
-    ) {
-        self.push(issue(code, path, params), None);
+    ) -> Value {
+        self.findings.push(issue(code, path, params).into());
+        Value::Null
     }
 
-    fn push(&mut self, issue: AppIssue, block: Option<&'static Schema>) {
-        self.findings.push(Finding { issue, block });
-    }
-
-    fn wrong_type(&mut self, path: &str, expected: &str) {
-        self.report(
-            AppIssueCode::InvalidType,
-            path,
-            [("expected", expected.into())],
-        );
+    fn wrong_type(&mut self, path: &str, expected: &str) -> Value {
+        let params = [("expected", expected.into())];
+        self.report(AppIssueCode::InvalidType, path, params)
     }
 
     /// Whether the value lies between both limits.
@@ -313,12 +322,15 @@ impl Check {
             let allowed = schema.known().list.as_str();
             self.report(code, path, [name, ("allowed", allowed.into())]);
         } else {
-            let issue = issue(AppIssueCode::UnknownField, path, [name]);
-            self.push(issue, Some(schema));
+            self.report(AppIssueCode::UnknownField, path, [name]);
+            if let Some(finding) = self.findings.last_mut() {
+                finding.block = Some(schema);
+            }
         }
     }
 
-    fn fields(&mut self, schema: &'static Schema, value: &Map<String, Value>, path: &str) {
+    fn fields(&mut self, schema: &'static Schema, value: &Map<String, Value>, path: &str) -> Value {
+        let mut checked = Map::new();
         for name in &schema.required {
             if !value.contains_key(name) {
                 let params = [("name", name.as_str().into())];
@@ -327,36 +339,49 @@ impl Check {
         }
         for (key, child) in value {
             let place = step(path, key);
-            match (schema.properties.get(key), &schema.additional_properties) {
+            let found = match (schema.properties.get(key), &schema.additional_properties) {
                 (Some(own), _) if own.since.unwrap_or(1) > self.version => {
                     let params = [("name", key.as_str().into())];
-                    let mut issue = issue(AppIssueCode::NeedsSpecVersion2, &place, params);
-                    issue.fix = Some(AppFix {
+                    let fix = AppFix {
                         path: "/spec/appSpecVersion".to_owned(),
                         value: 2.into(),
-                    });
-                    self.push(issue, None);
+                    };
+                    self.report(AppIssueCode::NeedsSpecVersion2, &place, params);
+                    self.suggest(fix)
                 }
                 (Some(own), _) => self.visit(own, child, &place),
-                (None, None | Some(Others::Allowed(true))) => {}
+                (None, None | Some(Others::Allowed(true))) => continue,
                 // A note of the author, also where the keys are names, such as those of environments.
                 // Nothing may act on it.
-                (None, _) if key.starts_with("x-") => {}
-                (None, Some(Others::Allowed(false))) => self.unknown(schema, key, &place),
+                (None, _) if key.starts_with("x-") => continue,
+                (None, Some(Others::Allowed(false))) => {
+                    self.unknown(schema, key, &place);
+                    continue;
+                }
                 (None, Some(Others::Like(like))) => {
                     let names = schema.property_names.as_ref();
                     if names.is_some_and(|names| !names.pattern.matches(key)) {
                         self.report(AppIssueCode::Pattern, &place, []);
-                    } else {
-                        self.visit(like, child, &place);
+                        continue;
                     }
+                    self.visit(like, child, &place)
                 }
-            }
+            };
+            checked.insert(key.clone(), found);
         }
+        Value::Object(checked)
+    }
+
+    /// Say how the last issue can be settled.
+    fn suggest(&mut self, fix: AppFix) -> Value {
+        if let Some(finding) = self.findings.last_mut() {
+            finding.issue.fix = Some(fix);
+        }
+        Value::Null
     }
 
     /// A block whose `type` says which of the schemas holds.
-    fn one_of(&mut self, schemas: &'static [Schema], value: &Value, path: &str) {
+    fn one_of(&mut self, schemas: &'static [Schema], value: &Value, path: &str) -> Value {
         let Some(fields) = value.as_object() else {
             return self.wrong_type(path, Kind::Object.name());
         };
@@ -372,12 +397,12 @@ impl Check {
             Some(chosen) => self.visit(chosen, value, path),
             None => {
                 let kinds: Vec<Value> = schemas.iter().filter_map(kind_of).collect();
-                self.wrong_value(&kinds, &place);
+                self.wrong_value(&kinds, &place)
             }
         }
     }
 
-    fn wrong_value(&mut self, allowed: &[Value], path: &str) {
+    fn wrong_value(&mut self, allowed: &[Value], path: &str) -> Value {
         let mut names: Vec<Cow<'_, str>> = Vec::new();
         for name in allowed.iter().map(written) {
             if !names.contains(&name) {
@@ -385,7 +410,7 @@ impl Check {
             }
         }
         let params = [("allowed", names.join(", ").into())];
-        self.report(AppIssueCode::InvalidEnum, path, params);
+        self.report(AppIssueCode::InvalidEnum, path, params)
     }
 
     /// YAML reads a version without quotes as a number.
@@ -405,7 +430,7 @@ impl Check {
         }
     }
 
-    fn visit(&mut self, schema: &'static Schema, value: &Value, path: &str) {
+    fn visit(&mut self, schema: &'static Schema, value: &Value, path: &str) -> Value {
         if let Some(reference) = &schema.reference {
             let name = reference.trim_start_matches("#/$defs/");
             return match ROOT.defs.get(name) {
@@ -427,50 +452,56 @@ impl Check {
         }
         let only = schema.only_value.as_ref().map(std::slice::from_ref);
         if let Some(allowed) = schema.one_value_of.as_deref().or(only) {
-            if !allowed.iter().any(|one| same(one, value)) {
-                self.wrong_value(allowed, path);
-                self.suggest_quotes(allowed, value);
+            if allowed.iter().any(|one| same(one, value)) {
+                return value.clone();
             }
-            return;
+            self.wrong_value(allowed, path);
+            self.suggest_quotes(allowed, value);
+            return Value::Null;
         }
         let Some(kind) = schema.kind else {
-            return;
+            return value.clone();
         };
         if !kind.fits(value) {
             return self.wrong_type(path, kind.name());
         }
-        match value {
+        let correct = match value {
             Value::Number(number) => {
                 let number = number.as_f64().unwrap_or(f64::INFINITY);
-                self.range(path, "number", number, schema.minimum, schema.maximum);
+                self.range(path, "number", number, schema.minimum, schema.maximum)
             }
             Value::String(text) => self.text(schema, text, path),
             Value::Array(entries) => {
                 let (least, most) = (schema.min_items, schema.max_items);
                 self.range(path, "number of entries", count(entries.len()), least, most);
-                for (at, entry) in entries.iter().enumerate() {
-                    if let Some(items) = &schema.items {
-                        self.visit(items, entry, &step(path, &at.to_string()));
-                    }
-                }
+                let entries = entries.iter().enumerate();
+                let checked = entries.map(|(at, entry)| match &schema.items {
+                    Some(items) => self.visit(items, entry, &step(path, &at.to_string())),
+                    None => entry.clone(),
+                });
+                return Value::Array(checked.collect());
             }
-            Value::Object(fields) => self.fields(schema, fields, path),
-            Value::Bool(_) | Value::Null => {}
-        }
+            Value::Object(fields) => return self.fields(schema, fields, path),
+            Value::Bool(_) | Value::Null => true,
+        };
+        if correct { value.clone() } else { Value::Null }
     }
 
-    fn text(&mut self, schema: &Schema, text: &str, path: &str) {
+    /// Whether the text has the right length and form.
+    fn text(&mut self, schema: &Schema, text: &str, path: &str) -> bool {
         let length = count(text.chars().count());
         let (least, most) = (schema.min_length, schema.max_length);
         if !self.range(path, "number of characters", length, least, most) {
-            return;
+            return false;
         }
         let wrong = |pattern: &Pattern| !pattern.matches(text);
         let forbidden = |not: &Only| not.pattern.matches(text);
-        if schema.pattern.as_ref().is_some_and(wrong) || schema.not.as_ref().is_some_and(forbidden)
-        {
+        let is_wrong = schema.pattern.as_ref().is_some_and(wrong)
+            || schema.not.as_ref().is_some_and(forbidden);
+        if is_wrong {
             self.report(schema.code.unwrap_or(AppIssueCode::Pattern), path, []);
         }
+        !is_wrong
     }
 }
 
@@ -478,19 +509,20 @@ fn count(length: usize) -> f64 {
     u32::try_from(length).map_or(f64::INFINITY, f64::from)
 }
 
-/// Compare a document with the schema. The findings are not sorted.
-pub(crate) fn check_form(document: &Value) -> Vec<Finding> {
+/// Compare a document with the schema. The findings are not sorted. The second value is the document as
+/// the rules may read it.
+pub(crate) fn check_form(document: &Value) -> (Vec<Finding>, Value) {
     let newest = newest_app_spec_version();
     let version = app_spec_version_of(document).unwrap_or(newest);
     let mut check = Check {
         version,
         findings: Vec::new(),
     };
-    check.visit(&ROOT, document, "");
+    let checked = check.visit(&ROOT, document, "");
     if version > newest {
         let params = [("version", version.into()), ("newest", newest.into())];
         let code = AppIssueCode::NewerVersionNotEffective;
         check.report(code, "/spec/appSpecVersion", params);
     }
-    check.findings
+    (check.findings, checked)
 }

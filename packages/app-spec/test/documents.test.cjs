@@ -4,9 +4,10 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const {
-  appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, environmentsOf, newestAppSpecVersion,
+  appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, environmentsOf, isSecretSetting,
+  newestAppSpecVersion,
 } = require('../dist/index.cjs');
-const { documents, rows } = require('../../../spec/app-spec/vectors/documents.json');
+const { documents, rows, settings } = require('../../../spec/app-spec/vectors/documents.json');
 const sentences = require('../../../spec/app-spec/vectors/sentences.json');
 
 /** Write a value at a JSON Pointer. Without a value the field is removed. */
@@ -20,15 +21,24 @@ function changed(document, [pointer, ...value]) {
   return document;
 }
 
-test.each(rows)('$note', ({ base, change, issues }) => {
+/** What a product would know, from the lists of an example. */
+function factsOf({ licenses, secrets, ...facts } = {}) {
+  return {
+    ...facts,
+    ...(licenses && { licenseClass: spdx => licenses[spdx] }),
+    ...(secrets && { looksSecret: text => secrets.includes(text) }),
+  };
+}
+
+test.each(rows)('$note', ({ base, change, facts, issues }) => {
   const document = change.reduce(changed, structuredClone(documents[base]));
   const before = structuredClone(document);
-  expect(checkDocument(document)).toEqual(issues);
+  expect(checkDocument(document, factsOf(facts))).toEqual(issues);
   expect(document).toEqual(before);
   for (const issue of issues) {
     const { parameters } = appRules.find(rule => rule.code === issue.code);
     expect(Object.keys(issue.params)).toEqual(expect.arrayContaining(parameters));
-    expect(describeIssue(issue)).not.toContain('private');
+    expect(describeIssue(issue)).not.toContain('hidden');
   }
 });
 
@@ -66,6 +76,15 @@ test('issues have one order', () => {
   for (const [at, left] of sorted.entries()) {
     for (const [other, right] of sorted.entries()) expect(Math.sign(compareIssues(left, right))).toBe(Math.sign(at - other));
   }
+});
+
+test.each(settings)('a secret or not: $setting', ({ setting, secret }) => {
+  expect(isSecretSetting(setting)).toBe(secret);
+});
+
+test('every rule has an example', () => {
+  const found = new Set(rows.flatMap(row => row.issues.map(issue => issue.code)));
+  expect(appRules.map(rule => rule.code).filter(code => !found.has(code))).toEqual([]);
 });
 
 test('the environments of a document', () => {

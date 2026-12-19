@@ -14,6 +14,24 @@ type Failure = Box<dyn std::error::Error>;
 struct Vectors {
     documents: BTreeMap<String, Value>,
     rows: Vec<Row>,
+    settings: Vec<Setting>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Setting {
+    setting: Value,
+    secret: bool,
+}
+
+/// What a product would know, as lists.
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields, default, rename_all = "camelCase")]
+struct Facts {
+    repository_is_public: Option<bool>,
+    licenses: BTreeMap<String, String>,
+    secrets: Vec<String>,
+    require_pinned_image: bool,
 }
 
 #[derive(Deserialize)]
@@ -22,6 +40,8 @@ struct Row {
     note: String,
     base: String,
     change: Vec<Vec<Value>>,
+    #[serde(default)]
+    facts: Facts,
     issues: Value,
 }
 
@@ -55,23 +75,36 @@ impl Row {
         }
         Ok(document)
     }
+
+    fn check(&self, document: &Value) -> Vec<AppIssue> {
+        let facts = &self.facts;
+        let class = |spdx: &str| facts.licenses.get(spdx).cloned();
+        let secret = |text: &str| facts.secrets.iter().any(|one| one == text);
+        let facts = AppFacts {
+            repository_is_public: facts.repository_is_public,
+            license_class: Some(&class),
+            looks_secret: Some(&secret),
+            require_pinned_image: facts.require_pinned_image,
+        };
+        check_document(document, facts)
+    }
 }
 
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 122);
+    assert_eq!(vectors.rows.len(), 252);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
-        let issues = check_document(&document);
+        let issues = row.check(&document);
         assert_eq!(serde_json::to_value(&issues)?, row.issues, "{}", row.note);
         for issue in &issues {
-            assert!(!issue.to_string().contains("private"), "{}", row.note);
+            assert!(!issue.to_string().contains("hidden"), "{}", row.note);
             if let Some(fix) = &issue.fix {
                 change(&mut document, &fix.path, Some(json!(fix.value)))?;
             }
         }
-        let rest = check_document(&document);
+        let rest = row.check(&document);
         assert!(rest.iter().all(|issue| issue.fix.is_none()), "{}", row.note);
     }
     Ok(())
@@ -84,9 +117,9 @@ fn sentences() -> Result<(), Failure> {
     let vectors = vectors()?;
     let mut found = Vec::new();
     for row in &vectors.rows {
-        found.extend(check_document(&row.document(&vectors)?));
+        found.extend(row.check(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 15);
+    assert_eq!(sentences.len(), 24);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {
@@ -177,6 +210,25 @@ fn one_order() -> Result<(), Failure> {
         Ordering::Equal
     );
     Ok(())
+}
+
+#[test]
+fn secret_settings() -> Result<(), Failure> {
+    let settings = vectors()?.settings;
+    assert_eq!(settings.len(), 13);
+    for Setting { setting, secret } in settings {
+        assert_eq!(is_secret_setting(&setting), secret, "{setting}");
+    }
+    Ok(())
+}
+
+#[test]
+fn without_facts_their_rules_are_silent() {
+    let document = json!({"kind": "app", "spec": {
+        "license": {"spdx": "MIT", "class": "green"},
+        "env": [{"name": "A", "prompt": {"description": "Any.", "example": "hunter2"}}],
+    }});
+    assert!(check_document(&document, AppFacts::default()).is_empty());
 }
 
 #[test]

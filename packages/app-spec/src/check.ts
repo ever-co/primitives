@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-import { checkForm, isObject, step, withHint } from './form.js';
-import { compareIssues, compareSteps, issueOf, type AppIssue } from './issues.js';
+import { appSpecVersionOf, checkForm, isObject, step, withHint, type Finding } from './form.js';
+import { compareIssues, compareSteps, issueOf, newestAppSpecVersion, type AppIssue } from './issues.js';
+import { checkRules, type AppFacts } from './rules.js';
+import type { Spec } from './spec.js';
 
 const mostLevels = 12;
 const mostHints = 200;
@@ -37,12 +39,18 @@ function firstTooDeep(value: unknown, path: string, level: number, searched: Map
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
  * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
  * one issue. Only the first 200 issues name a similar field.
+ *
+ * Some rules need to know more than the document. Give what you know in `facts`.
  */
-export function checkDocument(document: unknown): AppIssue[] {
+export function checkDocument(document: unknown, facts: AppFacts = {}): AppIssue[] {
   const spec = isObject(document) ? document['spec'] : undefined;
   const searched = new Map<unknown, number>();
   if (isTooDeep(spec, 1, searched)) return [firstTooDeep(spec, '/spec', 1, searched)];
-  return checkForm(document)
+  const { findings, value } = checkForm(document);
+  const checked = isObject(value) ? value['spec'] : undefined;
+  const version = appSpecVersionOf(document) ?? newestAppSpecVersion;
+  const broken = isObject(checked) ? checkRules(checked as unknown as Spec, version, facts) : [];
+  return [...findings, ...broken.map((issue): Finding => ({ issue }))]
     .sort((a, b) => compareIssues(a.issue, b.issue))
     .map((finding, at) => at < mostHints ? withHint(finding) : finding.issue);
 }

@@ -15,41 +15,69 @@ pub enum AppIssueLevel {
     Info,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AppIssueCode {
-    Required,
-    InvalidType,
-    InvalidEnum,
-    OutOfRange,
-    Pattern,
-    PathOutsideRepository,
-    UnknownField,
-    UnknownFieldNewerVersion,
-    OverrideNotAllowed,
-    #[serde(rename = "needs_spec_version_2")]
-    NeedsSpecVersion2,
-    NewerVersionNotEffective,
+macro_rules! codes {
+    ($($name:ident = $text:literal,)*) => {
+        #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+        pub enum AppIssueCode {
+            $(#[serde(rename = $text)] $name,)*
+        }
+
+        impl AppIssueCode {
+            /// The stable text of the code.
+            #[must_use]
+            pub const fn as_str(self) -> &'static str {
+                match self {
+                    $(Self::$name => $text,)*
+                }
+            }
+        }
+    };
 }
 
-impl AppIssueCode {
-    /// The stable text of the code.
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Required => "required",
-            Self::InvalidType => "invalid_type",
-            Self::InvalidEnum => "invalid_enum",
-            Self::OutOfRange => "out_of_range",
-            Self::Pattern => "pattern",
-            Self::PathOutsideRepository => "path_outside_repository",
-            Self::UnknownField => "unknown_field",
-            Self::UnknownFieldNewerVersion => "unknown_field_newer_version",
-            Self::OverrideNotAllowed => "override_not_allowed",
-            Self::NeedsSpecVersion2 => "needs_spec_version_2",
-            Self::NewerVersionNotEffective => "newer_version_not_effective",
-        }
-    }
+codes! {
+    Required = "required",
+    InvalidType = "invalid_type",
+    InvalidEnum = "invalid_enum",
+    OutOfRange = "out_of_range",
+    Pattern = "pattern",
+    PathOutsideRepository = "path_outside_repository",
+    UnknownField = "unknown_field",
+    UnknownFieldNewerVersion = "unknown_field_newer_version",
+    OverrideNotAllowed = "override_not_allowed",
+    NeedsSpecVersion2 = "needs_spec_version_2",
+    NewerVersionNotEffective = "newer_version_not_effective",
+    WebComponentNeedsPort = "web_component_needs_port",
+    WorkerPortForbidden = "worker_port_forbidden",
+    WorkerProbeWithoutPort = "worker_probe_without_port",
+    StrategyRequiresComponents = "strategy_requires_components",
+    ComponentsRequireStrategy = "components_require_strategy",
+    PrimaryComponentInvalid = "primary_component_invalid",
+    DuplicateName = "duplicate_name",
+    EnvSourceCount = "env_source_count",
+    LiteralSecretValue = "literal_secret_value",
+    GeneratedNotSecret = "generated_not_secret",
+    LiteralSecretInBuildArgs = "literal_secret_in_build_args",
+    PromptExampleSecret = "prompt_example_secret",
+    UpstreamPrApprovalRequired = "upstream_pr_approval_required",
+    UpstreamForbiddenForLink = "upstream_forbidden_for_link",
+    UpstreamSyncRequiresUpstream = "upstream_sync_requires_upstream",
+    UpstreamPrsRequireFork = "upstream_prs_require_fork",
+    ComponentRefUnknown = "component_ref_unknown",
+    HttpJobRequiresWebComponent = "http_job_requires_web_component",
+    LimitBelowRequest = "limit_below_request",
+    VolumeReplicas = "volume_replicas",
+    ImageNotPinned = "image_not_pinned",
+    AdvisoryCheck = "advisory_check",
+    ScheduleTooFrequent = "schedule_too_frequent",
+    CronInvalid = "cron_invalid",
+    ReservedEnvName = "reserved_env_name",
+    LicenseDeclaredMismatch = "license_declared_mismatch",
+    KeypairFormatUnsupported = "keypair_format_unsupported",
+    KeypairPasswordInvalid = "keypair_password_invalid",
+    SourceOfferMissing = "sourceOfferMissing",
+    PublicBucketUndeclared = "public_bucket_undeclared",
+    BlueprintRepoOutsideOrg = "blueprint_repo_outside_org",
+    ExactlyOneOf = "exactly_one_of",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]

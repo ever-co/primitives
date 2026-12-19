@@ -8,7 +8,16 @@ export type AppIssueLevel = 'error' | 'warning' | 'info';
 export type AppIssueCode =
   | 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository'
   | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed'
-  | 'needs_spec_version_2' | 'newer_version_not_effective';
+  | 'needs_spec_version_2' | 'newer_version_not_effective'
+  | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port'
+  | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name'
+  | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args'
+  | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link'
+  | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown'
+  | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned'
+  | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch'
+  | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared'
+  | 'blueprint_repo_outside_org' | 'exactly_one_of';
 
 /** One thing to know about a document. It never repeats a value of the document. */
 export interface AppIssue {
@@ -45,8 +54,9 @@ const levels: readonly AppIssueLevel[] = ['error', 'warning', 'info'];
 
 export function issueOf(
   code: AppIssueCode, path: string, params: AppIssue['params'] = {}, fix?: AppIssue['fix'],
+  level: AppIssueLevel = byCode.get(code)!.level,
 ): AppIssue {
-  const { rule, level } = byCode.get(code)!;
+  const { rule } = byCode.get(code)!;
   return Object.freeze({ code, ...(rule && { rule }), level, path, params: Object.freeze(params), ...(fix && { fix }) });
 }
 

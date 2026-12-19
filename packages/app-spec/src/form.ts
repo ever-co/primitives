@@ -144,24 +144,46 @@ export function environmentsOf(document: unknown): (readonly [name: string, envi
     .sort(([a], [b]) => compareText(a, b));
 }
 
-/** Compare a document with the schema. The findings are not sorted. */
-export function checkForm(document: unknown): Finding[] {
+/**
+ * Whether a setting of `env` is a secret. A generated value always is, so never read the field `secret` alone. If that
+ * field is not a plain `false`, the setting counts as a secret.
+ */
+export function isSecretSetting(setting: unknown): boolean {
+  if (!isObject(setting)) return false;
+  return setting['generate'] !== undefined || setting['secret'] !== undefined && setting['secret'] !== false;
+}
+
+export interface CheckedForm {
+  /** What is wrong, not sorted. */
+  readonly findings: Finding[];
+  /** The fields that the schema knows. A value that is wrong is null here, so that no rule judges it again. */
+  readonly value: unknown;
+}
+
+/** Compare a document with the schema. */
+export function checkForm(document: unknown): CheckedForm {
   const findings: Finding[] = [];
   const version = appSpecVersionOf(document) ?? newestAppSpecVersion;
-  const report = (...issue: Parameters<typeof issueOf>) => void findings.push({ issue: issueOf(...issue) });
+  function report(...issue: Parameters<typeof issueOf>): null {
+    findings.push({ issue: issueOf(...issue) });
+    return null;
+  }
 
-  function range(path: string, what: string, value: number, least = -Infinity, most = Infinity): void {
+  /** Whether the value lies between both limits. */
+  function range(path: string, what: string, value: number, least = -Infinity, most = Infinity): boolean {
     if (value < least) report('out_of_range', path, { what, bound: 'at least', limit: least });
     if (value > most) report('out_of_range', path, { what, bound: 'at most', limit: most });
+    return value >= least && value <= most;
   }
 
   function unknown(schema: Schema, key: string, path: string): void {
-    if (version > newestAppSpecVersion) return report('unknown_field_newer_version', path, { name: key });
-    if (schema['x-unknown']) return report(schema['x-unknown'], path, { name: key, allowed: known(schema).list });
-    findings.push({ issue: issueOf('unknown_field', path, { name: key }), block: schema });
+    if (version > newestAppSpecVersion) report('unknown_field_newer_version', path, { name: key });
+    else if (schema['x-unknown']) report(schema['x-unknown'], path, { name: key, allowed: known(schema).list });
+    else findings.push({ issue: issueOf('unknown_field', path, { name: key }), block: schema });
   }
 
-  function fields(schema: Schema, value: Record<string, unknown>, path: string): void {
+  function fields(schema: Schema, value: Record<string, unknown>, path: string): unknown {
+    const checked: [string, unknown][] = [];
     for (const name of schema.required ?? []) {
       if (!Object.hasOwn(value, name)) report('required', path + step(name), { name });
     }
@@ -169,17 +191,18 @@ export function checkForm(document: unknown): Finding[] {
       const place = path + step(key);
       const own = schema.properties && Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
       if (own && (own['x-since'] ?? 1) > version) {
-        report('needs_spec_version_2', place, { name: key }, { path: '/spec/appSpecVersion', value: 2 });
-      } else if (own) visit(own, child, place);
+        checked.push([key, report('needs_spec_version_2', place, { name: key }, { path: '/spec/appSpecVersion', value: 2 })]);
+      } else if (own) checked.push([key, visit(own, child, place)]);
       // A note of the author, also where the keys are names, such as those of environments. Nothing may act on it.
       else if (key.startsWith('x-') || schema.additionalProperties === undefined) continue;
       else if (schema.additionalProperties === false) unknown(schema, key, place);
       else if (schema.propertyNames && !matches(schema.propertyNames.pattern, key)) report('pattern', place);
-      else visit(schema.additionalProperties, child, place);
+      else checked.push([key, visit(schema.additionalProperties, child, place)]);
     }
+    return Object.fromEntries(checked);
   }
 
-  function visit(schema: Schema, value: unknown, path: string): void {
+  function visit(schema: Schema, value: unknown, path: string): unknown {
     if (schema.$ref) return visit(root.$defs[schema.$ref.slice('#/$defs/'.length)]!, value, path);
     if (schema.anyOf) {
       const fitting = schema.anyOf.find(one => hasType(one.type, value));
@@ -195,32 +218,31 @@ export function checkForm(document: unknown): Finding[] {
     }
     const allowed = schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
     if (allowed) {
-      if (allowed.includes(value as Primitive)) return;
+      if (allowed.includes(value as Primitive)) return value;
       const names = [...new Set(allowed.map(String))].join(', ');
       // YAML reads a version without quotes as a number.
       const meant = allowed.find(one => typeof value === 'number' && typeof one === 'string' && Number(one) === value);
       if (meant === undefined) return report('invalid_enum', path, { allowed: names });
       return report('invalid_enum', path, { allowed: names, quoted: `"${meant}"` }, { path, value: String(meant) });
     }
-    if (!schema.type) return;
+    if (!schema.type) return value;
     if (!hasType(schema.type, value)) return report('invalid_type', path, { expected: names[schema.type] });
-    if (typeof value === 'number') range(path, 'number', value, schema.minimum, schema.maximum);
-    else if (typeof value === 'string') {
-      const length = [...value].length;
-      range(path, 'number of characters', length, schema.minLength, schema.maxLength);
-      if (length < (schema.minLength ?? 0) || length > (schema.maxLength ?? Infinity)) return;
-      if (schema.pattern && !matches(schema.pattern, value) || schema.not && matches(schema.not.pattern, value)) {
-        report(schema['x-code'] ?? 'pattern', path);
-      }
-    } else if (Array.isArray(value)) {
+    if (typeof value === 'number') return range(path, 'number', value, schema.minimum, schema.maximum) ? value : null;
+    if (typeof value === 'string') {
+      if (!range(path, 'number of characters', [...value].length, schema.minLength, schema.maxLength)) return null;
+      const wrong = schema.pattern && !matches(schema.pattern, value) || schema.not && matches(schema.not.pattern, value);
+      return wrong ? report(schema['x-code'] ?? 'pattern', path) : value;
+    }
+    if (Array.isArray(value)) {
       range(path, 'number of entries', value.length, schema.minItems, schema.maxItems);
-      for (const [at, entry] of value.entries()) visit(schema.items!, entry, path + step(at));
-    } else if (isObject(value)) fields(schema, value, path);
+      return value.map((entry, at) => visit(schema.items!, entry, path + step(at)));
+    }
+    return isObject(value) ? fields(schema, value, path) : value;
   }
 
-  visit(root, document, '');
+  const value = visit(root, document, '');
   if (version > newestAppSpecVersion) {
     report('newer_version_not_effective', '/spec/appSpecVersion', { version, newest: newestAppSpecVersion });
   }
-  return findings;
+  return { findings, value };
 }

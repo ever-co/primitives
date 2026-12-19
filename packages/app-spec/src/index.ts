@@ -2,7 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 export { checkDocument } from './check.js';
-export { appDocumentSchema, appSpecVersionOf, environmentsOf } from './form.js';
+export type { AppFacts } from './rules.js';
+export { appDocumentSchema, appSpecVersionOf, environmentsOf, isSecretSetting } from './form.js';
 export {
   appRules, compareIssues, describeIssue, newestAppSpecVersion, type AppIssue, type AppIssueCode, type AppIssueLevel,
   type AppRule,
