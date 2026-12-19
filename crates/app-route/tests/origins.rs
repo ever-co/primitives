@@ -31,6 +31,7 @@ struct Rules {
     #[serde(rename = "self")]
     own: String,
     peers: HashMap<String, bool>,
+    granted: bool,
     listed: Vec<String>,
 }
 #[derive(Deserialize)]
@@ -78,6 +79,7 @@ struct Readable {
     rules: String,
     origin: Option<String>,
     allowed: bool,
+    vary: bool,
 }
 
 #[derive(Deserialize)]
@@ -105,6 +107,7 @@ impl Rules {
         run(&OriginRules {
             own: &self.own,
             peer: &|host| self.peers.get(host).copied(),
+            granted: self.granted,
             listed: &listed,
         })
     }
@@ -133,7 +136,7 @@ fn origins() -> Result<(), Failure> {
         rows.readable.len(),
         rows.answers.len(),
     ];
-    assert_eq!(counts, [23, 41, 7, 15, 7, 35]);
+    assert_eq!(counts, [23, 41, 7, 15, 11, 45]);
 
     for row in &rows.normal {
         assert_eq!(normalize_origin(&row.raw), row.origin, "{}", row.raw);
@@ -189,6 +192,8 @@ fn origins() -> Result<(), Failure> {
         let mut expected = Vec::new();
         if row.allowed {
             expected = reading(origin.unwrap_or_default());
+        }
+        if row.vary {
             expected.push(("Vary", "Origin".to_owned()));
         }
         assert_eq!(fields, expected, "{}", row.note);
