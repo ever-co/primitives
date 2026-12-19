@@ -101,7 +101,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 307);
+    assert_eq!(vectors.rows.len(), 312);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = row.check(&document);
