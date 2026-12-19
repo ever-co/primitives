@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+import { compareText } from './issues.js';
+
 /**
  * A field of a document after the check of its form. Undefined: it is not there. Null: it is there, but it is wrong and
  * has an issue already, so a rule must not guess what was meant.
  */
 export type Field<T> = T | null | undefined;
 
-type List<T> = Field<readonly Field<T>[]>;
+export type List<T> = Field<readonly Field<T>[]>;
 
 export const isThere = (value: unknown): boolean => value !== undefined;
 
@@ -27,11 +29,18 @@ export function entries<T>(list: Field<readonly Field<T>[]>): (readonly [entry: 
   return (list ?? []).flatMap((entry, at) => entry === null || entry === undefined ? [] : [[entry, at] as const]);
 }
 
+/** The correct blocks whose keys are names, in the order of the names. */
+export function members<T>(blocks: Field<Readonly<Record<string, Field<T>>>>): (readonly [name: string, block: T])[] {
+  return Object.entries(blocks ?? {})
+    .flatMap(([name, block]) => block === null || block === undefined ? [] : [[name, block] as const])
+    .sort(([a], [b]) => compareText(a, b));
+}
+
 export interface Call {
   readonly name: Field<string>;
   readonly component: Field<string>;
   readonly command: Field<unknown>;
-  readonly http: Field<{ readonly authEnv: Field<string> }>;
+  readonly http: Field<Readonly<Record<'path' | 'authEnv', Field<string>>>>;
 }
 
 export interface Probe {
@@ -73,11 +82,35 @@ export interface DependencyBlock {
   readonly publicBuckets?: List<string>;
 }
 
+export interface Need {
+  readonly name: Field<string>;
+  readonly type: Field<string>;
+  readonly engines: List<string>;
+  readonly consumer: Field<{ readonly path: Field<string> }>;
+  readonly hosts: List<string | Readonly<Record<'host' | 'purpose', Field<string>>>>;
+}
+
+/** A form of the app with its own block. */
+export interface Form {
+  readonly form: Field<'container' | 'worker' | 'static'>;
+  readonly worker: Field<object>;
+  readonly static: Field<object>;
+}
+
+export interface Access {
+  readonly default: Field<'members' | 'invited' | 'signed-in' | 'public'>;
+  readonly publicRoutes: List<{ readonly path: Field<string> }>;
+  readonly roles: List<{ readonly name: Field<string> }>;
+  readonly signIn: Field<{ readonly mode: Field<string>; readonly headers: Field<object>; readonly oidc: Field<object> }>;
+}
+
+type Build = NonNullable<Spec['build']>;
+
 /** The fields that the rules read. */
 export interface Spec {
   readonly source: Field<{ readonly relation: Field<'fork' | 'private-copy' | 'link'>; readonly upstream: Field<unknown> }>;
   readonly license: Field<Readonly<Record<'spdx' | 'class' | 'sourceOfferUrl', Field<string>>>>;
-  readonly runtime: Field<{ readonly form: Field<'container' | 'worker' | 'static'> }>;
+  readonly runtime: Field<Form & { readonly alternatives: List<Form> }>;
   readonly build: Field<{
     readonly strategy: Field<'dockerfile' | 'image' | 'auto' | 'none'>;
     readonly image: Field<string>;
@@ -86,7 +119,7 @@ export interface Spec {
   }>;
   readonly components: List<Component>;
   readonly dependencies: Field<Readonly<Record<'postgres' | 'redis' | 'objectStorage' | 'smtp', Field<DependencyBlock>>>>;
-  readonly needs: List<{ readonly name: Field<string>; readonly type: Field<string> }>;
+  readonly needs: List<Need>;
   readonly env: List<Setting>;
   readonly jobs: List<Call>;
   readonly cron: List<Call & { readonly schedule: Field<string> }>;
@@ -95,4 +128,21 @@ export interface Spec {
   readonly domains: Field<{ readonly primaryComponent: Field<string>; readonly publicUrlEnv: List<string> }>;
   readonly upstreamSync: Field<{ readonly schedule: Field<string> }>;
   readonly upstreamPullRequests: Field<Readonly<Record<'enabled' | 'requireApproval', Field<boolean>>>>;
+  readonly access: Field<Access>;
+  readonly ai: Field<{ readonly classes: List<Readonly<Record<'name' | 'purpose', Field<string>>>> }>;
+  readonly connections: List<Readonly<Record<'provider' | 'purpose', Field<string>>>>;
+  readonly tools: Field<{ readonly mcp: Field<string> }>;
+  readonly events: Field<{ readonly emits: List<object>; readonly listens: List<{ readonly path: Field<string> }> }>;
+  readonly mail: Field<{ readonly receives: Field<{ readonly path: Field<string> }> }>;
+  readonly desktop: Field<{ readonly shortcuts: List<object> }>;
+  readonly catalog: Field<{ readonly categories: List<string> }>;
+  readonly targets: Field<Readonly<Record<string, Field<{
+    readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<object>; readonly components: List<object>;
+  }>>>>;
+  readonly environments: Field<Readonly<Record<string, Field<{
+    readonly env: List<Setting>;
+    readonly access: Field<Pick<Access, 'default'>>;
+    readonly components: List<object>;
+    readonly cron: List<object>;
+  }>>>>;
 }

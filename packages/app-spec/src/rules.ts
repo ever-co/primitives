@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+import { checkAccess, checkForms, type AccessFacts } from './access.js';
 import { issueOf, type AppIssue } from './issues.js';
+import { checkNames } from './names.js';
 import { judgeSchedule } from './schedule.js';
 import { checkSettings, type Report } from './settings.js';
 import {
-  byName, entries, everyHasName, isThere, type Call, type Component, type Field, type Probe, type Setting, type Spec,
+  byName, entries, everyHasName, isThere, members, type Call, type Component, type Field, type Probe, type Setting, type Spec,
 } from './spec.js';
 
 /** What only the caller can know. A rule whose fact is missing is left out. */
-export interface AppFacts {
+export interface AppFacts extends AccessFacts {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -27,7 +29,6 @@ export interface AppFacts {
 
 const secretWords = /SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|APIKEY|API_KEY/;
 const sources = ['value', 'from', 'template', 'generate', 'prompt'] as const;
-const reservedPrefix = 'EVER_WORKS_';
 /** A licence in an SPDX expression whose id starts with `AGPL-`. */
 const agpl = /(^|[^a-z0-9.-])agpl-/i;
 
@@ -118,10 +119,14 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     if (build.strategy === 'image' && build.image && !build.image.includes('@sha256:')) {
       report('image_not_pinned', 'build/image', {}, facts.requirePinnedImage ? { level: 'error' } : {});
     }
-    for (const [argument, at] of entries(build.args)) {
-      exactlyOne('value', 'fromEnv', argument, `build/args/${at}`);
+    buildArguments(build.args, 'build/args');
+  }
+
+  function buildArguments(args: NonNullable<Spec['build']>['args'], path: string): void {
+    for (const [argument, at] of entries(args)) {
+      exactlyOne('value', 'fromEnv', argument, `${path}/${at}`);
       if (argument.value && (secretWords.test(argument.name ?? '') || facts.looksSecret?.(argument.value))) {
-        report('literal_secret_in_build_args', `build/args/${at}/value`);
+        report('literal_secret_in_build_args', `${path}/${at}/value`);
       }
     }
   }
@@ -157,16 +162,13 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     }
   }
 
-  /** The names of one list. `taken` has names that other entries take without writing them. */
-  function names(list: string, given: Field<readonly Field<{ readonly name: Field<string> }>[]>, taken = new Map<string, string>()) {
-    const first = new Map<string, string>();
-    for (const [{ name }, at] of entries(given)) {
-      if (!name) continue;
-      const other = taken.get(name) ?? first.get(name);
-      const path = `${list}/${at}/name`;
-      if (other !== undefined) report('duplicate_name', path, { other });
-      if (!first.has(name)) first.set(name, '/spec/' + path);
+  /** Secrets that stand in the document itself. */
+  function written({ secret, value, prompt }: Setting, path: string): void {
+    const isOld = version === 1;
+    if (typeof value === 'string' && (secret || !isOld && facts.looksSecret?.(value))) {
+      report(isOld ? 'literal_secret_value' : 'secret_in_document', path + '/value');
     }
+    if (prompt?.example && facts.looksSecret?.(prompt.example)) report('prompt_example_secret', path + '/prompt/example');
   }
 
   function setting(entry: Setting, path: string): void {
@@ -175,12 +177,8 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
       const params = { allowed: sources.join(', '), ...(found.length && { found: found.join(', ') }) };
       report('env_source_count', path, params);
     }
-    if (entry.name?.startsWith(reservedPrefix)) report('reserved_env_name', path + '/name', { prefix: reservedPrefix });
-    if (entry.secret && typeof entry.value === 'string') report('literal_secret_value', path + '/value');
+    written(entry, path);
     if (entry.secret === false && isThere(entry.generate)) report('generated_not_secret', path + '/secret');
-    if (entry.prompt?.example && facts.looksSecret?.(entry.prompt.example)) {
-      report('prompt_example_secret', path + '/prompt/example');
-    }
     keypair(entry, path + '/generate/keypair');
   }
 
@@ -222,10 +220,16 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   build();
   origin();
   primaryComponent();
-  for (const list of ['components', 'jobs', 'cron', 'smoke', 'checks'] as const) names(list, spec[list]);
-  const pairs = entries(spec.env).filter(([{ name, generate }]) => name && generate?.kind === 'keypair');
-  names('env', spec.env, new Map(pairs.reverse().map(([{ name }, at]) => [name + '_PUBLIC', `/spec/env/${at}/name`])));
+  checkNames(spec, version, report);
+  checkForms(spec, report);
+  checkAccess(spec, report, facts);
   for (const [entry, at] of entries(spec.env)) setting(entry, `env/${at}`);
+  // What an environment or a target changes is judged with the rest of the document when both are put together. Only a
+  // secret is wrong wherever it stands.
+  for (const [name, { env }] of members(spec.environments)) {
+    for (const [entry, at] of entries(env)) written(entry, `environments/${name}/env/${at}`);
+  }
+  for (const [name, { build }] of members(spec.targets)) buildArguments(build?.args, `targets/${name}/build/args`);
   const hasAddress = webs.length > 0 || !complete || !runsContainers;
   checkSettings(spec, version, { components: named, complete, form, hasAddress }, report, facts.matchesPattern);
   for (const list of ['jobs', 'cron', 'smoke'] as const) {
