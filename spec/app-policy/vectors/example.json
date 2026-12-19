@@ -30,6 +30,15 @@
     {"id": "grp_editors", "name": "Éditeurs", "claim": "editors"},
     {"id": "grp_sellers", "name": "Sellers"}
   ],
-  "limits": {},
-  "signIn": {}
+  "signIn": {
+    "lifetimes": {
+      "home": "P14D",
+      "app": "PT12H",
+      "admin": "PT8H",
+      "fresh": "PT5M"
+    },
+    "secondFactor": "everyone",
+    "failClosed": true
+  },
+  "limits": {}
 }

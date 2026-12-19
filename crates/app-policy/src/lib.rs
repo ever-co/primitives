@@ -10,11 +10,12 @@ mod signed;
 mod time;
 
 pub use document::{
-    AppRoute, AppSignIn, HeaderNames, KnowsBlock, LocalSeen, OpenBlock, PolicyAccess, PolicyApp,
-    PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant, PolicyGroup, PolicyMode, PolicyPerson,
-    PolicyRoute, PolicyState, ResourcePolicy, SignInMode, check_policy,
+    AppRoute, AppSignIn, HeaderNames, KnowsBlock, Lifetimes, LocalSeen, OpenBlock, PolicyAccess,
+    PolicyApp, PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant, PolicyGroup, PolicyMode,
+    PolicyPerson, PolicyRoute, PolicySignIn, PolicyState, ResourcePolicy, SecondFactor, SignInMode,
+    check_policy,
 };
-pub use policy::{Policy, PolicyAge, PolicyCaller, PolicyRight};
+pub use policy::{Policy, PolicyAge, PolicyCaller, PolicyRight, SignInRules};
 pub use shape::Problem;
 pub use signed::{
     HeadKind, NextKey, PolicyExpected, PolicyHead, PolicyPart, PolicyRead, PolicyReason,

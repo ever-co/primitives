@@ -5,7 +5,7 @@ const { Policy, checkPolicy } = require('../dist/index.cjs');
 const { edited, knows } = require('./edit.cjs');
 const example = require('../../../spec/app-policy/vectors/example.json');
 const { rows } = require('../../../spec/app-policy/vectors/documents.json');
-const { rights, peers, readOnly, ages } = require('../../../spec/app-policy/vectors/rights.json');
+const { rights, peers, readOnly, ages, signIn } = require('../../../spec/app-policy/vectors/rights.json');
 
 const policyOf = row => {
   const document = edited(example, row);
@@ -37,6 +37,10 @@ test.each(readOnly)('mode: $note', ({ host, now, readOnly: expected, ...row }) =
 
 test.each(ages)('age: $note', ({ now, age, ...row }) => {
   expect(policyOf(row).age(now)).toBe(age);
+});
+
+test.each(signIn)('sign in: $note', ({ signIn: expected, ...row }) => {
+  expect(policyOf(row).signIn).toEqual(expected);
 });
 
 test('lookups', () => {

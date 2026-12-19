@@ -49,7 +49,6 @@ pub fn knows(known: &[String]) -> impl Fn(OpenBlock, &Map<String, Value>) -> boo
         let name = match name {
             OpenBlock::Limits => "limits",
             OpenBlock::Services => "services",
-            OpenBlock::SignIn => "signIn",
         };
         known.iter().any(|known| known == name)
     }

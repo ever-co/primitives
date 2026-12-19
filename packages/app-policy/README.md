@@ -45,7 +45,7 @@ Store the highest version before you use the document. To read a stored document
 
 If the head has `next`, it names the key for the documents after this one, and the new owner if that changes too. Such a head has two signatures, the second one in `nextSignature`. Pin `next.key` when the document is in force. From then on the old key counts for nothing.
 
-The fields of `limits`, `signIn` and the `services` of an app belong to the program that uses them. Give a function `knows` that says whether you know everything in such a block. Without it a block that is not empty refuses the document.
+The fields of `limits` and of the `services` of an app belong to the program that uses them. Give a function `knows` that says whether you know everything in such a block. Without it a block that is not empty refuses the document.
 
 ## Rights
 
@@ -55,9 +55,10 @@ The fields of `limits`, `signIn` and the `services` of an app belong to the prog
 - A person in the group `admins` has the role `admin` in every app. `viaAdmins` says that it came from there and not from a grant. Write that down. If the app says `adminsMayOpen: false`, an admin has the rights of everybody else, and a grant to `admins` does not count.
 - Somebody who did not sign in is `{ kind: 'nobody' }`. Only a public app lets such a visitor in, with no role, also not `user`. Tell the app no person then.
 - A person whose status is not `active` gets the same answer as somebody who did not sign in. End the sessions of this person.
+- A person also has each group whose `claim` is one of the names in `statedGroups`, letter for letter. Give there what the source of this session stated, and only if you trust that source for groups: somebody who runs another source could use the same name. `admins` and `members` never come from a source.
 - The state of an app does not change rights. Look at `app.state` and `isReadOnly` yourself.
 
-`peer` says whether another app may call this one, and fits the rules of `@ever-co/app-route`. A grant to an app counts in the same environment only, so a preview cannot call the app that people use. `age` says whether the document is `fresh`, `stale` or `expired`.
+`peer` says whether another app may call this one, and fits the rules of `@ever-co/app-route`. A grant to an app counts in the same environment only, so a preview cannot call the app that people use. `age` says whether the document is `fresh`, `stale` or `expired`. `policy.signIn` has the lifetimes of sessions in milliseconds, who needs a second factor, and whether an expired document lets nobody in any more, each with its default.
 
 ## Writing a document
 

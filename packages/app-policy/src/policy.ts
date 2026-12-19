@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-import type { PolicyApp, PolicyDocument, PolicyGrant, PolicyPerson } from './document.js';
+import type { PolicyApp, PolicyDocument, PolicyGrant, PolicyPerson, PolicySignIn, SecondFactor } from './document.js';
 import { spanOf, timeOf } from './time.js';
 
 /** Who wants to open an app. */
@@ -13,6 +13,8 @@ export type PolicyCaller =
     readonly source?: string;
     /** The address that this source states as verified. */
     readonly verifiedMail?: string;
+    /** Names of groups that this source stated this time. Give them only if you trust the source for groups. */
+    readonly statedGroups?: readonly string[];
   }
   | { readonly kind: 'agent' | 'service'; readonly id: string }
   /** Somebody who did not sign in. */
@@ -30,9 +32,31 @@ export interface PolicyRight {
 
 /**
  * `fresh`, or `stale`: show a warning, or `expired`: nothing new is offered, such as invitations and wider rights. People
- * keep working, unless the workspace wants it otherwise.
+ * keep working, unless `signIn.failClosed` is true.
  */
 export type PolicyAge = 'expired' | 'fresh' | 'stale';
+
+/** How people sign in, with every default. Times are in milliseconds. */
+export interface SignInRules {
+  /** A session of the gateway's own pages ends after so long without use. Without a word of the document 30 days. */
+  readonly home: number;
+  /** A session of an app ends after so long without use. 7 days. */
+  readonly app: number;
+  /** An administrator signs in again after so long. 24 hours. */
+  readonly admin: number;
+  /** A dangerous action needs a sign-in that is no older. 10 minutes. */
+  readonly fresh: number;
+  /** `admins`. */
+  readonly secondFactor: SecondFactor;
+  /** Whether nobody gets in any more with an expired document. False. */
+  readonly failClosed: boolean;
+}
+
+export function signInRules({ lifetimes = {}, secondFactor = 'admins', failClosed = false }: PolicySignIn = {}): SignInRules {
+  const { home = 'P30D', app = 'P7D', admin = 'PT24H', fresh = 'PT10M' } = lifetimes;
+  const [homeMs = 0, appMs = 0, adminMs = 0, freshMs = 0] = [home, app, admin, fresh].map(spanOf);
+  return { home: homeMs, app: appMs, admin: adminMs, fresh: freshMs, secondFactor, failClosed };
+}
 
 /** Whether an end has come. Nobody reads an end that is no time, so it counts as over. */
 const isOver = (until: string | undefined, now: number): boolean => until !== undefined && !(now < (timeOf(until) ?? 0));
@@ -46,16 +70,21 @@ function domainOf(mail: string | undefined): string | undefined {
 /** A policy document with its lookups. It never changes: make a new one for each version and each change at the gateway. */
 export class Policy {
   readonly document: PolicyDocument;
+  readonly signIn: SignInRules;
   readonly #hosts: ReadonlyMap<string, PolicyApp>;
   readonly #apps: ReadonlyMap<string, PolicyApp>;
   readonly #people: ReadonlyMap<string, PolicyPerson>;
+  /** The name at the place where people sign in, by the id of the group. */
+  readonly #claims: ReadonlyMap<string, string>;
 
   /** Take a document that was read by this package, or checked by `checkPolicy`. */
   constructor(document: PolicyDocument) {
     this.document = document;
+    this.signIn = signInRules(document.signIn);
     this.#hosts = new Map(document.apps.map(app => [app.host, app]));
     this.#apps = new Map(document.apps.map(app => [app.id + ' ' + app.environment, app]));
     this.#people = new Map(document.people.map(person => [person.id, person]));
+    this.#claims = new Map(document.groups.flatMap(({ id, claim }) => claim === undefined ? [] : [[id, claim]]));
   }
 
   /** The app at a host in its normal form. */
@@ -88,7 +117,11 @@ export class Policy {
     const fits = ({ subject, mailDomain }: PolicyGrant): boolean => {
       if (caller.kind !== 'person') return subject === caller.id && subject.startsWith(caller.kind === 'agent' ? 'agt_' : 'svc_');
       if (subject === 'admins') return mayOpen && groups.includes(subject);
-      if (subject === 'members' || subject.startsWith('grp_')) return groups.includes(subject);
+      if (subject === 'members') return groups.includes(subject);
+      if (subject.startsWith('grp_')) {
+        const claim = this.#claims.get(subject);
+        return groups.includes(subject) || claim !== undefined && caller.statedGroups?.includes(claim) === true;
+      }
       if (subject.startsWith('per_')) return subject === caller.id;
       return !!caller.source && subject === 'source:' + caller.source
         && (mailDomain === undefined || mailDomain === domainOf(caller.verifiedMail));

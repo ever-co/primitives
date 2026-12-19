@@ -36,7 +36,7 @@ fn documents() -> Result<(), Failure> {
     }
     let source = include_str!("../../../spec/app-policy/vectors/documents.json");
     let Documents { rows } = serde_json::from_str(source)?;
-    assert_eq!(rows.len(), 244);
+    assert_eq!(rows.len(), 295);
     let example = example()?;
     for row in rows {
         let document = edited(&example, &row.change)?;
@@ -62,6 +62,7 @@ struct Vectors {
     peers: Vec<Peer>,
     read_only: Vec<ReadOnly>,
     ages: Vec<Age>,
+    sign_in: Vec<SignInRow>,
 }
 
 #[derive(Deserialize)]
@@ -83,10 +84,12 @@ struct Caller {
     id: Option<String>,
     source: Option<String>,
     verified_mail: Option<String>,
+    #[serde(default)]
+    stated_groups: Vec<String>,
 }
 
 impl Caller {
-    fn read(&self) -> Result<PolicyCaller<'_>, Failure> {
+    fn read<'a>(&'a self, stated: &'a [&'a str]) -> Result<PolicyCaller<'a>, Failure> {
         let id = self.id.as_deref().ok_or("no id");
         Ok(match self.kind.as_str() {
             "nobody" => PolicyCaller::Nobody,
@@ -96,6 +99,7 @@ impl Caller {
                 id: id?,
                 source: self.source.as_deref(),
                 verified_mail: self.verified_mail.as_deref(),
+                stated_groups: stated,
             },
         })
     }
@@ -134,6 +138,15 @@ struct Age {
     age: String,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SignInRow {
+    note: String,
+    #[serde(flatten)]
+    change: Change,
+    sign_in: Value,
+}
+
 fn vectors() -> Result<Vectors, Failure> {
     let source = include_str!("../../../spec/app-policy/vectors/rights.json");
     Ok(serde_json::from_str(source)?)
@@ -142,18 +155,43 @@ fn vectors() -> Result<Vectors, Failure> {
 #[test]
 fn rights() -> Result<(), Failure> {
     let rows = vectors()?.rights;
-    assert_eq!(rows.len(), 71);
+    assert_eq!(rows.len(), 85);
     for row in rows {
         let policy = policy_of(&row.change)?;
         let app = policy.app_at(&row.host).ok_or("no app")?;
-        let found = policy.right_of(app, row.caller.read()?, row.now);
+        let stated: Vec<_> = row
+            .caller
+            .stated_groups
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let found = policy.right_of(app, row.caller.read(&stated)?, row.now);
         if let Some(other) = &row.same_as {
-            assert_eq!(policy.right_of(app, other.read()?, row.now), found);
+            assert_eq!(policy.right_of(app, other.read(&[])?, row.now), found);
         }
         let found = found.map(
             |PolicyRight { roles, via_admins }| json!({ "roles": roles, "viaAdmins": via_admins }),
         );
         assert_eq!(found.unwrap_or_default(), row.right, "{}", row.note);
+    }
+    Ok(())
+}
+
+#[test]
+fn sign_in() -> Result<(), Failure> {
+    let rows = vectors()?.sign_in;
+    assert_eq!(rows.len(), 6);
+    for row in rows {
+        let rules = policy_of(&row.change)?.sign_in();
+        let found = json!({
+            "home": rules.home,
+            "app": rules.app,
+            "admin": rules.admin,
+            "fresh": rules.fresh,
+            "secondFactor": rules.second_factor,
+            "failClosed": rules.fail_closed,
+        });
+        assert_eq!(found, row.sign_in, "{}", row.note);
     }
     Ok(())
 }

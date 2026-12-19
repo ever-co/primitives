@@ -2,7 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::document::{
-    PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyMode, PolicyPerson,
+    PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyMode, PolicyPerson, PolicySignIn,
+    SecondFactor,
 };
 use crate::time::{span_of, time_of};
 use std::collections::{HashMap, HashSet};
@@ -16,6 +17,9 @@ pub enum PolicyCaller<'a> {
         source: Option<&'a str>,
         /// The address that this source states as verified.
         verified_mail: Option<&'a str>,
+        /// Names of groups that this source stated this time. Give them only if you trust the source for
+        /// groups.
+        stated_groups: &'a [&'a str],
     },
     Agent(&'a str),
     Service(&'a str),
@@ -38,9 +42,47 @@ pub enum PolicyAge {
     Fresh,
     /// Show a warning.
     Stale,
-    /// Nothing new is offered, such as invitations and wider rights. People keep working, unless the workspace
-    /// wants it otherwise.
+    /// Nothing new is offered, such as invitations and wider rights. People keep working, unless
+    /// `SignInRules::fail_closed` is true.
     Expired,
+}
+
+/// How people sign in, with every default. Times are in milliseconds.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SignInRules {
+    /// A session of the gateway's own pages ends after so long without use. Without a word of the document 30
+    /// days.
+    pub home: u64,
+    /// A session of an app ends after so long without use. 7 days.
+    pub app: u64,
+    /// An administrator signs in again after so long. 24 hours.
+    pub admin: u64,
+    /// A dangerous action needs a sign-in that is no older. 10 minutes.
+    pub fresh: u64,
+    /// `Admins`.
+    pub second_factor: SecondFactor,
+    /// Whether nobody gets in any more with an expired document. False.
+    pub fail_closed: bool,
+}
+
+impl SignInRules {
+    pub(crate) fn new(wanted: Option<&PolicySignIn>) -> Self {
+        let lifetimes = wanted.and_then(|wanted| wanted.lifetimes.as_ref());
+        let minutes = |text: Option<&String>, default: u64| {
+            let span = text.and_then(|text| span_of(text));
+            span.unwrap_or(default * 60_000)
+        };
+        Self {
+            home: minutes(lifetimes.and_then(|all| all.home.as_ref()), 30 * 24 * 60),
+            app: minutes(lifetimes.and_then(|all| all.app.as_ref()), 7 * 24 * 60),
+            admin: minutes(lifetimes.and_then(|all| all.admin.as_ref()), 24 * 60),
+            fresh: minutes(lifetimes.and_then(|all| all.fresh.as_ref()), 10),
+            second_factor: wanted
+                .and_then(|wanted| wanted.second_factor)
+                .unwrap_or_default(),
+            fail_closed: wanted.and_then(|wanted| wanted.fail_closed) == Some(true),
+        }
+    }
 }
 
 /// Whether an end has come. Nobody reads an end that is no time, so it counts as over.
@@ -55,7 +97,12 @@ fn domain_of(mail: &str) -> Option<String> {
 }
 
 impl PolicyGrant {
-    fn is_for(&self, caller: PolicyCaller<'_>, groups: &[String], admins_may_open: bool) -> bool {
+    fn is_for(
+        &self,
+        caller: PolicyCaller<'_>,
+        is_in: impl Fn(&str) -> bool,
+        admins_may_open: bool,
+    ) -> bool {
         let subject = self.subject.as_str();
         let (id, source, mail) = match caller {
             PolicyCaller::Nobody => return false,
@@ -65,13 +112,14 @@ impl PolicyGrant {
                 id,
                 source,
                 verified_mail,
+                ..
             } => (id, source, verified_mail),
         };
         if subject == "admins" && !admins_may_open {
             return false;
         }
         if matches!(subject, "admins" | "members") || subject.starts_with("grp_") {
-            return groups.contains(&self.subject);
+            return is_in(subject);
         }
         if subject.starts_with("per_") {
             return subject == id;
@@ -90,6 +138,8 @@ pub struct Policy {
     hosts: HashMap<String, usize>,
     apps: HashMap<String, usize>,
     people: HashMap<String, usize>,
+    /// The name at the place where people sign in, by the id of the group.
+    claims: HashMap<String, String>,
 }
 
 fn index<T>(entries: &[T], name_of: impl Fn(&T) -> String) -> HashMap<String, usize> {
@@ -109,6 +159,11 @@ impl Policy {
             hosts: index(&document.apps, |app| app.host.clone()),
             apps: index(&document.apps, |app| app_name(&app.id, &app.environment)),
             people: index(&document.people, |person| person.id.clone()),
+            claims: document
+                .groups
+                .iter()
+                .filter_map(|group| Some((group.id.clone(), group.claim.clone()?)))
+                .collect(),
             document,
         }
     }
@@ -116,6 +171,11 @@ impl Policy {
     #[must_use]
     pub const fn document(&self) -> &PolicyDocument {
         &self.document
+    }
+
+    #[must_use]
+    pub fn sign_in(&self) -> SignInRules {
+        SignInRules::new(self.document.sign_in.as_ref())
     }
 
     /// The app at a host in its normal form.
@@ -146,9 +206,11 @@ impl Policy {
         caller: PolicyCaller<'_>,
         now: u64,
     ) -> Option<PolicyRight<'a>> {
-        let (is_person, person) = match caller {
-            PolicyCaller::Person { id, .. } => (true, self.person(id)),
-            _ => (false, None),
+        let (is_person, person, stated) = match caller {
+            PolicyCaller::Person {
+                id, stated_groups, ..
+            } => (true, self.person(id), stated_groups),
+            _ => (false, None, &[][..]),
         };
         // Who is not active gets the same answer as somebody who did not sign in.
         let is_active = person.is_none_or(|person| person.status == "active");
@@ -160,13 +222,18 @@ impl Policy {
             });
         }
         let groups = person.map_or(&[][..], |person| &person.groups);
-        let is_in = |group: &str| groups.iter().any(|one| one == group);
+        // Only a group of the document has such a name, so nobody states `admins` or `members`.
+        let is_stated = |group: &str| {
+            let claim = self.claims.get(group);
+            claim.is_some_and(|claim| stated.contains(&claim.as_str()))
+        };
+        let is_in = |group: &str| groups.iter().any(|one| one == group) || is_stated(group);
         let may_open = app.access.admins_may_open != Some(false);
         let given: HashSet<&str> = app
             .grants
             .iter()
             .filter(|grant| !is_over(grant.until.as_deref(), now))
-            .filter(|grant| grant.is_for(caller, groups, may_open))
+            .filter(|grant| grant.is_for(caller, is_in, may_open))
             .map(|grant| grant.role.as_str())
             .collect();
         let via_admins = may_open && is_in("admins") && !given.contains("admin");

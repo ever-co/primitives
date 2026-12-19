@@ -60,6 +60,20 @@
     {"note": "the right address from another source", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_other", "verifiedMail": "zoe@example.com"}, "now": 1796169600000, "right": null},
     {"note": "a grant to a source without an id", "host": "wall.example.com", "caller": {"kind": "person", "id": "per_zoe"}, "now": 1796169600000, "set": {"/apps/5/grants/0/subject": "source:"}, "right": {"roles": ["user"], "viaAdmins": false}},
     {"note": "a paused person with a grant to a source", "host": "wall.example.com", "caller": {"kind": "person", "id": "per_cleo", "source": "src_corp"}, "now": 1796169600000, "right": null},
+    {"note": "a stated group", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["editors"]}, "now": 1796169600000, "right": {"roles": ["user", "editor"], "viaAdmins": false}},
+    {"note": "a stated group among others", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["", "staff", "editors", "editors"]}, "now": 1796169600000, "right": {"roles": ["user", "editor"], "viaAdmins": false}},
+    {"note": "no stated group", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": []}, "now": 1796169600000, "right": null},
+    {"note": "a stated group in another letter case", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["Editors", "EDITORS", "editors "]}, "now": 1796169600000, "right": null},
+    {"note": "the id and the name of a group are no stated names", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["grp_editors", "Éditeurs", "grp_1"]}, "now": 1796169600000, "right": null},
+    {"note": "a group without a claim", "host": "shop.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["Sellers", "grp_sellers", "", "sellers", "undefined", "null"]}, "now": 1796169600000, "right": null},
+    {"note": "admins and members are never stated", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["admins", "members"]}, "now": 1796169600000, "right": null},
+    {"note": "a group with the claim admins", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["admins"]}, "now": 1796169600000, "set": {"/groups/0/claim": "admins"}, "right": {"roles": ["user", "editor"], "viaAdmins": false}},
+    {"note": "a stated name that fits two groups", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["staff"]}, "now": 1796169600000, "set": {"/groups/0/claim": "staff", "/groups/1/claim": "staff", "/apps/0/grants/1": {"subject": "grp_sellers", "role": "viewer"}}, "right": {"roles": ["user", "editor", "viewer"], "viaAdmins": false}},
+    {"note": "a stated group and one in the document", "host": "shop.example.com", "caller": {"kind": "person", "id": "per_ben", "statedGroups": ["sell"]}, "now": 1796169600000, "set": {"/groups/1/claim": "sell"}, "right": {"roles": ["user", "seller"], "viaAdmins": false}},
+    {"note": "a paused person with a stated group", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_cleo", "source": "src_corp", "statedGroups": ["editors"]}, "now": 1796169600000, "right": null},
+    {"note": "a paused person with a stated group in a public app", "host": "www.example.com", "caller": {"kind": "person", "id": "per_cleo", "source": "src_corp", "statedGroups": ["editors"]}, "sameAs": {"kind": "nobody"}, "now": 1796169600000, "set": {"/apps/4/grants/0": {"subject": "grp_editors", "role": "admin"}}, "right": {"roles": [], "viaAdmins": false}},
+    {"note": "a stated group with a grant that gives admin", "host": "notes-7.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["editors"]}, "now": 1796169600000, "right": {"roles": ["user", "admin"], "viaAdmins": false}},
+    {"note": "a stated group that the document does not have", "host": "notes.example.com", "caller": {"kind": "person", "id": "per_zoe", "source": "src_corp", "statedGroups": ["editors"]}, "now": 1796169600000, "remove": ["/groups/0"], "right": null},
     {"note": "an agent", "host": "notes.example.com", "caller": {"kind": "agent", "id": "agt_helper"}, "now": 1796169600000, "right": {"roles": ["user", "editor"], "viaAdmins": false}},
     {"note": "another agent", "host": "notes.example.com", "caller": {"kind": "agent", "id": "agt_other"}, "now": 1796169600000, "right": null},
     {"note": "an agent has no right from the default", "host": "www.example.com", "caller": {"kind": "agent", "id": "agt_helper"}, "now": 1796169600000, "right": null},
@@ -104,5 +118,13 @@
     {"note": "a time with milliseconds", "now": 951868800122, "set": {"/issuedAt": "2000-02-29T00:00:00.123Z"}, "age": "fresh"},
     {"note": "the first day of March in a leap year", "now": 951868800000, "set": {"/issuedAt": "2000-02-29T00:00:00Z"}, "age": "stale"},
     {"note": "the first day of March in another year", "now": 1772323200000, "set": {"/issuedAt": "2026-02-28T00:00:00Z"}, "age": "stale"}
+  ],
+  "signIn": [
+    {"note": "every field", "signIn": {"home": 1209600000, "app": 43200000, "admin": 28800000, "fresh": 300000, "secondFactor": "everyone", "failClosed": true}},
+    {"note": "no block", "remove": ["/signIn"], "signIn": {"home": 2592000000, "app": 604800000, "admin": 86400000, "fresh": 600000, "secondFactor": "admins", "failClosed": false}},
+    {"note": "an empty block", "set": {"/signIn": {}}, "signIn": {"home": 2592000000, "app": 604800000, "admin": 86400000, "fresh": 600000, "secondFactor": "admins", "failClosed": false}},
+    {"note": "no lifetimes", "set": {"/signIn": {"lifetimes": {}, "failClosed": true}}, "signIn": {"home": 2592000000, "app": 604800000, "admin": 86400000, "fresh": 600000, "secondFactor": "admins", "failClosed": true}},
+    {"note": "one lifetime", "remove": ["/signIn/lifetimes/home", "/signIn/lifetimes/admin", "/signIn/lifetimes/fresh"], "signIn": {"home": 2592000000, "app": 43200000, "admin": 86400000, "fresh": 600000, "secondFactor": "everyone", "failClosed": true}},
+    {"note": "no second factor", "set": {"/signIn/secondFactor": "off", "/signIn/failClosed": false}, "signIn": {"home": 1209600000, "app": 43200000, "admin": 28800000, "fresh": 300000, "secondFactor": "off", "failClosed": false}}
   ]
 }

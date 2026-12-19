@@ -20,7 +20,8 @@ A field that is marked with `?` may be left out, but it is never `null`. A field
 | `apps[]` | See below |
 | `people[]` | `id` (`per_…`), `status`, and `groups`: ids of groups and the built-in groups `admins` and `members`. Only the status `active` gives rights |
 | `groups[]` | `id` (`grp_…`), `name`, and `claim?`: name of the group where people sign in |
-| `limits?`, `signIn?` | Blocks of the program that uses them |
+| `signIn?` | See below |
+| `limits?` | A block of the program that uses it |
 
 | Field of an app | Value |
 | --- | --- |
@@ -40,11 +41,22 @@ A field that is marked with `?` may be left out, but it is never `null`. A field
 | `mode?`, `until?` | `readOnly`, and a time when that ends |
 | `services?` | A block of the program that uses it |
 
+| Field of `signIn` | Value | Without it |
+| --- | --- | --- |
+| `lifetimes.home?` | How long a session of the gateway's own pages lasts without use, up to 90 days | 30 days |
+| `lifetimes.app?` | How long a session of an app lasts without use, up to 30 days | 7 days |
+| `lifetimes.admin?` | After how long an administrator signs in again, up to 1 day | 24 hours |
+| `lifetimes.fresh?` | How old a sign-in may be for a dangerous action, up to 1 hour | 10 minutes |
+| `secondFactor?` | Who needs a second proof: `off`, `admins` or `everyone` | `admins` |
+| `failClosed?` | Whether nobody gets in any more when the document is `expired` | `false` |
+
+The ways in which people sign in are never in the document. They are changed at the gateway itself, so nobody who can sign a document can add one.
+
 An id or a name that a program gives has 1 to 128 ASCII letters, digits, `.`, `_`, `:` and `-`. After `app_`, `per_` and `grp_` it has 1 to 64 letters, digits, `_` and `-`. A name for people has 1 to 256 characters, and so has a subject. A host is in the normal form of the rules for requests. A path starts with a slash.
 
-A time is written like `2026-12-01T12:00:00Z`, perhaps with three digits for milliseconds. A duration has days, hours, minutes and seconds with up to five digits each, like `PT24H` or `P1DT12H`.
+A time is written like `2026-12-01T12:00:00Z`, perhaps with three digits for milliseconds. A duration has days, hours, minutes and seconds with up to five digits each, like `PT24H` or `P1DT12H`. A lifetime has only one unit, which is not seconds: `P7D`, `PT24H` or `PT10M`. It is at least 5 minutes, and for `fresh` 1 minute.
 
-`limits`, `signIn` and `services` may be empty. `services` may also have an empty `ai`, `connections` and `tools`. For anything else in them the caller says whether it knows every field. Nothing is asked about a block that is empty.
+`limits` and `services` may be empty. `services` may also have an empty `ai`, `connections` and `tools`. For anything else in them the caller says whether it knows every field. Nothing is asked about a block that is empty.
 
 ## Checks
 
@@ -91,10 +103,10 @@ A writer refuses a document with a problem, and `owner` at `/owner` if `next` na
 
 [Rights](vectors/rights.json) depend on the app, the caller and the time. All grants that fit add up. If a row has `sameAs`, that caller gets the same answer.
 
-1. Somebody who did not sign in (`nobody`) may open only an app with the default `public`, and has no role there, also not `user`. A person whose status is not `active` gets the same answer. A person who is not in `people` has no groups, but may have signed in.
+1. Somebody who did not sign in (`nobody`) may open only an app with the default `public`, and has no role there, also not `user`. A person whose status is not `active` gets the same answer. A person who is not in `people` may still have signed in, and has no group except a stated one.
 2. A grant with `until` counts before that time, not at it.
-3. A grant to `per_…` is for that person, a grant to `grp_…`, `admins` or `members` for the people with that group. A grant to `source:<id>` is for everyone who signed in that way this time. With `mailDomain` it also needs a verified address with exactly one `@` and exactly this domain, without regard to the case of ASCII letters.
-4. An agent has the grants to its own `agt_…`, a service those to its `svc_…`. Nothing else is for them, also not the default of the app.
+3. A grant to `per_…` is for that person, a grant to `grp_…`, `admins` or `members` for the people with that group. A person has the groups in `people`, and each group of the document whose `claim` is, letter for letter, one of the names that the source of this session stated (`statedGroups`). So `admins` and `members` never come from a source. A grant to `source:<id>` is for everyone who signed in that way this time. With `mailDomain` it also needs a verified address with exactly one `@` and exactly this domain, without regard to the case of ASCII letters.
+4. An agent has the grants to its own `agt_…`, a service those to its `svc_…`. Nothing else is for them, also not the default of the app, so they need a grant in a public app too.
 5. `default` lets in everyone who signed in with `signed-in` and `public`, and the group `members` with `members`.
 6. A person in `admins` has the role `admin`. `viaAdmins` is true if no grant gives that role. With `adminsMayOpen: false` neither the group nor a grant to `admins` counts, so an admin has the rights of everybody else.
 7. Everybody else who has a grant or is let in has `user`. Then follow `admin` and the roles of the app in its order, if a grant gives them.
@@ -102,3 +114,5 @@ A writer refuses a document with a problem, and `owner` at `/owner` if `next` na
 An app may call another one if it has a grant to `app:<id>` and both are in the same environment. A host without an app has no answer.
 
 An app with `mode: readOnly` takes only reading requests, until the time in `until`. A document is `stale` from `staleAfter` and `expired` from `refuseAfter` on. A clock that is behind `issuedAt` makes it no older.
+
+`signIn` gives the rules for signing in, with every default and the times in milliseconds.

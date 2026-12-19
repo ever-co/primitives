@@ -75,6 +75,16 @@ export interface PolicyGroup {
   readonly claim?: string;
 }
 
+/** How people sign in at the gateway. What is left out has its default, see `SignInRules`. */
+export interface PolicySignIn {
+  readonly lifetimes?: { readonly home?: string; readonly app?: string; readonly admin?: string; readonly fresh?: string };
+  readonly secondFactor?: SecondFactor;
+  readonly failClosed?: boolean;
+}
+
+/** Who needs a second proof beside the first one, from nobody to everybody. */
+export type SecondFactor = 'off' | 'admins' | 'everyone';
+
 /** Everything that one gateway decides from. */
 export interface PolicyDocument {
   readonly protocol: 1;
@@ -92,16 +102,16 @@ export interface PolicyDocument {
   readonly apps: readonly PolicyApp[];
   readonly people: readonly PolicyPerson[];
   readonly groups: readonly PolicyGroup[];
+  readonly signIn?: PolicySignIn;
   readonly limits?: Block;
-  readonly signIn?: Block;
 }
 
 /** The blocks whose fields this package does not know. */
-export type OpenBlock = 'limits' | 'services' | 'signIn';
+export type OpenBlock = 'limits' | 'services';
 
 /**
- * Say whether you know every field of `limits`, `signIn` or the `services` of an app, and whether all of them are right.
- * It is asked only about a block that is not empty. Without this function these blocks have to be empty.
+ * Say whether you know every field of `limits` or of the `services` of an app, and whether all of them are right. It is
+ * asked only about a block that is not empty. Without this function these blocks have to be empty.
  */
 export type KnowsBlock = (name: OpenBlock, value: Block) => boolean;
 
@@ -130,6 +140,17 @@ const grant: Shape = (value, at, found) => {
   }
 };
 
+/** A duration in one unit, with its limits in minutes. */
+const lifetime = (least: number, most: number): Shape => text(value => {
+  const minutes = (spanOf(value) ?? 0) / 60_000;
+  return /^[^DHM]*[DHM]$/.test(value) && minutes >= least && minutes <= most;
+});
+const day = 24 * 60;
+const signIn = block({}, {
+  lifetimes: block({}, { home: lifetime(5, 90 * day), app: lifetime(5, 30 * day), admin: lifetime(5, day), fresh: lifetime(1, 60) }),
+  secondFactor: word('off', 'admins', 'everyone'), failClosed: flag,
+});
+
 const nothing = block({});
 const access = block({
   default: word('invited', 'members', 'signed-in', 'public'),
@@ -155,7 +176,7 @@ function shapeOfDocument(knows: KnowsBlock | undefined): Shape {
     protocol: whole(1, 1), gateway: name, version: whole(1), issuedAt: time, staleAfter: span, refuseAfter: span, workspace: name, owner: name, apps: list(app),
     people: list(block({ id: id('per'), status: name, groups: list(name) })),
     groups: list(block({ id: id('grp'), name: short }, { claim: short })),
-  }, { localSeen: block({ number: whole(1), id: name }), limits: open('limits', nothing), signIn: open('signIn', nothing) });
+  }, { localSeen: block({ number: whole(1), id: name }), signIn, limits: open('limits', nothing) });
 }
 
 /** Entries with a name that an entry before them has. */

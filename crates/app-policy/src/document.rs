@@ -206,6 +206,38 @@ block! {
     }
 }
 
+/// Who needs a second proof beside the first one, from nobody to everybody.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SecondFactor {
+    Off,
+    #[default]
+    Admins,
+    Everyone,
+}
+
+block! {
+    #[derive(Default)]
+    Lifetimes {
+        ?
+        home: String,
+        app: String,
+        admin: String,
+        fresh: String,
+    }
+}
+
+block! {
+    /// How people sign in at the gateway. What is left out has its default, see `SignInRules`.
+    #[derive(Default)]
+    PolicySignIn {
+        ?
+        lifetimes: Lifetimes,
+        second_factor: SecondFactor,
+        fail_closed: bool,
+    }
+}
+
 block! {
     /// Everything that one gateway decides from.
     PolicyDocument {
@@ -224,8 +256,8 @@ block! {
         groups: Vec<PolicyGroup>,
         ?
         local_seen: LocalSeen,
+        sign_in: PolicySignIn,
         limits: Map<String, Value>,
-        sign_in: Map<String, Value>,
     }
 }
 
@@ -234,12 +266,10 @@ block! {
 pub enum OpenBlock {
     Limits,
     Services,
-    SignIn,
 }
 
-/// Say whether you know every field of `limits`, `signIn` or the `services` of an app, and whether all of them
-/// are right. It is asked only about a block that is not empty. Without this function these blocks have to be
-/// empty.
+/// Say whether you know every field of `limits` or of the `services` of an app, and whether all of them are
+/// right. It is asked only about a block that is not empty. Without this function these blocks have to be empty.
 pub type KnowsBlock<'a> = &'a dyn Fn(OpenBlock, &Map<String, Value>) -> bool;
 
 fn is_made_of(text: &str, most: usize, is_right: fn(&u8) -> bool) -> bool {
@@ -261,6 +291,13 @@ fn is_header(text: &str) -> bool {
     is_made_of(text, 128, |c| {
         c.is_ascii_alphanumeric() || b"_-".contains(c)
     })
+}
+
+/// A duration in one unit, with its limits in minutes.
+fn lasts(text: &str, least: u64, most: u64) -> bool {
+    let is_one = text.find(['D', 'H', 'M']) == text.len().checked_sub(1);
+    let is_right = |span| (least * 60_000..=most * 60_000).contains(&span);
+    is_one && span_of(text).is_some_and(is_right)
 }
 
 /// An id or a name that a program gives.
@@ -339,7 +376,7 @@ const ACCESS: Shape = Block(
     ],
 );
 
-const SIGN_IN: Shape = Block(
+const APP_SIGN_IN: Shape = Block(
     &[(
         "mode",
         Text(|text| matches!(text, "identity" | "headers" | "oidc" | "own")),
@@ -378,7 +415,7 @@ const APP: Shape = Block(
         ("grants", List(&GRANT)),
     ],
     &[
-        ("signIn", SIGN_IN),
+        ("signIn", APP_SIGN_IN),
         ("closedPaths", List(&PATH)),
         ("checkPaths", List(&PATH)),
         (
@@ -415,6 +452,30 @@ const GROUP: Shape = Block(
     &[("claim", SHORT)],
 );
 
+const DAY: u64 = 24 * 60;
+const SIGN_IN: Shape = Block(
+    &[],
+    &[
+        (
+            "lifetimes",
+            Block(
+                &[],
+                &[
+                    ("home", Text(|text| lasts(text, 5, 90 * DAY))),
+                    ("app", Text(|text| lasts(text, 5, 30 * DAY))),
+                    ("admin", Text(|text| lasts(text, 5, DAY))),
+                    ("fresh", Text(|text| lasts(text, 1, 60))),
+                ],
+            ),
+        ),
+        (
+            "secondFactor",
+            Text(|text| matches!(text, "off" | "admins" | "everyone")),
+        ),
+        ("failClosed", FLAG),
+    ],
+);
+
 static DOCUMENT: Shape = Block(
     &[
         ("protocol", Whole(1, 1)),
@@ -434,8 +495,8 @@ static DOCUMENT: Shape = Block(
             "localSeen",
             Block(&[("number", Whole(1, LARGEST)), ("id", NAME)], &[]),
         ),
+        ("signIn", SIGN_IN),
         ("limits", Open(OpenBlock::Limits, &NOTHING)),
-        ("signIn", Open(OpenBlock::SignIn, &NOTHING)),
     ],
 );
 
