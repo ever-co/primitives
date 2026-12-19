@@ -98,6 +98,14 @@ codes! {
     EnvironmentWiderAccess = "environment_wider_access",
     CategoryUnknown = "category_unknown",
     OverrideUnknownName = "override_unknown_name",
+    TargetExcluded = "target_excluded",
+    FormUnavailable = "form_unavailable",
+    SqlEngineUnavailable = "sql_engine_unavailable",
+    NeedUnavailable = "need_unavailable",
+    NeedOptionMissing = "need_option_missing",
+    SqliteOneCopy = "sqlite_one_copy",
+    SignInModeUnavailable = "sign_in_mode_unavailable",
+    LimitAboveTarget = "limit_above_target",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -206,7 +214,9 @@ fn rule_of(code: AppIssueCode) -> &'static AppRule {
     }
 }
 
-pub(crate) fn issue<const N: usize>(
+/// An issue with the rule and the level of its code, for a crate that checks more than the document.
+#[must_use]
+pub fn issue_of<const N: usize>(
     code: AppIssueCode,
     path: &str,
     params: [(&'static str, AppParam); N],

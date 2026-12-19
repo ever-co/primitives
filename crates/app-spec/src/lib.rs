@@ -21,7 +21,7 @@ pub use check::check_document;
 pub use form::{APP_DOCUMENT_SCHEMA, app_spec_version_of, environments_of, is_secret_setting};
 pub use issues::{
     AppFix, AppIssue, AppIssueCode, AppIssueLevel, AppParam, AppRule, app_rules, compare_issues,
-    newest_app_spec_version,
+    issue_of, newest_app_spec_version,
 };
 pub use resolve::{AppOrigins, AppPlace, ResolvedDocument, origin_of, resolve_document};
 pub use rules::AppFacts;

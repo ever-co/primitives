@@ -63,6 +63,14 @@
     { "code": "need_declared_twice", "level": "error", "parameters": ["other"], "message": "The app has this need already because of `{other}`. Keep one of the two." },
     { "code": "environment_wider_access", "level": "error", "parameters": ["limit"], "message": "An environment can only let in fewer people than the document, which says `{limit}`." },
     { "code": "category_unknown", "level": "warning", "parameters": [], "message": "The list of apps does not have this category, so nobody finds the app there." },
-    { "code": "override_unknown_name", "level": "error", "parameters": ["what"], "message": "The app has no {what} with this name, so nothing is changed." }
+    { "code": "override_unknown_name", "level": "error", "parameters": ["what"], "message": "The app has no {what} with this name, so nothing is changed." },
+    { "code": "target_excluded", "level": "error", "parameters": [], "message": "The document says that the app cannot run on this target." },
+    { "code": "form_unavailable", "level": "error", "parameters": [], "message": "This target cannot run this form.", "hint": "It runs: {offered}." },
+    { "code": "sql_engine_unavailable", "rule": "V2-03", "level": "error", "parameters": [], "message": "This target has none of the engines that the app works with.", "hint": "It has: {offered}." },
+    { "code": "need_unavailable", "rule": "V2-04", "level": "error", "parameters": ["type"], "message": "This target does not offer `{type}`.", "hint": "It is only there for the form `{form}`." },
+    { "code": "need_option_missing", "level": "error", "parameters": [], "message": "This target offers the need, but not with this option.", "hint": "It offers: {offered}." },
+    { "code": "sqlite_one_copy", "level": "error", "parameters": [], "message": "The app keeps its data in one SQLite file here, so only one copy of it can run." },
+    { "code": "sign_in_mode_unavailable", "level": "error", "parameters": [], "message": "On this target other callers can reach the app without the platform, so it must not trust named headers." },
+    { "code": "limit_above_target", "level": "error", "parameters": ["limit", "wanted", "offered"], "message": "The app asks for {wanted} as `{limit}`, and this target allows {offered}." }
   ]
 }

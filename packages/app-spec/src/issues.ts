@@ -22,7 +22,9 @@ export type AppIssueCode =
   | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret'
   | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing'
   | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown'
-  | 'override_unknown_name';
+  | 'override_unknown_name'
+  | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'need_unavailable' | 'need_option_missing'
+  | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target';
 
 /** One thing to know about a document. It never repeats a value of the document. */
 export interface AppIssue {
@@ -57,6 +59,7 @@ export const appRules: readonly AppRule[] = Object.freeze(catalogue.codes as App
 const byCode = new Map(appRules.map(rule => [rule.code, rule]));
 const levels: readonly AppIssueLevel[] = ['error', 'warning', 'info'];
 
+/** An issue with the rule and the level of its code, for a package that checks more than the document. */
 export function issueOf(
   code: AppIssueCode, path: string, params: AppIssue['params'] = {}, fix?: AppIssue['fix'],
   level: AppIssueLevel = byCode.get(code)!.level,

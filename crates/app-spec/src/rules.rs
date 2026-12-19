@@ -3,7 +3,7 @@
 
 use crate::access::AppRight;
 use crate::block::{Block, Field};
-use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
+use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue_of};
 use crate::resolve::AppPlace;
 use crate::schedule::{Schedule, judge_schedule};
 use serde_json::Value;
@@ -130,7 +130,7 @@ impl<'a> Rules<'a> {
         params: [(&'static str, AppParam); N],
     ) {
         self.issues
-            .push(issue(code, &format!("/spec/{path}"), params));
+            .push(issue_of(code, &format!("/spec/{path}"), params));
     }
 
     fn amount(&mut self, text: Field<&str>, limits: Limits, path: &str) -> Option<f64> {

@@ -7,6 +7,6 @@ export type { AppFacts } from './rules.js';
 export { originOf, resolveDocument, type AppOrigins, type AppPlace, type ResolvedDocument } from './resolve.js';
 export { appDocumentSchema, appSpecVersionOf, environmentsOf, isSecretSetting } from './form.js';
 export {
-  appRules, compareIssues, describeIssue, newestAppSpecVersion, type AppIssue, type AppIssueCode, type AppIssueLevel,
+  appRules, compareIssues, describeIssue, issueOf, newestAppSpecVersion, type AppIssue, type AppIssueCode, type AppIssueLevel,
   type AppRule,
 } from './issues.js';
