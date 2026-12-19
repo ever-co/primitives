@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-use crate::issues::{AppFix, AppIssue, AppIssueCode, AppParam, issue, newest_app_spec_version};
+use crate::issues::{AppFix, AppIssue, AppIssueCode, AppParam, issue_of, newest_app_spec_version};
 use regex::Regex;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -281,7 +281,7 @@ impl Check {
         path: &str,
         params: [(&'static str, AppParam); N],
     ) -> Value {
-        self.findings.push(issue(code, path, params).into());
+        self.findings.push(issue_of(code, path, params).into());
         Value::Null
     }
 

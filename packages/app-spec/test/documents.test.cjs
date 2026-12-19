@@ -85,7 +85,10 @@ test.each(settings)('a secret or not: $setting', ({ setting, secret }) => {
 });
 
 test('every rule has an example', () => {
-  const found = new Set(rows.flatMap(row => row.issues.map(issue => issue.code)));
+  // The codes of a comparison with a target have theirs with the package that compares.
+  const { rows: comparisons } = require('../../../spec/app-capability/vectors/comparisons.json');
+  const issues = [...rows.flatMap(row => row.issues), ...comparisons.flatMap(row => row.result.issues)];
+  const found = new Set(issues.map(issue => issue.code));
   expect(appRules.map(rule => rule.code).filter(code => !found.has(code))).toEqual([]);
 });
 
