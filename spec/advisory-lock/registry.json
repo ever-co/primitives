@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "seed": "455645525f443138",
+  "products": [
+    {
+      "product": "gauzy",
+      "pairRange": { "from": 1000, "to": 1999 },
+      "domains": [
+        { "name": "gauzy_release", "space": "bigint" },
+        { "name": "gauzy_timesheet_import", "space": "bigint" },
+        { "name": "gauzy_invoice_numbering", "space": "bigint" },
+        { "name": "gauzy_report_build", "space": "pair", "key1": 1001 },
+        { "name": "gauzy_datagrid_export", "space": "pair", "key1": 1002 }
+      ]
+    },
+    {
+      "product": "teams",
+      "pairRange": { "from": 2000, "to": 2999 },
+      "domains": [
+        { "name": "teams_release", "space": "bigint" },
+        { "name": "teams_shift_roster", "space": "bigint" },
+        { "name": "teams_expense_split", "space": "bigint" },
+        { "name": "teams_report_export", "space": "pair", "key1": 2001 }
+      ]
+    },
+    {
+      "product": "demand",
+      "pairRange": { "from": 3000, "to": 3999 },
+      "domains": [
+        { "name": "demand_release", "space": "bigint" },
+        { "name": "demand_stock_sync", "space": "bigint" },
+        { "name": "demand_warehouse_lock", "space": "bigint" },
+        { "name": "demand_quote_numbering", "space": "bigint" },
+        { "name": "demand_worker", "space": "bigint" },
+        { "name": "demand_shipment_batch", "space": "pair", "key1": 3001 }
+      ]
+    }
+  ]
+}

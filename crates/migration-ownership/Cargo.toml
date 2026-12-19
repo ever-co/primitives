@@ -1,0 +1,16 @@
+[package]
+name = "ever-migration-ownership"
+version = "0.1.0"
+description = "Migration and table ownership derived from release descriptors"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-errors = { path = "../errors", version = "0.1.0" }
+ever-mutation-budget = { path = "../mutation-budget", version = "0.1.0" }
