@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+Check where the value of a setting comes from: the references in `from` and `template`, what they need, secrets that come with them, the phase in which a setting is there, circles and depth. Check that a generated value passes `validate`, that a call signs in with a secret, and which settings a build and the public address use. All rules of version 1 are in this package now.
+
+To upgrade: expect more issues for the same document. A `fix` can have `true` as its value. Pass `matchesPattern` to have the regular expressions judged.
+
+Readers of version 1 so far answered some documents in another way:
+
+- The three samples of a generated value are other ones, and they start with different kinds of characters. `^[0-9]` for a value of the kind `hex` is refused now, because only some of the values pass.
+- In a chain of templates that is too long only the place where it goes wrong has an issue, not everything above it.
+
 ## 0.2.0
 
 Add the rules between fields: components and their ports, names, settings, build arguments, the original repository, amounts, schedules, images, licences and keys. Some rules need to know more than the document, so the check takes facts from the caller. Add a function that says whether a setting is a secret.

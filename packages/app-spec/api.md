@@ -4,7 +4,7 @@
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -17,7 +17,7 @@ interface AppIssue {
   /** One change that settles the issue: write this value at this place. */
   readonly fix?: {
     readonly path: string;
-    readonly value: string | number;
+    readonly value: string | number | boolean;
   };
 }
 /** What a code means. The sentence has the parameters in braces. */
@@ -48,6 +48,11 @@ interface AppFacts {
   readonly looksSecret?: (text: string) => boolean;
   /** Whether an image without a digest is an error instead of a warning. */
   readonly requirePinnedImage?: boolean;
+  /**
+   * Whether a regular expression is found in a text. Undefined when the expression cannot be read. Use an engine that
+   * always ends in good time, because the document says what it has to look for.
+   */
+  readonly matchesPattern?: (pattern: string, text: string) => boolean | undefined;
 }
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
@@ -78,7 +83,7 @@ export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRule };
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -91,7 +96,7 @@ interface AppIssue {
   /** One change that settles the issue: write this value at this place. */
   readonly fix?: {
     readonly path: string;
-    readonly value: string | number;
+    readonly value: string | number | boolean;
   };
 }
 /** What a code means. The sentence has the parameters in braces. */
@@ -122,6 +127,11 @@ interface AppFacts {
   readonly looksSecret?: (text: string) => boolean;
   /** Whether an image without a digest is an error instead of a warning. */
   readonly requirePinnedImage?: boolean;
+  /**
+   * Whether a regular expression is found in a text. Undefined when the expression cannot be read. Use an engine that
+   * always ends in good time, because the document says what it has to look for.
+   */
+  readonly matchesPattern?: (pattern: string, text: string) => boolean | undefined;
 }
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.

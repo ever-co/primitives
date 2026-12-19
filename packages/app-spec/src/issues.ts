@@ -17,7 +17,9 @@ export type AppIssueCode =
   | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned'
   | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch'
   | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared'
-  | 'blueprint_repo_outside_org' | 'exactly_one_of';
+  | 'blueprint_repo_outside_org' | 'exactly_one_of'
+  | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle'
+  | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret';
 
 /** One thing to know about a document. It never repeats a value of the document. */
 export interface AppIssue {
@@ -29,7 +31,7 @@ export interface AppIssue {
   readonly path: string;
   readonly params: Readonly<Record<string, string | number>>;
   /** One change that settles the issue: write this value at this place. */
-  readonly fix?: { readonly path: string; readonly value: string | number };
+  readonly fix?: { readonly path: string; readonly value: string | number | boolean };
 }
 
 /** What a code means. The sentence has the parameters in braces. */

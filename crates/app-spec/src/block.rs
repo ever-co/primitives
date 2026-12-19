@@ -66,6 +66,11 @@ impl<'a> Block<'a> {
         self.read(name, Value::as_f64)
     }
 
+    /// A whole number that is not negative. The schema allows no others where this is used.
+    pub(crate) fn whole(self, name: &str) -> Field<u32> {
+        self.read(name, |value| value.as_f64().map(|number| number as u32))
+    }
+
     pub(crate) fn block(self, name: &str) -> Field<Self> {
         self.read(name, Self::of)
     }

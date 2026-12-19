@@ -39,6 +39,7 @@ let facts = AppFacts {
     license_class: Some(&class),
     looks_secret: Some(&|text| text.starts_with("sk_")),
     require_pinned_image: true,
+    matches_pattern: None,
 };
 let document = json!({
     "kind": "app",
@@ -48,13 +49,19 @@ let issues = check_document(&document, facts);
 assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
 ```
 
+## Regular expressions
+
+`validate.pattern` is a regular expression from the document. An expression that looks around (`(?=a)`) or repeats what it found (`\1`) is always refused. Everything else needs an engine, and you choose it, so that the check and your form judge alike. Give a function as `matches_pattern`, with `None` for an expression that the engine cannot read. Use an engine that always ends in good time, such as the crate `regex`, because the author of the document chooses the expression.
+
+A generated value must pass the expression too. The check tries three samples. They are always the same, so the answer is too.
+
 ## Secrets
 
-`is_secret_setting` says whether an entry of `env` is a secret. Never read its field `secret` alone: a generated value is a secret without saying so, and a page that hides only `secret: true` would show it.
+`is_secret_setting` says whether an entry of `env` is a secret. Never read its field `secret` alone: a generated value is a secret without saying so, and a page that hides only `secret: true` would show it. A setting that takes a secret from somewhere else, such as `from: deps.postgres.url`, has to say `secret: true` itself. The check asks for it.
 
 ## Scope
 
-This version checks the form of every field and the rules between the fields that came with version 1, for example that a command names an existing component. It judges the app itself and not yet what a target or an environment changes. It does not yet check references such as `{{env.NAME}}`, and not yet the rules between the fields that are new in version 2.
+This version checks the form of every field and all rules between the fields that came with version 1, for example that a command names an existing component. Of version 2 it also knows the references `${app.url}` and `${needs.NAME.url}`, but not yet the other rules between its new fields. It judges the app itself and not yet what a target or an environment changes.
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 

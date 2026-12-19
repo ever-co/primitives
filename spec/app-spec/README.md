@@ -1,6 +1,6 @@
 # The document of an app
 
-A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence. Both packages carry a copy of these two files. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, and two flags. The [sentences](vectors/sentences.json) show issues in English.
+A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence. Both packages carry a copy of these two files. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, the texts that each regular expression finds, and two flags. The [sentences](vectors/sentences.json) show issues in English.
 
 ## Form
 
@@ -69,6 +69,16 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 | `volume_replicas` | A component has volumes and more than one copy. |
 | `image_not_pinned` | `build.strategy` is `image` and the image has no digest. A warning, unless the caller wants an error. |
 | `advisory_check` | A check has `required: false`. |
+| `reference_syntax` | The text in `from` or a pair of braces in `template` is no reference. |
+| `reference_unresolved` | What a reference, `fromEnv` of a build argument or an entry of `domains.publicUrlEnv` names is not there. `expected` says what it needs. |
+| `secret_reference_not_secret` | A setting takes a secret and does not say `secret: true`. `fix` says it. |
+| `phase_mismatch` | A setting uses another one that is not there in its own `phase`, or a build argument uses a setting with the phase `runtime`. |
+| `template_cycle` | Settings use each other in a circle. `entries` has their places in the order in which one uses the next, from the first one in the document. A circle behind another one may be reported only when that one is gone. |
+| `template_too_deep` | More than 10 settings use each other one after the other. Only the setting that is number 11 has the issue, not the ones that use it. |
+| `generate_validate_conflict` | A generated value has another length than `validate` allows, or one of its samples does not have the pattern. `generated` is its length, if that is always the same. |
+| `pattern_unsupported` | `validate.pattern` looks ahead or back, repeats what it found, or the caller cannot read it. |
+| `secret_build_arg` | A build argument takes a secret. A warning. |
+| `auth_env_not_secret` | `http.authEnv` of a job or a schedule is no setting (`reason` is `unknown_name`) or not a secret (`not_secret`). |
 | `cron_invalid` | A schedule is not written as described below. |
 | `schedule_too_frequent` | `upstreamSync.schedule` can run more than once in an hour. |
 | `reserved_env_name` | The name of a setting starts with `EVER_WORKS_`. |
@@ -80,6 +90,43 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 | `blueprint_repo_outside_org` | The repository of the template belongs to somebody else. |
 | `exactly_one_of` | Both or none of two fields are there: `command` and `http` of a job or a schedule, `http` and `tcp` of a probe, `value` and `fromEnv` of a build argument. `found` is `both` or `neither`. |
 
+### References
+
+`from` is one reference. `template` is a text in which every `{{` starts a reference that ends at the next `}}`. Blanks at its beginning and its end do not count. Blanks are those that `trim` removes in JavaScript.
+
+| Reference | Needs | Secret |
+| --- | --- | --- |
+| `domains.primary.url`, `domains.primary.host` | a component with the role `web` | |
+| `build.commitSha` | `dockerfile` or `auto` as `build.strategy` | |
+| `components.NAME.internalUrl` | this component with the role `web` | |
+| `deps.postgres.` and `url`, `directUrl`, `host`, `port`, `database`, `user`, `password` | `dependencies.postgres`, and `directUrl: true` for `directUrl` | `url`, `directUrl`, `password` |
+| `deps.redis.` and `url`, `host`, `port`, `password` | `dependencies.redis` | `url`, `password` |
+| `deps.objectStorage.` and `endpoint`, `region`, `accessKeyId`, `secretAccessKey`, `bucket.NAME` | `dependencies.objectStorage`, and this bucket if there is a list | `accessKeyId`, `secretAccessKey` |
+| `deps.smtp.` and `host`, `port`, `user`, `password`, `from`, `secure`, also as `platform.smtp.` | `dependencies.smtp` | `password` |
+| `env.NAME`, only in `template` | this setting | if the setting is one |
+| `${app.url}`, from version 2 | a component with the role `web` | |
+| `${needs.NAME.url}`, from version 2 | this need with the type `app` or `cache`, for containers also `sql` or `keyValue` | unless the type is `app` |
+
+An app that runs as a worker or as static files needs no component for its address and no `build.strategy` for its commit.
+
+1. The references of version 2 are written exactly as here, without blanks inside. In `template` only a `${` with `app.` or `needs.` behind it starts one. Blanks may stand between them, so `${ app.url }` is a mistake and not plain text. Every other `$` is plain text, because other programs use it too, and so is a `}}` without a beginning. A text that needs `${app.url}` word by word goes into `value`.
+2. If a template has more than one reference, `number` says which one is meant.
+3. A name is not reported while an entry of the same list has a wrong name or none, because that entry may be the one that is meant.
+4. A setting that uses a secret is a secret too, through any number of templates.
+5. Without `phase` a setting has the phase `runtime`. A setting may use one with the same phase or with the phase `both`.
+
+### Generated values
+
+| `generate.kind` | Number of characters |
+| --- | --- |
+| `base64` | 4 for every 3 of `bytes`, the last group filled up with `=` |
+| `hex` | 2 for each of `bytes` |
+| `chars` | `length` |
+| `uuid` | 36 |
+| `keypair` | 43 as `base64url-raw`, otherwise not fixed |
+
+`bytes` and `length` are 32 if they are missing. `validate.pattern` is searched in the value, so it needs `^` and `$` for the whole value. It is tested with three samples, unless the number of characters is not fixed. A sample takes every fifth character of its alphabet and starts again at its end. The samples begin at the characters 0, 26 and 52, for an alphabet with 16 characters at 0, 10 and 5. Alphabets begin with the capital letters, then have the small letters, the digits, and at the end their signs in the order `!#%+,-.:=?@^_~`, `+/` or `-_`. The alphabet with 16 characters has the digits first. In a UUID the hyphens, the `4` of its version and the sign of its variant (`8`, `a` and `9` in the three samples) then replace the characters at their places. In `base64` and in a pair of keys the bits of the last character that are not used are zero. A pair of keys has the alphabet that ends with `-_`. The [examples](vectors/documents.json) have the samples of every kind.
+
 ### Schedules
 
 A schedule has five fields with blanks between them: minute (0 to 59), hour (0 to 23), day (1 to 31), month (1 to 12) and weekday (0 to 7, where 0 and 7 are Sunday). A field is a list with commas. An entry is `*`, a number, or a range such as `1-5`, and may have a step such as `*/10`. A number with a step, such as `5/10`, starts a range to the end. A number has only the digits `0` to `9`. Months and weekdays may have their first three English letters instead, in any letter case. An empty entry of a list is ignored when there is another one.
@@ -88,4 +135,4 @@ A schedule can run more than once in an hour when it names two or more minutes a
 
 ### Secrets
 
-A setting of `env` is a secret when it has `generate`, or when it has `secret` with anything but `false`. A reader must not look at `secret` alone, because a generated value is a secret without saying so. The [examples](vectors/documents.json) under `settings` show this.
+A setting of `env` is a secret when it has `generate`, or when it has `secret` with anything but `false`. A reader must not look at `secret` alone, because a generated value is a secret without saying so. Every other setting that takes a secret has to say so itself, see `secret_reference_not_secret`. The [examples](vectors/documents.json) under `settings` show this.

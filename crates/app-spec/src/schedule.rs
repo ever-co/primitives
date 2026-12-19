@@ -17,8 +17,8 @@ pub(crate) enum Schedule {
     Hourly,
 }
 
-/// The blanks that the schema allows between two fields.
-fn is_blank(letter: char) -> bool {
+/// The blanks that may stand around a field of a schedule and around a reference.
+pub(crate) fn is_blank(letter: char) -> bool {
     letter.is_whitespace() && letter != '\u{85}' || letter == '\u{feff}'
 }
 

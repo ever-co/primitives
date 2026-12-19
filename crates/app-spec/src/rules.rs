@@ -8,6 +8,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 type ClassOf<'a> = &'a dyn Fn(&str) -> Option<String>;
+type MatchesPattern<'a> = &'a dyn Fn(&str, &str) -> Option<bool>;
 
 /// What only the caller can know. A rule whose fact is missing is left out.
 #[derive(Clone, Copy, Default)]
@@ -20,6 +21,10 @@ pub struct AppFacts<'a> {
     pub looks_secret: Option<&'a dyn Fn(&str) -> bool>,
     /// Whether an image without a digest is an error instead of a warning.
     pub require_pinned_image: bool,
+    /// Whether a regular expression is found in a text, given in this order. `None` when the expression
+    /// cannot be read. Use an engine that always ends in good time, because the document says what it has
+    /// to look for.
+    pub matches_pattern: Option<MatchesPattern<'a>>,
 }
 
 const SECRET_WORDS: [&str; 8] = [
@@ -52,26 +57,38 @@ fn amount_of(text: &str) -> Option<f64> {
     Some(number.parse::<f64>().ok()? / parts)
 }
 
-struct Rules<'a> {
-    spec: Block<'a>,
-    version: u32,
-    facts: AppFacts<'a>,
-    issues: Vec<AppIssue>,
+pub(crate) struct Rules<'a> {
+    pub spec: Block<'a>,
+    pub version: u32,
+    pub facts: AppFacts<'a>,
+    pub issues: Vec<AppIssue>,
     /// The first component with each name.
-    components: BTreeMap<&'a str, Block<'a>>,
+    pub components: BTreeMap<&'a str, Block<'a>>,
     /// Whether the name and the role of every component are known.
-    complete: bool,
+    pub complete: bool,
     /// The first setting with each name.
     settings: BTreeMap<&'a str, Block<'a>>,
-    every_setting_has_name: bool,
+    pub every_setting_has_name: bool,
     /// Number of components with the role `web`.
-    webs: u32,
+    pub webs: u32,
+    pub form: Field<&'a str>,
     /// Whether the app runs as containers. A worker or static files need no components.
-    runs_containers: bool,
+    pub runs_containers: bool,
+}
+
+/// Whether the name of every entry is known.
+pub(crate) fn every_has_name(spec: Block<'_>, list: &str) -> bool {
+    let has_name =
+        |entry: &Value| Block::of(entry).is_some_and(|entry| entry.text("name").given().is_some());
+    match spec.list(list) {
+        Field::Absent => true,
+        Field::Wrong => false,
+        Field::Given(entries) => entries.iter().all(has_name),
+    }
 }
 
 /// The first block with each name.
-fn by_name<'a>(spec: Block<'a>, list: &str) -> BTreeMap<&'a str, Block<'a>> {
+pub(crate) fn by_name<'a>(spec: Block<'a>, list: &str) -> BTreeMap<&'a str, Block<'a>> {
     let mut found = BTreeMap::new();
     for (_, entry) in spec.blocks(list) {
         if let Some(name) = entry.text("name").given() {
@@ -90,12 +107,12 @@ fn names_agpl(expression: &str) -> bool {
     })
 }
 
-fn role_of(component: Block<'_>) -> Option<&str> {
+pub(crate) fn role_of(component: Block<'_>) -> Option<&str> {
     component.text("role").given()
 }
 
 impl<'a> Rules<'a> {
-    fn report<const N: usize>(
+    pub(crate) fn report<const N: usize>(
         &mut self,
         code: Code,
         path: &str,
@@ -270,6 +287,7 @@ impl<'a> Rules<'a> {
         }
         let stated = license.then(|license| license.text("class"));
         let class = spdx
+            .filter(|spdx| !spdx.is_empty())
             .zip(self.facts.license_class)
             .and_then(|(spdx, class)| class(spdx));
         if let (Field::Given("green"), Some(class)) = (stated, class)
@@ -434,6 +452,7 @@ impl<'a> Rules<'a> {
         for (at, entry) in self.spec.blocks("env") {
             self.setting(entry, &format!("env/{at}"));
         }
+        self.check_settings();
         for list in ["jobs", "cron", "smoke"] {
             for (at, entry) in self.spec.blocks(list) {
                 let path = format!("{list}/{at}");
@@ -506,14 +525,9 @@ fn fault_of_password(password: Block<'_>) -> Option<&'static str> {
 
 /// Check the rules between the fields of an app. The issues are not sorted.
 pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) -> Vec<AppIssue> {
-    let listed = spec.list("components");
-    let settings = spec.list("env").given().unwrap_or_default();
-    let has_name = |entry: &Value| {
-        let entry = Block::of(entry);
-        entry.is_some_and(|entry| entry.text("name").given().is_some())
-    };
-    let known =
-        |entry: &Value| has_name(entry) && Block::of(entry).is_some_and(|e| role_of(e).is_some());
+    let every_has_role = spec
+        .blocks("components")
+        .all(|(_, entry)| role_of(entry).is_some());
     let webs = spec.blocks("components");
     let webs = webs
         .filter(|(_, entry)| role_of(*entry) == Some("web"))
@@ -525,10 +539,11 @@ pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) ->
         facts,
         issues: Vec::new(),
         components: by_name(spec, "components"),
-        complete: listed != Field::Wrong && listed.given().unwrap_or_default().iter().all(known),
+        complete: every_has_name(spec, "components") && every_has_role,
         webs: u32::try_from(webs).unwrap_or(u32::MAX),
         settings: by_name(spec, "env"),
-        every_setting_has_name: settings.iter().all(has_name),
+        every_setting_has_name: every_has_name(spec, "env"),
+        form,
         runs_containers: matches!(form, Field::Absent | Field::Given("container")),
     };
     for (at, entry) in spec.blocks("components") {

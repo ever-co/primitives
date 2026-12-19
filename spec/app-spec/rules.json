@@ -43,6 +43,16 @@
     { "code": "sourceOfferMissing", "rule": "R27", "level": "error", "parameters": [], "message": "The repository is not public, so the address of the source code is needed here." },
     { "code": "public_bucket_undeclared", "level": "error", "parameters": [], "message": "A public bucket must also stand in `buckets`." },
     { "code": "blueprint_repo_outside_org", "level": "error", "parameters": [], "message": "The repository of the template must belong to `ever-works`." },
-    { "code": "exactly_one_of", "rule": "V2-13", "level": "error", "parameters": ["first", "second"], "message": "Exactly one of `{first}` and `{second}` must be there.", "hint": "Found: {found}." }
+    { "code": "exactly_one_of", "rule": "V2-13", "level": "error", "parameters": ["first", "second"], "message": "Exactly one of `{first}` and `{second}` must be there.", "hint": "Found: {found}." },
+    { "code": "reference_syntax", "level": "error", "parameters": [], "message": "This is no reference that is known here.", "hint": "It is number {number} in this text." },
+    { "code": "reference_unresolved", "rule": "R5", "level": "error", "parameters": ["expected"], "message": "What is named here does not exist. It needs {expected}.", "hint": "It is number {number} in this text." },
+    { "code": "secret_reference_not_secret", "rule": "R6", "level": "error", "parameters": [], "message": "This setting takes a secret, so it is a secret too. Write `secret: true`." },
+    { "code": "phase_mismatch", "rule": "R6", "level": "error", "parameters": ["phase"], "message": "The setting that is named here is not there in the phase `{phase}`. Its own `phase` must be the same or `both`.", "hint": "It is number {number} in this text." },
+    { "code": "template_cycle", "level": "error", "parameters": ["entries"], "message": "These settings use each other in a circle: {entries}." },
+    { "code": "template_too_deep", "level": "error", "parameters": ["limit"], "message": "Not more than {limit} settings may use each other one after the other." },
+    { "code": "generate_validate_conflict", "rule": "R9", "level": "error", "parameters": [], "message": "A value that is generated like this does not always pass this check.", "hint": "It has {generated} characters." },
+    { "code": "pattern_unsupported", "level": "error", "parameters": [], "message": "This regular expression cannot be used. It must not look ahead or back, and must not repeat what it found before." },
+    { "code": "secret_build_arg", "rule": "R11", "level": "warning", "parameters": [], "message": "A build argument is stored in the image, and this one takes a secret." },
+    { "code": "auth_env_not_secret", "rule": "R15", "level": "error", "parameters": ["reason"], "message": "This must be the name of a setting that is a secret." }
   ]
 }
