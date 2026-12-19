@@ -91,6 +91,12 @@
     {"paths": ["a.js", "a/b.js"], "conflict": null},
     {"paths": ["\u00e5", "a"], "conflict": null},
     {"note": "a ligature", "paths": ["\ufb01", "fi"], "conflict": "\ufb01"},
-    {"note": "wide letters are other letters", "paths": ["\uff41", "a"], "conflict": null}
+    {"note": "wide letters are other letters", "paths": ["\uff41", "a"], "conflict": null},
+    {"note": "a capital with a dot and the small letter with one", "paths": ["\u0130", "i\u0307"], "conflict": "\u0130"},
+    {"paths": ["\u0130", "I"], "conflict": null},
+    {"note": "the small letter without a dot", "paths": ["\u0131", "I"], "conflict": "\u0131"},
+    {"note": "a letter without a capital of its own", "paths": ["\u0390", "\u0399\u0308\u0301"], "conflict": "\u0399\u0308\u0301"},
+    {"note": "a sigma at the end of a folder", "paths": ["\u0391\u03a3", "\u03b1\u03c3/b"], "conflict": "\u0391\u03a3"},
+    {"note": "letters that have no capital in every version of Unicode", "paths": ["\u0277", "\u0278"], "conflict": null}
   ]
 }

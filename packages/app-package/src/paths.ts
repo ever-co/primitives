@@ -59,9 +59,12 @@ export function pathReason(path: string): PackageReason | null {
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 
-/** Two paths with the same key are one file on a system that ignores letter case or the Unicode form. */
+/**
+ * Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
+ * The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+ */
 function folded(path: string): string {
-  return path.normalize('NFC').toLowerCase().toUpperCase().normalize('NFC');
+  return path.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');
 }
 
 /** Give the positions of the paths that another one already takes. */

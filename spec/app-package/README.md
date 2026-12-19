@@ -30,7 +30,7 @@ A reader refuses everything that is not exactly in this form. It is told how man
 | `path_too_long` | It has more than 255 bytes or cannot be split. |
 | `path_twice` | Another path is the same, differs only in letter case or Unicode form, or lies below it as if it were a folder. |
 
-They are checked in this order. For the last one, both paths are brought to the composed form, then to lower case, then to upper case, and composed again.
+They are checked in this order. For the last one, both paths are brought to the composed form, then to lower case, to upper case and to lower case again, and composed again. With lower case as the last step the answer for a letter does not change when a later version of Unicode gives it a capital. A letter that the runtime does not know yet is compared as it is.
 
 A path of at most 100 bytes stands whole in the name. A longer one is split at its last `/` that leaves at most 155 bytes before it and between 1 and 100 bytes after it.
 
