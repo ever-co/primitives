@@ -4,6 +4,29 @@ A package holds the files of a built web app. Two programs that pack the same fi
 
 The examples write bytes as a list: a text stands for its UTF-8 bytes, a number for that many zero bytes, and `hex` for anything else.
 
+## Manifest
+
+A package is stored in an ordinary registry as an OCI image manifest, a configuration and up to five other parts. The digest of the manifest is the name of the package.
+
+| Part | Media type | Content |
+| --- | --- | --- |
+| `config` | `application/vnd.ever.app.v1+json` | The configuration |
+| `spec` | `application/vnd.ever.app.spec.v2+yaml` | The document that describes the app |
+| `worker` | `application/vnd.ever.app.worker.v1.tar` | An archive of code |
+| `assets` | `application/vnd.ever.app.assets.v1.tar` | An archive of static files |
+| `migrations` | `application/vnd.ever.app.migrations.v1.tar` | An archive of migrations |
+| `tools` | `application/vnd.ever.app.tools.v1+json` | A list of tools in sorted JSON |
+
+`config` and `spec` are always there. The parts stand in this order, each at most once, and the manifest has no other field than `schemaVersion`, `mediaType`, `config` and `layers`. A part has `mediaType`, `digest` and `size` and nothing else. A digest is written as `sha256:` and 64 digits in lower case. Manifest and index are sorted JSON. A reader compares the digest first. The [examples](vectors/index.json) show what it refuses.
+
+## Index
+
+The packages of one app in several forms (`worker`, `static`, `container`) are bound by an OCI image index, in the order of preference. The annotation `co.ever.app.form` names the form of each package. Each form is there at most once. All packages have the same `name`, `version`, `commit` and `spec` in their configuration, where `spec` is the digest of the document.
+
+## Media types
+
+The media type of a static file follows from the ending of its path, as listed in the [examples](vectors/index.json). Any other ending gives `application/octet-stream`.
+
 ## Archive
 
 [Archives](vectors/archives.json) have the `ustar` form without compression.
@@ -39,6 +62,8 @@ A path of at most 100 bytes stands whole in the name. A longer one is split at i
 ## Issues
 
 The code of an issue is `path_too_long`, `not_ascii` or, for every other reason, `package_unsafe`. Besides the reasons above there are `not_a_file` for an entry of another type, `not_as_stated` for another number of files or bytes, and `archive_form` for everything else.
+
+A manifest or an index that is not in its one form is `json_form`, one with another digest is `not_as_stated`. The writer of an index gives `part_missing` without any package, `not_one_app` with the name of each field that differs, `form_twice` with the form, and `json_form` when a digest or a size is not well formed.
 
 A writer gives all issues, sorted by path and then in the order of the paths table, `archive_form`, `not_ascii`. A reader gives the first one. It looks at the number of bytes, then at the entries in their order, then at the end and the number of files, then at paths that are there twice in another spelling, then at the content.
 

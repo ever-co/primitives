@@ -19,6 +19,28 @@ assert_eq!(read.iter().map(|file| file.path.as_ref()).collect::<Vec<_>>(), ["lib
 
 An issue has a `code()` for programs and a `reason` that says more. The code is `package_unsafe`, `path_too_long` or `not_ascii`. With `code: true` in the rules every file except a WebAssembly module must be ASCII. The archive is not compressed.
 
+## Manifest and index
+
+```rust
+use ever_app_package::{PackageForm, PackageIssue, PackagePart, media_type_of, read_index, read_manifest};
+
+fn parts_of(
+    index_digest: &str,
+    fetch: impl Fn(&str) -> Vec<u8>,
+    form: PackageForm,
+) -> Result<Option<Vec<PackagePart>>, PackageIssue> {
+    let index = read_index(index_digest, &fetch(index_digest))?;
+    let chosen = index.iter().find(|entry| entry.form == form);
+    chosen.map(|entry| read_manifest(&entry.digest, &fetch(&entry.digest))).transpose()
+}
+
+assert_eq!(media_type_of("css/site.css"), "text/css; charset=utf-8");
+```
+
+A package lies in an ordinary registry as a manifest that names its parts by digest. Give the digest that you trust, and fetch the parts only after the manifest has been read. `read_manifest` refuses a manifest with another digest, in another notation or with a part that is not known.
+
+An app may be built in several forms, for example as code for an edge runtime and as a container. `write_index` binds these packages into one index, in the order of preference, and refuses packages of different apps or versions. `media_type_of` gives the media type of a static file from the ending of its path.
+
 ## Sorted JSON
 
 ```rust

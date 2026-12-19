@@ -1,6 +1,6 @@
 [package]
 name = "ever-app-package"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reproducible packages of web apps with strict archives and sorted JSON"
 edition.workspace = true
 rust-version.workspace = true
@@ -13,10 +13,8 @@ workspace = true
 
 [dependencies]
 ryu-js.workspace = true
+serde.workspace = true
 # Without this feature a decimal number may be read one step beside its nearest value.
 serde_json = { workspace = true, features = ["float_roundtrip"] }
-unicode-normalization.workspace = true
-
-[dev-dependencies]
-serde.workspace = true
 sha2.workspace = true
+unicode-normalization.workspace = true
