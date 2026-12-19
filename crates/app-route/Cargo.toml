@@ -1,0 +1,16 @@
+[package]
+name = "ever-app-route"
+version = "0.1.0"
+description = "Host, path and public route decisions for a gateway in front of web apps"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true
