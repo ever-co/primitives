@@ -7,7 +7,7 @@ import { checkDocument, describeIssue } from '@ever-co/app-spec';
 
 const issues = checkDocument({
   kind: 'app',
-  spec: { appSpecVersion: 2, runtime: { form: 'worker' }, componets: [] },
+  spec: { appSpecVersion: 2, access: { default: 'members' }, componets: [] },
 });
 issues.map(issue => [issue.level, issue.path, describeIssue(issue)]);
 // [['error', '/spec/componets', '`componets` is not known here. Did you mean `components`?']]
@@ -40,6 +40,8 @@ const issues = checkDocument(document, {
 issues.map(issue => issue.code); // ['license_declared_mismatch']
 ```
 
+A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `hasDescription` if your product has its own sentence for some of them, so that the document needs none there.
+
 ## Regular expressions
 
 `validate.pattern` is a regular expression from the document. An expression that looks around (`(?=a)`) or repeats what it found (`\1`) is always refused. Everything else needs an engine, and you choose it, so that the check and your form judge alike. Give `undefined` for an expression that it cannot read. Do not use `RegExp` directly: some expressions keep it busy for years, and the author of the document chooses the expression.
@@ -52,7 +54,9 @@ A generated value must pass the expression too. The check tries three samples. T
 
 ## Scope
 
-This version checks the form of every field and all rules between the fields that came with version 1, for example that a command names an existing component. Of version 2 it also knows the references `${app.url}` and `${needs.NAME.url}`, but not yet the other rules between its new fields. It judges the app itself and not yet what a target or an environment changes.
+This package judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question. What a target or an environment changes is not judged yet, except for names, secrets and who may open the app.
+
+`public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
@@ -60,6 +64,6 @@ Limit the size of the file and the number of YAML aliases before you parse it. O
 
 Check every path again when you open the file, after links are followed. This package cannot see where a link leads.
 
-`appDocumentSchema` is a JSON Schema for editors. The keywords `x-since`, `x-code` and `x-unknown` are its own, other validators ignore them.
+`appDocumentSchema` is a JSON Schema for editors. The keywords `x-since`, `x-code` and `x-unknown` are its own, other validators ignore them. `appCategories` has the categories in which people find an app.
 
 The [specification](https://github.com/ever-co/primitives/tree/develop/spec/app-spec) has the rules and the examples.

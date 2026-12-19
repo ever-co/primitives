@@ -1,6 +1,6 @@
 # The document of an app
 
-A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence. Both packages carry a copy of these two files. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, the texts that each regular expression finds, and two flags. The [sentences](vectors/sentences.json) show issues in English.
+A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence, and [categories.json](categories.json) has the categories in which people find an app. Both packages carry them. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, the texts that each regular expression finds, the rights that the product describes itself, and two flags. The [sentences](vectors/sentences.json) show issues in English.
 
 ## Form
 
@@ -46,7 +46,7 @@ Issues are sorted by level (`error`, `warning`, `info`), then by path, then by c
 
 ## Rules between fields
 
-These rules hold in both versions, `exactly_one_of` only in version 2. They judge the app itself and not yet what a target or an environment changes. A value that already has an issue is unknown to them: no rule reports it again or guesses what was meant. Some rules need a fact from the caller and are silent without it.
+These rules hold in both versions, those of the next section only in version 2. They judge the app itself. What a target or an environment changes is not judged yet, except for names that stand twice, names of the platform, secrets, and who may open the app. A value that already has an issue is unknown to them: no rule reports it again or guesses what was meant. Some rules need a fact from the caller and are silent without it.
 
 | Code | Found when |
 | --- | --- |
@@ -54,9 +54,9 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 | `worker_probe_without_port` | A probe of a `worker` without a port uses `tcp`. |
 | `strategy_requires_components`, `components_require_strategy` | `build.strategy` is there and is not `none`, but there is no component, or the other way round. Only for an app that runs as containers: `runtime.form` is `container` or is not there. |
 | `primary_component_invalid` | `domains.primaryComponent` is not a component with the role `web`, or is missing although there are two of them. `count` is there only in the second case. |
-| `duplicate_name` | A name stands twice in `components`, `env`, `jobs`, `cron`, `smoke` or `checks`. `other` is the place of the first one. A setting that generates a pair of keys also takes its own name with `_PUBLIC` at the end. |
+| `duplicate_name` | A name stands twice in `components`, `env`, `jobs`, `cron`, `smoke`, `checks`, `needs`, `access.roles`, `ai.classes`, `events.emits`, the ids of `desktop.shortcuts`, or a list of an environment or a target. `other` is the place of the first one. A setting that generates a pair of keys also takes its own name with `_PUBLIC` at the end. |
 | `env_source_count` | A setting does not have exactly one of `value`, `from`, `template`, `generate` and `prompt`. `found` names those that are there. |
-| `literal_secret_value`, `generated_not_secret` | A setting with `secret: true` has a `value`, or one with `generate` says `secret: false`. |
+| `literal_secret_value`, `generated_not_secret` | A setting with `secret: true` has a `value`, or one with `generate` says `secret: false`. Version 2 has `secret_in_document` for the first. |
 | `literal_secret_in_build_args` | A build argument with a value has a name with `SECRET`, `TOKEN`, `PASSWORD`, `PASSWD`, `PRIVATE`, `CREDENTIAL`, `APIKEY` or `API_KEY`, or the caller says that the value looks like a secret. |
 | `prompt_example_secret` | The caller says that the example looks like a secret. |
 | `upstream_pr_approval_required` | `upstreamPullRequests.requireApproval` is `false`. |
@@ -81,14 +81,50 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 | `auth_env_not_secret` | `http.authEnv` of a job or a schedule is no setting (`reason` is `unknown_name`) or not a secret (`not_secret`). |
 | `cron_invalid` | A schedule is not written as described below. |
 | `schedule_too_frequent` | `upstreamSync.schedule` can run more than once in an hour. |
-| `reserved_env_name` | The name of a setting starts with `EVER_WORKS_`. |
+| `reserved_env_name` | The name of a setting starts with `EVER_WORKS_`. Version 2 has `reserved_name` for this. |
+| `reserved_name` | A name belongs to something else already, see [names](#names). In version 1 a warning, and the value of the platform wins. |
 | `license_declared_mismatch` | `license.class` is `green`, and the caller knows the licence by another class, which is `class`. |
 | `keypair_format_unsupported` | `base64url-raw` is used for another type than `ed25519` or `ec-p256`. |
 | `keypair_password_invalid` | `reason` is `missing`, `itself`, `unknown_name`, `not_secret`, `not_generated`, or `other_format` for a password beside another format than `pkcs12`. |
 | `sourceOfferMissing` | The caller says that the repository is not public, and `license.sourceOfferUrl` is missing. With `source.relation: link` only if `license.spdx` has a licence whose id starts with `AGPL-`, in any letter case, because the linked repository is the original itself. |
 | `public_bucket_undeclared` | A bucket in `publicBuckets` is not in `buckets`. |
 | `blueprint_repo_outside_org` | The repository of the template belongs to somebody else. |
+
+### Rules of version 2
+
+| Code | Found when |
+| --- | --- |
 | `exactly_one_of` | Both or none of two fields are there: `command` and `http` of a job or a schedule, `http` and `tcp` of a probe, `value` and `fromEnv` of a build argument. `found` is `both` or `neither`. |
+| `form_forbids_field` | The form of the app, which is `form`, cannot use a field. A `worker` has no `volumes` and no `runAsUser` in a component and no `command` in a job or a schedule. Static files have no `jobs` and no `cron`, not even an empty list. A form has no block of another form, also in `runtime.alternatives`. |
+| `required` | The form `worker` or `static` has no block with its name, or `access.signIn.mode` is `headers` or `oidc` and the block with this name is missing. |
+| `public_route_too_wide` | A public route is the whole app, is not in its normal form, or covers a path that only the platform calls: `events.listens[].path`, `mail.receives.path`, `needs[].consumer.path` or `tools.mcp`. `covers` is the place of the first such path. |
+| `public_access_proposed` | `access.default` is `public`. A warning, because a person has to agree first. |
+| `environment_wider_access` | An environment lets in more people than the document, which says `limit`, or `members` when it says nothing. From the fewest people to everybody: `invited`, `members`, `signed-in`, `public`. |
+| `purpose_missing` | An entry of `ai.classes`, `connections` or `needs[].hosts` has no `purpose` or one of blanks only, and the caller has no description for it. A host that is only a text has no place for a purpose, so the path is the one of the host. |
+| `secret_in_document` | A setting, also one of an environment, has a `value` and says `secret: true`, or the caller says that the value looks like a secret. |
+| `need_declared_twice` | A need does the same as an entry of `dependencies`, which is `other`: `sql` with the engine `postgres` or `any` and `postgres`, `cache` and `redis`, `files` and `objectStorage`. |
+| `category_unknown` | A category is not in [categories.json](categories.json). A warning. |
+
+A public route has the form that [app-route](../app-route/README.md) describes. The call of a job or a schedule may be below a public route, because it signs in with `authEnv`.
+
+### Names
+
+An app reads its settings, the values of the platform and what its needs give from one environment, so each name can be there only once. `reserved_name` is reported for the entry that comes later in this order, and `other` says who has the name:
+
+1. The platform gives `EVER`, `EVER_APP_ID`, `EVER_APP_TOKEN`, `EVER_APP_URL`, `EVER_ENVIRONMENT`, `EVER_GATEWAY_URL`, `EVER_KEYS_URL` and `EVER_SERVICES_URL`. Names that start with `EVER_WORKS_` belong to it too, `other` is `EVER_WORKS_*` then. Every other name may start with `EVER_`.
+2. The settings of `env`, then those of the environments. A setting that generates a pair of keys also has its name with `_PUBLIC` at the end.
+3. The needs. A name is written in capital letters with `_` for `-`, and each need gives the names below. `ending` is the ending of the one that is taken.
+
+| Type of the need | Names |
+| --- | --- |
+| `sql`, `keyValue` | the name itself, `_URL` |
+| `files` | the name itself, `_ENDPOINT`, `_BUCKET`, `_KEY`, `_SECRET` |
+| `vectors` | the name itself, `_URL`, `_KEY` |
+| `cache`, `app` | `_URL` |
+| `browser`, `images`, `metrics`, `queue`, `state`, `steps` | the name itself |
+| `outbound` | none |
+
+A component cannot have a name that is one of the platform's when it is written like this. A role cannot be called `admin` or `user`, because every app has these two.
 
 ### References
 
