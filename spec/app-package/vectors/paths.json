@@ -56,10 +56,14 @@
     {"path": "com1.txt", "reason": "path_reserved"},
     {"path": "LPT9", "reason": "path_reserved"},
     {"path": "com\u00b9", "reason": "path_reserved"},
+    {"path": "lpt\u00b2.txt", "reason": "path_reserved"},
+    {"path": "COM\u00b3", "reason": "path_reserved"},
     {"path": "nul .txt", "reason": "path_reserved"},
     {"path": "CONOUT$", "reason": "path_reserved"},
     {"path": "conin$.a/b", "reason": "path_reserved"},
     {"path": "console.js", "name": 10, "prefix": 0},
+    {"path": "com0", "name": 4, "prefix": 0},
+    {"path": "LPT0.txt", "name": 8, "prefix": 0},
     {"path": "com10", "name": 5, "prefix": 0},
     {"path": "com", "name": 3, "prefix": 0},
     {"path": "lpt", "name": 3, "prefix": 0},
@@ -87,6 +91,12 @@
     {"paths": ["a.js", "a/b.js"], "conflict": null},
     {"paths": ["\u00e5", "a"], "conflict": null},
     {"note": "a ligature", "paths": ["\ufb01", "fi"], "conflict": "\ufb01"},
-    {"note": "wide letters are other letters", "paths": ["\uff41", "a"], "conflict": null}
+    {"note": "wide letters are other letters", "paths": ["\uff41", "a"], "conflict": null},
+    {"note": "a capital with a dot and the small letter with one", "paths": ["\u0130", "i\u0307"], "conflict": "\u0130"},
+    {"paths": ["\u0130", "I"], "conflict": null},
+    {"note": "the small letter without a dot", "paths": ["\u0131", "I"], "conflict": "\u0131"},
+    {"note": "a letter without a capital of its own", "paths": ["\u0390", "\u0399\u0308\u0301"], "conflict": "\u0399\u0308\u0301"},
+    {"note": "a sigma at the end of a folder", "paths": ["\u0391\u03a3", "\u03b1\u03c3/b"], "conflict": "\u0391\u03a3"},
+    {"note": "letters that have no capital in every version of Unicode", "paths": ["\u0277", "\u0278"], "conflict": null}
   ]
 }

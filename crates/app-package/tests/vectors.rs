@@ -185,7 +185,7 @@ struct Pair {
 fn paths() -> Result<(), Failure> {
     let rows: Paths =
         serde_json::from_str(include_str!("../../../spec/app-package/vectors/paths.json"))?;
-    assert_eq!((rows.single.len(), rows.pairs.len()), (68, 18));
+    assert_eq!((rows.single.len(), rows.pairs.len()), (72, 24));
     for row in rows.single {
         match write_archive(&[PackageFile::new(&row.path, b"")], ArchiveRules::default()) {
             Ok(archive) => {

@@ -47,7 +47,7 @@ export interface PackageIssue {
 }
 
 const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
-const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
+const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
 
 export function issue(reason: PackageReason, path = ''): PackageIssue {
   const code = reason === 'path_too_long' || reason === 'not_ascii' ? reason : 'package_unsafe';
@@ -75,9 +75,12 @@ export function pathReason(path: string): PackageReason | null {
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 
-/** Two paths with the same key are one file on a system that ignores letter case or the Unicode form. */
+/**
+ * Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
+ * The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+ */
 function folded(path: string): string {
-  return path.normalize('NFC').toLowerCase().toUpperCase().normalize('NFC');
+  return path.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');
 }
 
 /** Give the positions of the paths that another one already takes. */

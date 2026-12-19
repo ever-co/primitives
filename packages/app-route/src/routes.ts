@@ -6,7 +6,7 @@ import { normalizePath, refused } from './path.js';
 export interface PublicRoute {
   /** An exact path, or a prefix that ends in `/*`. */
   readonly path: string;
-  /** Method names in upper case. Defaults to GET and HEAD. */
+  /** Method names in upper case. GET also covers HEAD. Defaults to GET. */
   readonly methods?: readonly string[];
   /** The app checks the caller itself, so no session is looked at. */
   readonly tokenOnly?: boolean;
@@ -30,7 +30,6 @@ export type RouteDecision =
   };
 
 const reserved = '/.ever/';
-const readMethods = ['GET', 'HEAD'];
 
 /**
  * Check the form of a public route. The root, everything below it and the reserved paths are never public.
@@ -60,6 +59,11 @@ function lenient(path: string): string {
     .split('/').map(segment => segment.split(';', 1)[0]).filter(Boolean).join('/');
 }
 
+function allows(route: PublicRoute, method: string): boolean {
+  const methods = route.methods ?? ['GET'];
+  return methods.includes(method) || (method === 'HEAD' && methods.includes('GET'));
+}
+
 /** Decide what the path of a request is before any session or policy is read. */
 export function routePath(raw: string, method: string, rules: PathRules = {}): RouteDecision {
   const normal = normalizePath(raw);
@@ -80,7 +84,7 @@ export function routePath(raw: string, method: string, rules: PathRules = {}): R
     if (!isPublicRoutePath(route.path) || !covers(route.path, path)) continue;
     if (escapedSlash) return refused;
     const weight = route.path.endsWith('/*') ? route.path.length : Infinity;
-    if ((route.methods ?? readMethods).includes(method) && weight > rank) [best, rank] = [route, weight];
+    if (allows(route, method) && weight > rank) [best, rank] = [route, weight];
   }
   return best ? decide('public', best.tokenOnly === true) : decide('private');
 }

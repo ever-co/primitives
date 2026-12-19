@@ -1,7 +1,7 @@
 {
   "name": "@ever-co/app-route",
-  "version": "0.1.0",
-  "description": "Host, path and public route decisions for a gateway in front of web apps",
+  "version": "0.2.0",
+  "description": "Request decisions for a gateway in front of web apps",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

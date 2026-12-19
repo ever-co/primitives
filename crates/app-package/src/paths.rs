@@ -127,7 +127,7 @@ fn is_device(segment: &str) -> bool {
             let mut rest = rest.chars();
             matches!(
                 (rest.next(), rest.next()),
-                (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+                (Some('1'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
             )
         })
     };
@@ -161,9 +161,11 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
 }
 
 /// Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
+/// The last step is lowercase, because a later Unicode version may give an old letter its first capital.
 fn folded(path: &str) -> String {
     let normal: String = path.nfc().collect();
-    normal.to_lowercase().to_uppercase().nfc().collect()
+    let lower = normal.to_lowercase().to_uppercase().to_lowercase();
+    lower.nfc().collect()
 }
 
 /// Give the positions of the paths that another one already takes.
