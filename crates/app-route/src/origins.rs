@@ -18,6 +18,9 @@ pub struct OriginRules<'a> {
     /// The web origin of the app, such as `https://notes.example.com`.
     pub own: &'a str,
     pub peer: &'a PeerLookup<'a>,
+    /// Whether any other app has a grant to this app. Every answer then says that it depends on the
+    /// origin. Say true when you do not know.
+    pub granted: bool,
     /// `https` origins of other sites whose pages may call the app.
     pub listed: &'a [&'a str],
 }
@@ -191,8 +194,8 @@ pub fn check_own_page(
     }
 }
 
-/// The fields that let an allowed origin read an answer of the gateway itself. Empty for any other
-/// origin.
+/// The fields that let an allowed origin read an answer of the gateway itself. For any other origin,
+/// and without one, only `Vary`, and only if other origins may read the answers of the app.
 #[must_use]
 pub fn readable_by(origin: Option<&str>, rules: &OriginRules<'_>) -> Vec<(&'static str, String)> {
     match origin {
@@ -201,6 +204,8 @@ pub fn readable_by(origin: Option<&str>, rules: &OriginRules<'_>) -> Vec<(&'stat
             (ALLOW_CREDENTIALS, "true".to_owned()),
             ("Vary", "Origin".to_owned()),
         ],
+        // A cache must keep the answers apart by origin as soon as another origin may read them.
+        _ if rules.granted || !rules.listed.is_empty() => vec![("Vary", "Origin".to_owned())],
         _ => Vec::new(),
     }
 }
@@ -209,8 +214,9 @@ pub fn readable_by(origin: Option<&str>, rules: &OriginRules<'_>) -> Vec<(&'stat
 pub type AnswerField<'a> = (Cow<'a, str>, Cow<'a, [u8]>);
 
 /// Give the fields of an answer of the app after the decision who may read it. Apply it to every
-/// answer, whatever the method was. An app may say `*`, but only the gateway names an origin or lets
-/// the session be used. When the app answers such questions itself, its fields stay as they are.
+/// answer, whatever the method was and also without an origin. An app may say `*`, but only the
+/// gateway names an origin or lets the session be used. When the app answers such questions itself,
+/// its fields stay as they are.
 #[must_use]
 pub fn readable_answer<'a, N, V>(
     fields: &'a [(N, V)],
@@ -232,15 +238,24 @@ where
         name.eq_ignore_ascii_case(ALLOW_ORIGIN) || name.eq_ignore_ascii_case(ALLOW_CREDENTIALS)
     });
     let added = readable_by(origin, rules);
-    if added.is_empty() {
+    let mut readers: Vec<AnswerField<'a>> = Vec::new();
+    for (name, value) in &added {
+        if *name != "Vary" {
+            readers.push(((*name).into(), value.clone().into_bytes().into()));
+        }
+    }
+    if readers.is_empty() {
         let mut own = about_readers
             .iter()
             .filter(|(name, _)| name.eq_ignore_ascii_case(ALLOW_ORIGIN));
         if let (Some((_, value)), None) = (own.next(), own.next())
             && trim(&String::from_utf8_lossy(value)) == "*"
         {
-            rest.push((ALLOW_ORIGIN.into(), Cow::from(&b"*"[..])));
+            readers.push((ALLOW_ORIGIN.into(), Cow::from(&b"*"[..])));
         }
+    }
+    if added.is_empty() {
+        rest.append(&mut readers);
         return rest;
     }
     let varies = |(name, _): &AnswerField<'_>| name.eq_ignore_ascii_case("vary");
@@ -262,8 +277,7 @@ where
         }
         Some(_) => {}
     }
-    let added = added.into_iter().filter(|(name, _)| *name != "Vary");
-    rest.extend(added.map(|(name, value)| (name.into(), value.into_bytes().into())));
+    rest.append(&mut readers);
     rest
 }
 

@@ -8,8 +8,8 @@ const vectors = require('../../../spec/app-route/vectors/origins.json');
 const answers = require('../../../spec/app-route/vectors/answers.json');
 
 function rulesOf(name) {
-  const { self, peers, listed } = vectors.rules[name];
-  return { self, listed, peer: host => (Object.hasOwn(peers, host) ? peers[host] : undefined) };
+  const { self, peers, granted, listed } = vectors.rules[name];
+  return { self, granted, listed, peer: host => (Object.hasOwn(peers, host) ? peers[host] : undefined) };
 }
 const result = code => (code ? { ok: false, code } : { ok: true });
 const reading = origin => [
@@ -43,8 +43,9 @@ test.each(vectors.preflights)('preflight: $note', row => {
   } else expect(decision).toEqual({ kind });
 });
 
-test.each(vectors.readable)('answer of the gateway: $note', ({ rules, origin, allowed }) => {
-  expect(readableBy(origin, rulesOf(rules))).toEqual(allowed ? [...reading(origin), ['Vary', 'Origin']] : []);
+test.each(vectors.readable)('answer of the gateway: $note', ({ rules, origin, allowed, vary }) => {
+  const expected = [...(allowed ? reading(origin) : []), ...(vary ? [['Vary', 'Origin']] : [])];
+  expect(readableBy(origin, rulesOf(rules))).toEqual(expected);
 });
 
 test.each(vectors.answers)('answer of the app: $note', ({ rules, answeredBy, origin, fields, result }) => {
@@ -58,6 +59,17 @@ test.each(vectors.answers)('answer of the app: $note', ({ rules, answeredBy, ori
 test.each(answers)('protective fields: $note', ({ fields, frameable, resourcePolicy, added }) => {
   expect(protectiveHeaders(fields, { frameable, resourcePolicy })).toEqual(added);
   expect(protectiveHeaders([...fields, ...added], { frameable, resourcePolicy })).toEqual([]);
+});
+
+test('a lookup counts as a grant until the rules say that there is none', () => {
+  const self = 'https://notes.example.com';
+  const peer = () => undefined;
+  const vary = [['Vary', 'Origin']];
+  expect(readableBy(null, { self, peer })).toEqual(vary);
+  expect(readableBy(null, { self, peer, granted: undefined })).toEqual(vary);
+  expect(readableBy(null, { self, peer, granted: false })).toEqual([]);
+  expect(readableBy(null, { self, peer, granted: false, listed: ['https://partner.example'] })).toEqual(vary);
+  expect(readableBy(null, { self, listed: [] })).toEqual([]);
 });
 
 test('without a lookup and a list only the own origin passes', () => {

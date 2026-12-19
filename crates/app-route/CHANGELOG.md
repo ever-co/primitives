@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+While another app has a grant or an origin is listed, every answer names `Origin` in `Vary`, also an answer to a request without an origin. Until now a cache could give such an answer to a page that may read it, or keep one with the name of a reader from the others.
+
+Upgrade: set `granted` in `OriginRules`, false only for an app to which no other app has a grant. `readable_by` may now give `Vary` alone.
+
 ## 0.4.0
 
 Add the decision who may read an answer of the app. An answer that names whatever origin asked no longer opens the app to another one.

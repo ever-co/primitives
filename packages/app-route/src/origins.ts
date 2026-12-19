@@ -13,6 +13,11 @@ export interface OriginRules {
    * app. Undefined means that the host is no app.
    */
   readonly peer?: (host: string) => boolean | undefined;
+  /**
+   * Whether any other app has a grant to this app. Every answer then says that it depends on the origin. Unless you
+   * say false, this is so as soon as there is a `peer`.
+   */
+  readonly granted?: boolean | undefined;
   /** `https` origins of other sites whose pages may call the app. */
   readonly listed?: readonly string[];
 }
@@ -107,9 +112,15 @@ export function checkOwnPage(
   return same && validFormToken === true ? allowed : refuse('origin_refused');
 }
 
-/** The fields that let an allowed origin read an answer of the gateway itself. Empty for any other origin. */
+/** Whether another origin may read the answers of the app. A cache must then keep them apart by origin. */
+const hasReaders = ({ granted, peer, listed }: OriginRules) => (granted ?? peer !== undefined) || !!listed?.length;
+
+/**
+ * The fields that let an allowed origin read an answer of the gateway itself. For any other origin, and without one,
+ * only `Vary`, and only if other origins may read the answers of the app.
+ */
 export function readableBy(origin: string | null, rules: OriginRules): HeaderField[] {
-  if (origin === null || !decide(origin, rules).ok) return [];
+  if (origin === null || !decide(origin, rules).ok) return hasReaders(rules) ? [['Vary', 'Origin']] : [];
   return [
     ['Access-Control-Allow-Origin', origin],
     ['Access-Control-Allow-Credentials', 'true'],
@@ -119,8 +130,8 @@ export function readableBy(origin: string | null, rules: OriginRules): HeaderFie
 
 /**
  * Give the fields of an answer of the app after the decision who may read it. Apply it to every answer, whatever
- * the method was. An app may say `*`, but only the gateway names an origin or lets the session be used. When the
- * app answers such questions itself, its fields stay as they are.
+ * the method was and also without an origin. An app may say `*`, but only the gateway names an origin or lets the
+ * session be used. When the app answers such questions itself, its fields stay as they are.
  */
 export function readableAnswer(
   fields: readonly HeaderField[], origin: string | null, rules: OriginRules, answeredBy: 'gateway' | 'app' = 'gateway',
@@ -128,20 +139,19 @@ export function readableAnswer(
   if (answeredBy === 'app') return [...fields];
   const own = fields.filter(([name]) => /^access-control-allow-origin$/i.test(name));
   const rest = fields.filter(([name]) => !/^access-control-allow-(?:origin|credentials)$/i.test(name));
-  const [reader, credentials, vary] = readableBy(origin, rules);
-  if (!reader || !credentials || !vary) {
-    if (own.length === 1 && trim(own[0]![1]) === '*') rest.push(['Access-Control-Allow-Origin', '*']);
-    return rest;
-  }
+  const added = readableBy(origin, rules);
+  const readers = added.filter(([name]) => name !== 'Vary');
+  if (!readers.length && own.length === 1 && trim(own[0]![1]) === '*') readers.push(['Access-Control-Allow-Origin', '*']);
+  if (!added.length) return [...rest, ...readers];
   const varies = ([name]: HeaderField) => /^vary$/i.test(name);
   const names = rest.filter(varies).flatMap(([, value]) => value.split(',').map(trim));
   const at = rest.findIndex(varies);
-  if (at < 0) rest.push(vary);
+  if (at < 0) rest.push(['Vary', 'Origin']);
   else if (!names.some(name => /^(?:\*|origin)$/i.test(name))) {
     const [name, value] = rest[at]!;
     rest[at] = [name, trim(value) ? value + ', Origin' : 'Origin'];
   }
-  return [...rest, reader, credentials];
+  return [...rest, ...readers];
 }
 
 /** Answer the question a browser asks before a request to another origin. It needs no session. */
