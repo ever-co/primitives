@@ -43,4 +43,25 @@ assert_eq!(caller.map(|address| address.to_string()).as_deref(), Some("203.0.113
 
 Read the caller and the authorization first, filter the fields, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`. Verify the token of `Authorization::Gateway` and answer 401 to `Misplaced`. Pass each `Set-Cookie` of an answer through `filter_set_cookie`. Use `local_socket` only when nothing but the entry can open the socket.
 
+## Requests from other origins
+
+```rust
+use ever_app_route::{OriginRefusal, OriginRequest, OriginRules, check_origin};
+
+let rules = OriginRules {
+    own: "https://notes.example.com",
+    peer: &|host| (host == "tasks.example.com").then_some(false),
+    listed: &["https://partner.example"],
+};
+let send = |origin| {
+    let origin = Some(origin);
+    check_origin(&OriginRequest { method: "POST", origin, ..OriginRequest::default() }, &rules)
+};
+assert_eq!(send("https://partner.example"), Ok(()));
+assert_eq!(send("https://tasks.example.com"), Err(OriginRefusal::CrossAppDenied));
+assert_eq!(send("https://elsewhere.example"), Err(OriginRefusal::OriginRefused));
+```
+
+Answer preflights with `answer_preflight` before you look for a session. Call `check_origin` for every request, before you use a cookie. Set `bearer` only when the request is decided by a bearer token alone. `check_own_page` guards the forms of the gateway itself. `readable_by` gives the fields that let an allowed page read an answer that the gateway writes. `protective_headers` gives the fields to append to an answer of the app. Append them, and never replace a field of the app by one of them.
+
 Give hosts and paths as text. A request head that is not ASCII is refused by every function.

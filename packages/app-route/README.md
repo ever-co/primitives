@@ -55,4 +55,27 @@ function forward(fields: HeaderField[], cookies: string[], peer: string, forward
 
 `callerAddress` believes a forwarding header only from an entry that you name. Check its ranges with `isAddressRange` when they are configured. Use `localSocket` only when nothing but the entry can open the socket.
 
+## Requests from other origins
+
+```ts
+import { answerPreflight, checkOrigin, protectiveHeaders, type OriginRules } from '@ever-co/app-route';
+
+const grants = new Map([['tasks.example.com', true], ['other.example.com', false]]);
+const rules: OriginRules = {
+  self: 'https://notes.example.com',
+  peer: host => grants.get(host),
+  listed: ['https://partner.example'],
+};
+
+answerPreflight({
+  method: 'OPTIONS', origin: 'https://partner.example', requestMethod: 'POST', requestHeaders: null,
+}, rules).kind; // 'allow'
+checkOrigin({
+  method: 'POST', origin: 'https://other.example.com', fetchSite: 'same-site', bearer: false,
+}, rules); // { ok: false, code: 'cross_app_denied' }
+protectiveHeaders([['Content-Type', 'text/html']]).length; // 3
+```
+
+Answer preflights before you look for a session. Call `checkOrigin` for every request, before you use a cookie. Set `bearer` only when the request is decided by a bearer token alone. `checkOwnPage` guards the forms of the gateway itself. `readableBy` gives the fields that let an allowed page read an answer that the gateway writes. `protectiveHeaders` gives the fields to append to an answer of the app. Append them, and never replace a field of the app by one of them.
+
 See the [rules and examples](https://github.com/ever-co/primitives/tree/develop/spec/app-route).

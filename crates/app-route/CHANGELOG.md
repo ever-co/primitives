@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+Add the decision about requests from other origins, the answer to preflights, and the protective fields of an answer.
+
 ## 0.2.0
 
 Add the fields of a request that may reach an app, the separation of cookies, and the address of the caller.

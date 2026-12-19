@@ -1,0 +1,44 @@
+[
+  {
+    "note": "nothing set",
+    "fields": [["Content-Type", "text/html"]],
+    "added": [["Cross-Origin-Resource-Policy", "same-origin"], ["X-Content-Type-Options", "nosniff"], ["Content-Security-Policy", "frame-ancestors 'self'"]]
+  },
+  {
+    "note": "everything set by the app",
+    "fields": [["cross-origin-resource-policy", "cross-origin"], ["X-CONTENT-TYPE-OPTIONS", "nosniff"], ["content-security-policy", "default-src 'self'; Frame-Ancestors https://partner.example"]],
+    "added": []
+  },
+  {
+    "note": "a policy without a rule for frames gets a second one beside it",
+    "fields": [["Content-Security-Policy", "default-src 'self'; img-src frame-ancestors"], ["X-Content-Type-Options", "nosniff"]],
+    "added": [["Cross-Origin-Resource-Policy", "same-origin"], ["Content-Security-Policy", "frame-ancestors 'self'"]]
+  },
+  {
+    "note": "the rule in the second policy of one field",
+    "fields": [["Content-Security-Policy", "default-src 'self', frame-ancestors 'none'"], ["X-Content-Type-Options", "nosniff"], ["Cross-Origin-Resource-Policy", "same-site"]],
+    "added": []
+  },
+  {
+    "note": "a policy that only reports limits nothing",
+    "fields": [["Content-Security-Policy-Report-Only", "frame-ancestors 'none'"], ["X-Content-Type-Options", "nosniff"], ["Cross-Origin-Resource-Policy", "same-site"]],
+    "added": [["Content-Security-Policy", "frame-ancestors 'self'"]]
+  },
+  {
+    "note": "the older field is not weakened by a newer one",
+    "fields": [["X-Frame-Options", " Deny "], ["X-Content-Type-Options", "nosniff"], ["Cross-Origin-Resource-Policy", "same-site"]],
+    "added": []
+  },
+  {
+    "note": "a value of the older field that browsers ignore",
+    "fields": [["X-Frame-Options", "ALLOWALL"], ["X-Content-Type-Options", "nosniff"], ["Cross-Origin-Resource-Policy", "same-site"]],
+    "added": [["Content-Security-Policy", "frame-ancestors 'self'"]]
+  },
+  {
+    "note": "the document opens the app to other pages",
+    "frameable": ["https://Partner.example:443", "http://plain.example", "https://broken.example/*", "https://shop.example:8443"],
+    "resourcePolicy": "cross-origin",
+    "fields": [],
+    "added": [["Cross-Origin-Resource-Policy", "cross-origin"], ["X-Content-Type-Options", "nosniff"], ["Content-Security-Policy", "frame-ancestors 'self' https://partner.example https://shop.example:8443"]]
+  }
+]
