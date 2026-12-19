@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+Read the document with types: `read_document` gives an `AppDocument`. The types of both languages are written from the JSON schema, so they have the same fields, and a test finds a schema that was changed without them.
+
 ## 0.7.0
 
 List the rights that a document asks for, such as public routes and files, models, connections and hosts, and compare them with those that a person gave. Each line says whether it is new or wider, so that a person is asked only for that, and a version that asks for more can run with its old rights until then. Two new codes say so: `rights_waiting` and `preview_rights_withheld`.

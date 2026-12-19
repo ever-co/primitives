@@ -1,6 +1,6 @@
 [package]
 name = "ever-app-spec"
-version = "0.7.0"
+version = "0.8.0"
 description = "Format, checks and stable issues of the document that describes a web app"
 readme = "README.md"
 edition.workspace = true

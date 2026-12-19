@@ -42,6 +42,20 @@ issues.map(issue => issue.code); // ['license_declared_mismatch']
 
 A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `hasDescription` if your product has its own sentence for some of them, so that the document needs none there.
 
+## The document with types
+
+`readDocument` gives the document as an `AppDocument`, so that your code reads fields and not unknown values. The result is the same as in Rust.
+
+```ts
+import { readDocument } from '@ever-co/app-spec';
+
+const app = readDocument(document);
+const databases = app?.spec.needs?.filter(need => need.type === 'sql') ?? [];
+databases.map(need => need.engines); // AppSqlEngine[][]
+```
+
+The notes of the author and keys for other readers are left out, so nothing can act on them. A field that the document does not have is missing here too: the types have no defaults. There is no result if a value has a wrong form or if the document has a newer version. Other mistakes do not matter to it, so call `checkDocument` first.
+
 ## Targets and environments
 
 A document can say what is different on a target and in an environment. `resolveDocument` puts these changes in. Those of the environment come last and win, but a setting that is a secret in the document stays one. `origins` tells where each changed value comes from, so that a page can show it.

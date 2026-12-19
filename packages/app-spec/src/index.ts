@@ -4,6 +4,8 @@
 export { checkDocument } from './check.js';
 export { appCategories, type AppRight } from './access.js';
 export type { AppFacts } from './rules.js';
+export { readDocument } from './read.js';
+export type * from './document.js';
 export { originOf, resolveDocument, type AppOrigins, type AppPlace, type ResolvedDocument } from './resolve.js';
 export {
   compareRights, describeRight, hashRights, keepRights, previewRights, rightsOf, type Right, type RightChange, type RightKind,
