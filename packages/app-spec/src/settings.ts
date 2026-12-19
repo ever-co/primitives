@@ -24,6 +24,10 @@ const anySetting = 'a setting of `env` with this name';
 const needsWithAddress: readonly unknown[] = ['app', 'cache', 'keyValue', 'sql'];
 const needsOfContainers: readonly unknown[] = ['keyValue', 'sql'];
 
+/** Whether a dependency can give this, if the app has it. */
+const has = ({ of, output }: Extract<Reference, { to: 'output' }>): boolean =>
+  (outputs[of] as readonly string[]).includes(output);
+
 /** Everything that can be reached from the given places. */
 function reachable(from: readonly number[], steps: readonly (readonly number[])[]): Set<number> {
   const found = new Set(from);
@@ -88,14 +92,14 @@ export function checkSettings(
           const fits = !block.buckets || buckets.has(output.slice(7)) || buckets.has(null);
           return fits ? undefined : 'a bucket of `dependencies.objectStorage.buckets` with this name';
         }
-        return (outputs[of] as readonly string[]).includes(output) ? undefined : `one of ${outputs[of].join(', ')}`;
+        return has(reference) ? undefined : `one of ${outputs[of].join(', ')}`;
       }
     }
   }
 
   /** Whether a reference brings a secret with it. A setting is judged later, when all of them are read. */
   function isSecret(reference: Reference): boolean {
-    if (reference.to === 'output') return secretOutputs.has(reference.output);
+    if (reference.to === 'output') return secretOutputs.has(reference.output) && has(reference);
     const type = reference.to === 'need' ? needs.get(reference.name)?.type : undefined;
     return needsWithAddress.includes(type) && type !== 'app';
   }

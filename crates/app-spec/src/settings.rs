@@ -156,8 +156,9 @@ impl<'a> Rules<'a> {
                     self.report_number(Code::ReferenceUnresolved, &path, params, place);
                 }
                 let target = match reference {
-                    Reference::Output(_, output) => {
-                        takes_secret |= SECRET_OUTPUTS.contains(&output);
+                    Reference::Output(of, output) => {
+                        takes_secret |=
+                            SECRET_OUTPUTS.contains(&output) && of.outputs.contains(&output);
                         continue;
                     }
                     Reference::Need(name) => {
