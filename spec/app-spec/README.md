@@ -114,6 +114,7 @@ These rules hold in both versions, those of the next section only in version 2. 
 | `target_excluded` | The document says `supported: false` for this kind of target. |
 | `form_unavailable` | The target runs no form of the app, or no container beside it. `what` says which of the two. |
 | `sql_engine_unavailable` | The target has none of the engines that the app works with. |
+| `settled_engine_unavailable` | An installed app has its data in this `engine`. The target does not offer it any more, or the app does not work with it any more. |
 | `need_unavailable` | The target does not offer a need of this `type`. `form` is there if it is only missing in this form of the app. |
 | `need_option_missing` | The target offers the need, but not this version, extension or option. |
 | `sqlite_one_copy` | More than one copy of a component would share one SQLite file. |

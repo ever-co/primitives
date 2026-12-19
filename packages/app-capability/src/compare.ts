@@ -21,6 +21,9 @@ export interface ResolvedNeed {
   readonly region?: string;
 }
 
+/** What an installed app has for a need. An entry of `needs` from an earlier comparison is one. */
+export type SettledNeed = Pick<ResolvedNeed, 'name' | 'type' | 'how' | 'engine'>;
+
 export interface Comparison {
   /** What is in the way. Without an issue of the level `error` the app can run there. */
   readonly issues: readonly AppIssue[];
@@ -35,7 +38,12 @@ export interface Comparison {
 export interface ComparisonOptions {
   /** Name of the environment, such as `staging`. */
   readonly environment?: string;
-  /** Reports of other targets. */
+  /**
+   * What the app has for its needs, if it is installed on this target. It keeps that, or there is an issue. Without it a
+   * later comparison may choose another engine, and the data would stay behind.
+   */
+  readonly settled?: readonly SettledNeed[];
+  /** Reports of other targets. There everything is new. */
   readonly others?: readonly CapabilityReport[];
 }
 
@@ -92,14 +100,9 @@ function isAtLeast(version: string, wanted: string): boolean {
   return true;
 }
 
-/** The first engine of the app that the target has. */
-function engineOf(wanted: unknown, offered: readonly string[]): string | undefined {
-  for (const engine of listOf(wanted)) {
-    if (engine === 'any' && offered.length > 0) return offered[0];
-    const found = offered.find(name => name === engine);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+/** The engines of the app that the target has, in the order of the app. */
+function enginesOf(wanted: unknown, offered: readonly string[]): string[] {
+  return [...new Set(listOf(wanted).flatMap(engine => offered.filter(name => engine === 'any' || name === engine)))];
 }
 
 /** What an app asks of a need that the target has. */
@@ -128,7 +131,9 @@ function optionProblems(need: Block, path: string, engine: string, offer: Offere
 }
 
 /** Compare a document with one target. */
-function judge(source: unknown, report: CapabilityReport, environment: string | undefined): Omit<Comparison, 'fits'> {
+function judge(
+  source: unknown, report: CapabilityReport, environment: string | undefined, settled: readonly SettledNeed[],
+): Omit<Comparison, 'fits'> {
   const { kind, plan } = report;
   const targets = blockOf(blockOf(blockOf(source)['spec'])['targets']);
   if (!kind.startsWith('x-') && blockOf(own(targets, kind))['supported'] === false && appSpecVersionOf(source) !== 1) {
@@ -171,23 +176,46 @@ function judge(source: unknown, report: CapabilityReport, environment: string | 
   if (mail['sends'] === true && !report.services?.mail) problems.push(['service_unavailable', 'mail/sends', { what: 'send mail' }]);
   if (isBlock(mail['receives']) && !report.services?.mailIn) problems.push(['service_unavailable', 'mail/receives', { what: 'get mail' }]);
 
+  // Two copies of the app cannot share one file.
+  const copies = components.flatMap(({ replicas }, at): Problem[] =>
+    chosen?.form === 'container' && typeof replicas === 'number' && replicas > 1 ? [['sqlite_one_copy', `components/${at}/replicas`]] : []);
   const needs: ResolvedNeed[] = [];
   function settle(need: Block, name: string, type: string, path: string, engines: unknown, engineField: string): void {
+    const before = settled.find(entry => entry.name === name && entry.type === type);
+    const other = need['external'] === 'allowed' ? 'external' : need['optional'] === true ? 'off' : undefined;
+    const add = (more: Pick<ResolvedNeed, 'how' | 'engine' | 'region'>) =>
+      void needs.push({ path: originOf(origins, '/spec/' + path), name, type, ...more });
+    if (before?.how === 'external' && need['external'] === 'allowed' || before?.how === 'off' && need['optional'] === true) {
+      return add({ how: before.how });
+    }
     const offer = own(report.needs, type);
     const isThere = offer?.available === true;
-    const [has, found]: [readonly string[], Problem[]] = [isThere && offer.engines || [], []];
-    const engine = type === 'sql' ? engineOf(engines, has) : undefined;
+    let engine: string | undefined;
+    let found: Problem[];
     const form = workerTypes.has(type) && chosen && chosen.form !== 'worker' ? { form: 'worker' } : undefined;
-    if (type === 'sql' && engine === undefined) found.push(['sql_engine_unavailable', path + engineField, offeredOf(has)]);
-    else if (!isThere || form) found.push(['need_unavailable', path, { type, ...(isThere && form) }]);
-    else found.push(...optionProblems(need, path, engine ?? 'redis', offer));
-    const how = !found.length ? 'new' : need['external'] === 'allowed' ? 'external' : need['optional'] === true ? 'off' : undefined;
-    if (!how) return void problems.push(...found);
-    needs.push({
-      path: originOf(origins, '/spec/' + path), name, type, how,
-      ...(how === 'new' && engine !== undefined && { engine }),
-      ...(how === 'new' && typeof offer?.region === 'string' && { region: offer.region }),
-    });
+    if (!isThere && type !== 'sql' || form) {
+      found = [['need_unavailable', path, { type, ...(isThere && form) }]];
+    } else if (type !== 'sql') {
+      found = optionProblems(need, path, 'redis', offer!);
+    } else {
+      const has = isThere && offer.engines || [];
+      const kept = before?.how === 'new' ? before.engine : undefined;
+      const judged = enginesOf(engines, has).filter(name => kept === undefined || name === kept).map(name => ({
+        name, found: [...optionProblems(need, path, name, offer!), ...(name === 'sqlite' ? copies : [])],
+      }));
+      const best = judged.find(entry => entry.found.length === 0) ?? judged[0];
+      engine = best?.name;
+      found = best?.found ?? [kept === undefined
+        ? ['sql_engine_unavailable', path + engineField, offeredOf(has)]
+        : ['settled_engine_unavailable', path + engineField, { engine: kept }]];
+    }
+    if (found.length === 0) {
+      return add({ how: 'new', ...(engine !== undefined && { engine }), ...(typeof offer?.region === 'string' && { region: offer.region }) });
+    }
+    // What the target made has the data of the app, so nothing else takes its place.
+    if (other && before?.how !== 'new') return add({ how: other });
+    // Two databases can find the same component.
+    problems.push(...found.filter(([code, place]) => !problems.some(known => known[0] === code && known[1] === place)));
   }
   for (const [name, type] of short) {
     const block = blockOf(spec['dependencies'])[name];
@@ -197,11 +225,6 @@ function judge(source: unknown, report: CapabilityReport, environment: string | 
     const need = blockOf(entry);
     const [name, type] = [textOf(need['name']), textOf(need['type'])];
     if (name !== undefined && type !== undefined && offeredTypes.has(type)) settle(need, name, type, `needs/${at}`, need['engines'], '/engines');
-  }
-  if (chosen?.form === 'container' && needs.some(({ engine }) => engine === 'sqlite')) {
-    for (const [at, { replicas }] of components.entries()) {
-      if (typeof replicas === 'number' && replicas > 1) problems.push(['sqlite_one_copy', `components/${at}/replicas`]);
-    }
   }
   const issues = problems.map(([code, path, params]) => issueOf(code, originOf(origins, '/spec/' + path), params)).sort(compareIssues);
   return { issues, ...(chosen && { form: chosen.form! }), needs };
@@ -215,12 +238,12 @@ function judge(source: unknown, report: CapabilityReport, environment: string | 
  * reads what is wrong as if it were not there.
  */
 export function compareWithTarget(
-  document: unknown, report: CapabilityReport, { environment, others = [] }: ComparisonOptions = {},
+  document: unknown, report: CapabilityReport, { environment, settled = [], others = [] }: ComparisonOptions = {},
 ): Comparison {
-  const found = judge(document, report, environment);
+  const found = judge(document, report, environment, settled);
   const isRefused = ({ issues }: Pick<Comparison, 'issues'>) => issues.some(({ level }) => level === 'error');
   const fits = !isRefused(found) ? [] : others
-    .filter(other => typeof other.target === 'string' && !isRefused(judge(document, other, environment)))
+    .filter(other => typeof other.target === 'string' && !isRefused(judge(document, other, environment, [])))
     .map(other => other.target!);
   return { ...found, fits };
 }

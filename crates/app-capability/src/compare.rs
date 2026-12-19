@@ -6,13 +6,13 @@ use ever_app_spec::{
     AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, AppPlace, app_spec_version_of,
     compare_issues, issue_of, origin_of, resolve_document,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 /// Where the resources for a need come from.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum HowResolved {
     /// The target makes it.
@@ -24,9 +24,10 @@ pub enum HowResolved {
 }
 
 /// What a target does for one need of the app.
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct ResolvedNeed {
     /// Place of the need in the document, as a JSON Pointer.
+    #[serde(default)]
     pub path: String,
     pub name: String,
     #[serde(rename = "type")]
@@ -57,7 +58,11 @@ pub struct Comparison {
 pub struct ComparisonOptions<'a> {
     /// Name of the environment, such as `staging`.
     pub environment: Option<&'a str>,
-    /// Reports of other targets.
+    /// What the app has for its needs, if it is installed on this target: the `needs` of an earlier comparison.
+    /// Their `path` and `region` do not count. The app keeps what it has, or there is an issue. Without this a
+    /// later comparison may choose another engine, and the data would stay behind.
+    pub settled: &'a [ResolvedNeed],
+    /// Reports of other targets. There everything is new.
     pub others: &'a [CapabilityReport],
 }
 
@@ -187,13 +192,17 @@ fn is_at_least(version: &str, wanted: &str) -> bool {
     true
 }
 
-/// The first engine of the app that the target has.
-fn engine_of(wanted: &[&str], offered: &[String]) -> Option<String> {
-    let find = |engine: &&str| match *engine {
-        "any" => offered.first(),
-        engine => offered.iter().find(|name| *name == engine),
-    };
-    wanted.iter().find_map(find).cloned()
+/// The engines of the app that the target has, in the order of the app.
+fn engines_of<'a>(wanted: &[&str], offered: &'a [String]) -> Vec<&'a str> {
+    let mut found = Vec::new();
+    for engine in wanted {
+        for name in offered.iter().map(String::as_str) {
+            if (*engine == "any" || name == *engine) && !found.contains(&name) {
+                found.push(name);
+            }
+        }
+    }
+    found
 }
 
 /// What an app asks of a need that the target has.
@@ -292,56 +301,114 @@ fn needs_of(spec: &Block) -> Vec<Need<'_>> {
     found
 }
 
+/// The engine of a database and what is in its way. `kept` is the one that has the data of the app.
+fn choose_engine(
+    need: &Need<'_>,
+    offer: Option<&OfferedNeed>,
+    kept: Option<&str>,
+    copies: &[usize],
+) -> (Option<String>, Vec<Problem>) {
+    let offered = offer.and_then(|offer| offer.engines.as_deref());
+    let offered = offered.unwrap_or_default();
+    let engines = engines_of(&need.engines, offered).into_iter();
+    let engines = engines.filter(|engine| kept.is_none_or(|kept| *engine == kept));
+    let mut first = None;
+    for engine in engines {
+        let fit = offer.map(|offer| option_problems(need.block, &need.path, engine, offer));
+        let mut found = fit.unwrap_or_default();
+        if engine == "sqlite" {
+            // Two copies of the app cannot share one file.
+            found.extend(copies.iter().map(|at| {
+                let path = format!("components/{at}/replicas");
+                problem(Code::SqliteOneCopy, path, [])
+            }));
+        }
+        if found.is_empty() {
+            return (Some(engine.to_owned()), found);
+        }
+        first.get_or_insert((Some(engine.to_owned()), found));
+    }
+    first.unwrap_or_else(|| {
+        let path = need.engines_path.as_str();
+        let found = match kept {
+            None => problem(Code::SqlEngineUnavailable, path, []).offered(offered),
+            Some(kept) => {
+                let params = [("engine", kept.into())];
+                problem(Code::SettledEngineUnavailable, path, params)
+            }
+        };
+        (None, vec![found])
+    })
+}
+
 /// What the target does for a need, or why it cannot.
 fn settle(
     need: &Need<'_>,
     report: &CapabilityReport,
     form: Option<&str>,
+    settled: &[ResolvedNeed],
+    copies: &[usize],
 ) -> Result<ResolvedNeed, Vec<Problem>> {
-    let offer = report.needs.as_ref().and_then(|all| all.get(need.kind));
-    let offer = offer.filter(|offer| offer.available == Some(true));
-    let engines = offer.and_then(|offer| offer.engines.as_deref());
-    let engines = engines.unwrap_or_default();
-    let engine = (need.kind == "sql").then(|| engine_of(&need.engines, engines));
-    let of_other_form =
-        WORKER_TYPES.contains(&need.kind) && form.is_some_and(|form| form != "worker");
-    let found = match (offer, &engine) {
-        (_, Some(None)) => {
-            vec![problem(Code::SqlEngineUnavailable, &need.engines_path, []).offered(engines)]
-        }
-        (None, _) => {
-            let params = [("type", need.kind.into())];
-            vec![problem(Code::NeedUnavailable, &need.path, params)]
-        }
-        (Some(_), _) if of_other_form => {
-            let params = [("type", need.kind.into()), ("form", "worker".into())];
-            vec![problem(Code::NeedUnavailable, &need.path, params)]
-        }
-        (Some(offer), engine) => {
-            let engine = engine.as_ref().and_then(Option::as_deref);
-            option_problems(need.block, &need.path, engine.unwrap_or("redis"), offer)
-        }
-    };
-    let how = if found.is_empty() {
-        HowResolved::New
-    } else if text(need.block, "external") == Some("allowed") {
-        HowResolved::External
-    } else if need.block.get("optional") == Some(&Value::Bool(true)) {
-        HowResolved::Off
-    } else {
-        return Err(found);
-    };
-    let is_new = how == HowResolved::New;
-    Ok(ResolvedNeed {
+    let before = settled
+        .iter()
+        .find(|entry| entry.name == need.name && entry.kind == need.kind);
+    let how_before = before.map(|entry| entry.how);
+    let may_be_external = text(need.block, "external") == Some("allowed");
+    let may_be_off = need.block.get("optional") == Some(&Value::Bool(true));
+    let resolved = |how| ResolvedNeed {
         path: need.path.clone(),
         name: need.name.to_owned(),
         kind: need.kind.to_owned(),
         how,
-        engine: engine.flatten().filter(|_| is_new),
-        region: offer
-            .and_then(|offer| offer.region.clone())
-            .filter(|_| is_new),
-    })
+        engine: None,
+        region: None,
+    };
+    match how_before {
+        Some(how @ HowResolved::External) if may_be_external => return Ok(resolved(how)),
+        Some(how @ HowResolved::Off) if may_be_off => return Ok(resolved(how)),
+        _ => {}
+    }
+    let offer = report.needs.as_ref().and_then(|all| all.get(need.kind));
+    let offer = offer.filter(|offer| offer.available == Some(true));
+    let of_other_form =
+        WORKER_TYPES.contains(&need.kind) && form.is_some_and(|form| form != "worker");
+    let is_settled = how_before == Some(HowResolved::New);
+    let (engine, found) = match offer {
+        offer if need.kind == "sql" => {
+            let kept = before.filter(|_| is_settled);
+            let kept = kept.and_then(|entry| entry.engine.as_deref());
+            choose_engine(need, offer, kept, copies)
+        }
+        None => {
+            let params = [("type", need.kind.into())];
+            let found = problem(Code::NeedUnavailable, &need.path, params);
+            (None, vec![found])
+        }
+        Some(_) if of_other_form => {
+            let params = [("type", need.kind.into()), ("form", "worker".into())];
+            let found = problem(Code::NeedUnavailable, &need.path, params);
+            (None, vec![found])
+        }
+        Some(offer) => {
+            let found = option_problems(need.block, &need.path, "redis", offer);
+            (None, found)
+        }
+    };
+    if found.is_empty() {
+        return Ok(ResolvedNeed {
+            engine,
+            region: offer.and_then(|offer| offer.region.clone()),
+            ..resolved(HowResolved::New)
+        });
+    }
+    // What the target made has the data of the app, so nothing else takes its place.
+    if may_be_external && !is_settled {
+        Ok(resolved(HowResolved::External))
+    } else if may_be_off && !is_settled {
+        Ok(resolved(HowResolved::Off))
+    } else {
+        Err(found)
+    }
 }
 
 /// One form of the app.
@@ -392,7 +459,12 @@ fn helper_problems(spec: &Block, forms: &[Form<'_>]) -> Vec<Problem> {
 }
 
 /// Compare a document with one target.
-fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -> Comparison {
+fn judge(
+    source: &Value,
+    report: &CapabilityReport,
+    environment: Option<&str>,
+    settled: &[ResolvedNeed],
+) -> Comparison {
     let kind = report.kind.as_str();
     let spec = source.get("spec").and_then(Value::as_object);
     let targets = block(spec.unwrap_or(&NOTHING), "targets");
@@ -477,29 +549,31 @@ fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -
     needs_service(sends, can_send, "mail/sends", "send mail");
     needs_service(receives, can_get, "mail/receives", "get mail");
 
+    let is_many = |component: &Block| {
+        let replicas = component.get("replicas").and_then(Value::as_f64);
+        replicas.is_some_and(|replicas| replicas > 1.0)
+    };
+    let components = blocks(spec, "components").enumerate();
+    let copies =
+        components.filter(|(_, component)| form == Some("container") && is_many(component));
+    let copies: Vec<usize> = copies.map(|(at, _)| at).collect();
+
     let mut needs = Vec::new();
     for need in needs_of(spec) {
-        match settle(&need, report, form) {
-            Ok(settled) => needs.push(ResolvedNeed {
-                path: origin_of(&resolved.origins, &format!("/spec/{}", settled.path)),
-                ..settled
+        match settle(&need, report, form, settled, &copies) {
+            Ok(found) => needs.push(ResolvedNeed {
+                path: origin_of(&resolved.origins, &format!("/spec/{}", found.path)),
+                ..found
             }),
-            Err(found) => problems.extend(found),
-        }
-    }
-    if form == Some("container")
-        && needs
-            .iter()
-            .any(|need| need.engine.as_deref() == Some("sqlite"))
-    {
-        for (at, component) in blocks(spec, "components").enumerate() {
-            let replicas = component.get("replicas").and_then(Value::as_f64);
-            if replicas.is_some_and(|replicas| replicas > 1.0) {
-                problems.push(problem(
-                    Code::SqliteOneCopy,
-                    format!("components/{at}/replicas"),
-                    [],
-                ));
+            Err(found) => {
+                for found in found {
+                    // Two databases can find the same component.
+                    let is_same =
+                        |known: &Problem| known.code == found.code && known.path == found.path;
+                    if !problems.iter().any(is_same) {
+                        problems.push(found);
+                    }
+                }
             }
         }
     }
@@ -535,10 +609,10 @@ pub fn compare_with_target(
     report: &CapabilityReport,
     options: ComparisonOptions<'_>,
 ) -> Comparison {
-    let mut found = judge(document, report, options.environment);
+    let mut found = judge(document, report, options.environment, options.settled);
     if is_refused(&found) {
         for other in options.others {
-            let fits = || !is_refused(&judge(document, other, options.environment));
+            let fits = || !is_refused(&judge(document, other, options.environment, &[]));
             if let Some(target) = other.target.as_ref().filter(|_| fits()) {
                 found.fits.push(target.clone());
             }

@@ -68,6 +68,7 @@
     { "code": "target_excluded", "level": "error", "parameters": [], "message": "The document says that the app cannot run on this target." },
     { "code": "form_unavailable", "level": "error", "parameters": ["what"], "message": "This target cannot run this {what}.", "hint": "It runs: {offered}." },
     { "code": "sql_engine_unavailable", "rule": "V2-03", "level": "error", "parameters": [], "message": "This target has none of the engines that the app works with.", "hint": "It has: {offered}." },
+    { "code": "settled_engine_unavailable", "level": "error", "parameters": ["engine"], "message": "The data of the app is in `{engine}` here, but this target or this version of the app does not work with it any more." },
     { "code": "need_unavailable", "rule": "V2-04", "level": "error", "parameters": ["type"], "message": "This target does not offer `{type}`.", "hint": "It is only there for the form `{form}`." },
     { "code": "need_option_missing", "level": "error", "parameters": [], "message": "This target offers the need, but not with this option.", "hint": "It offers: {offered}." },
     { "code": "sqlite_one_copy", "level": "error", "parameters": [], "message": "The app keeps its data in one SQLite file here, so only one copy of it can run." },

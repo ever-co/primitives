@@ -47,14 +47,21 @@ The document is first resolved for the `kind` of the target and the environment.
 5. `access.signIn.mode: headers` needs `privateNetwork: true`, and the kind is not `local`. Otherwise somebody else could send these headers, and it is `sign_in_mode_unavailable`.
 6. `mail.sends` needs the service `mail`, and `mail.receives` needs `mailIn`. Without it there is the warning `service_unavailable`.
 7. The entries of `dependencies` come before those of `needs`: `postgres` is a database with this engine, `redis` a cache, and `objectStorage` are files. The types `app` and `outbound` are not compared.
-8. If more than one copy of a component runs in the form `container`, and the engine of a database is `sqlite`, the component has `sqlite_one_copy`.
 
 For each need:
 
-1. A database gets the first engine of the app that the target has. `any` takes the first one of the target. If there is none, it is `sql_engine_unavailable`.
+1. A database gets the first engine, in the order of the app, that the target has and with which everything fits. `any` stands for all engines of the target in their order. If none fits, the issues are those of the first one that the target has. If it has none, it is `sql_engine_unavailable`.
 2. Any other need that is not available is `need_unavailable`. `state` and `steps` live inside a worker, so they are also not available in another form. `form` says so when this is the only reason.
 3. What the target has must fit: each extension and the version for the engine, the options, and the limits `maxObjectMb`, `maxRetries` and `dimensions`. A version is at least the wanted one if its numbers are, part by part. A part that is missing is 0, and a version with anything but digits and points never fits. An option passes if the document does not name it, or names `eventual` or `false`, which ask for nothing. Everything else is `need_option_missing`.
-4. A need without an issue is `new`, with its engine and region. If it has issues and allows an own resource with `external: allowed`, it is `external`. If it is `optional`, it is `off`. In both cases the issues are dropped.
+4. In the form `container` the engine `sqlite` fits only if no component has more than one copy, because all of them would share one file. Otherwise each such component has `sqlite_one_copy`, once for all databases.
+5. A need without an issue is `new`, with its engine and region. If it has issues and allows an own resource with `external: allowed`, it is `external`. If it is `optional`, it is `off`. In both cases the issues are dropped.
+
+### What is settled stays
+
+The check runs again for an app that is installed. `settled` says what it has on this target: for a need with this name and type, `how` and `engine` from an earlier answer. A need whose type has changed is a new one. For the other targets everything is new.
+
+1. `new` stays new. Only its engine is looked at. If that does not fit any more, its issues are reported, and neither another engine nor `external` or `off` takes its place. The data would stay behind. If the target does not offer this engine any more, or the app does not work with it any more, it is `settled_engine_unavailable`.
+2. `external` stays while the document says `external: allowed`, and `off` while it says `optional: true`. The report does not matter. Otherwise the need is like a new one.
 
 An error means that the app cannot run there. Then `fits` names the other targets without an error, in the order in which they were given. A target without a name is left out.
 

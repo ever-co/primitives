@@ -25,6 +25,8 @@ struct Row {
     report: String,
     environment: Option<String>,
     #[serde(default)]
+    settled: Vec<ResolvedNeed>,
+    #[serde(default)]
     others: Vec<String>,
     result: Value,
 }
@@ -50,6 +52,7 @@ impl Vectors {
         let others = others.collect::<Result<Vec<_>, _>>()?;
         let options = ComparisonOptions {
             environment: row.environment.as_deref(),
+            settled: &row.settled,
             others: &others,
         };
         let report = self.report(&row.report)?;
@@ -60,7 +63,7 @@ impl Vectors {
 #[test]
 fn comparisons() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 155);
+    assert_eq!(vectors.rows.len(), 196);
     for row in &vectors.rows {
         let found = serde_json::to_value(vectors.compare(row)?)?;
         assert_eq!(found, row.result, "{}", row.note);
@@ -75,7 +78,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         issues.extend(vectors.compare(row)?.issues);
     }
-    assert_eq!(vectors.sentences.len(), 14);
+    assert_eq!(vectors.sentences.len(), 15);
     for Sentence { issue, text } in &vectors.sentences {
         let same = |found: &&AppIssue| {
             json!(found.code) == issue["code"] && json!(found.params) == issue["params"]

@@ -4,7 +4,7 @@
 
 Add the codes with which an app is compared with what a target offers, and the new function `issueOf`, which builds an issue from a code. `checkDocument` itself gives none of these codes.
 
-To upgrade: if your product has its own table of codes or sentences, add the nine new ones from `target_excluded` to `service_unavailable`.
+To upgrade: if your product has its own table of codes or sentences, add the ten new ones from `target_excluded` to `service_unavailable`.
 
 ## 0.5.0
 

@@ -99,6 +99,8 @@ interface ResolvedNeed {
   /** Whether the data stays in the region, if the report says it. */
   readonly region?: string;
 }
+/** What an installed app has for a need. An entry of `needs` from an earlier comparison is one. */
+type SettledNeed = Pick<ResolvedNeed, 'name' | 'type' | 'how' | 'engine'>;
 interface Comparison {
   /** What is in the way. Without an issue of the level `error` the app can run there. */
   readonly issues: readonly AppIssue[];
@@ -112,7 +114,12 @@ interface Comparison {
 interface ComparisonOptions {
   /** Name of the environment, such as `staging`. */
   readonly environment?: string;
-  /** Reports of other targets. */
+  /**
+   * What the app has for its needs, if it is installed on this target. It keeps that, or there is an issue. Without it a
+   * later comparison may choose another engine, and the data would stay behind.
+   */
+  readonly settled?: readonly SettledNeed[];
+  /** Reports of other targets. There everything is new. */
   readonly others?: readonly CapabilityReport[];
 }
 /**
@@ -122,8 +129,8 @@ interface ComparisonOptions {
  * Check the document first, also for this target and environment. This function does not look for mistakes in it, and
  * reads what is wrong as if it were not there.
  */
-export declare function compareWithTarget(document: unknown, report: CapabilityReport, { environment, others }?: ComparisonOptions): Comparison;
-export type { CapabilityReport, Comparison, ComparisonOptions, OfferedNeed, ResolvedNeed };
+export declare function compareWithTarget(document: unknown, report: CapabilityReport, { environment, settled, others }?: ComparisonOptions): Comparison;
+export type { CapabilityReport, Comparison, ComparisonOptions, OfferedNeed, ResolvedNeed, SettledNeed };
 ```
 
 ## dist/index.d.ts
@@ -225,6 +232,8 @@ interface ResolvedNeed {
   /** Whether the data stays in the region, if the report says it. */
   readonly region?: string;
 }
+/** What an installed app has for a need. An entry of `needs` from an earlier comparison is one. */
+type SettledNeed = Pick<ResolvedNeed, 'name' | 'type' | 'how' | 'engine'>;
 interface Comparison {
   /** What is in the way. Without an issue of the level `error` the app can run there. */
   readonly issues: readonly AppIssue[];
@@ -238,7 +247,12 @@ interface Comparison {
 interface ComparisonOptions {
   /** Name of the environment, such as `staging`. */
   readonly environment?: string;
-  /** Reports of other targets. */
+  /**
+   * What the app has for its needs, if it is installed on this target. It keeps that, or there is an issue. Without it a
+   * later comparison may choose another engine, and the data would stay behind.
+   */
+  readonly settled?: readonly SettledNeed[];
+  /** Reports of other targets. There everything is new. */
   readonly others?: readonly CapabilityReport[];
 }
 /**
@@ -248,6 +262,6 @@ interface ComparisonOptions {
  * Check the document first, also for this target and environment. This function does not look for mistakes in it, and
  * reads what is wrong as if it were not there.
  */
-export declare function compareWithTarget(document: unknown, report: CapabilityReport, { environment, others }?: ComparisonOptions): Comparison;
-export type { CapabilityReport, Comparison, ComparisonOptions, OfferedNeed, ResolvedNeed };
+export declare function compareWithTarget(document: unknown, report: CapabilityReport, { environment, settled, others }?: ComparisonOptions): Comparison;
+export type { CapabilityReport, Comparison, ComparisonOptions, OfferedNeed, ResolvedNeed, SettledNeed };
 ```

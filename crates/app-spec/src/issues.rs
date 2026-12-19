@@ -102,6 +102,7 @@ codes! {
     TargetExcluded = "target_excluded",
     FormUnavailable = "form_unavailable",
     SqlEngineUnavailable = "sql_engine_unavailable",
+    SettledEngineUnavailable = "settled_engine_unavailable",
     NeedUnavailable = "need_unavailable",
     NeedOptionMissing = "need_option_missing",
     SqliteOneCopy = "sqlite_one_copy",

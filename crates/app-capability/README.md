@@ -43,6 +43,12 @@ Do not compare an old report. A cloud changes its limits, so make a new report w
 - `needs` says for each need what happens: `new` is made by the target, for `external` the person gives the address of an own one, and `off` means that the app works without it. Ask the person before you take `external` or `off`.
 - `fits` names the other targets that can run the app. It is empty if this one can.
 
+## An app that is installed
+
+Compare again before every change, because reports and documents change. Give what the app has as `settled`: the `needs` of the comparison with which it was installed. Then the app keeps its database and its own resources. If something does not fit any more, there is an issue. Without `settled` the answer may name another engine, and the data would stay behind in the old one.
+
+## Limits
+
 Check the document first, for the same target and environment. This crate reads what is wrong as if it were not there. It does not compare what only a built app shows, such as the size of its code, and it does not count how often schedules run. A need of the type `app` and the hosts of `outbound` are addresses, so no target has to offer them.
 
 The [specification](https://github.com/ever-co/primitives/tree/develop/spec/app-capability) has the fields of the report, the rules and the examples.
