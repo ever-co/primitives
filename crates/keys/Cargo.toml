@@ -1,0 +1,22 @@
+[package]
+name = "ever-keys"
+version = "0.1.0"
+description = "Ed25519 signing keys: seeds, kid derivation, strict signatures, JWK export and EdDSA compact JWS"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+ed25519-dalek.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+ever-errors = { path = "../errors", version = "0.1.0" }
+serde.workspace = true

@@ -42,6 +42,7 @@
 | [ever-formula](crates/formula/README.md) | 0.1.0 | Typed expressions, exact arithmetic and deterministic form conditions | ever-money@^0.1.2, ever-rules@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-idempotency](crates/idempotency/README.md) | 0.1.0 | Retry decisions, canonical request fingerprints and bounded response snapshots | ryu-js@^1.0.4, serde_json@^1, sha2@^0.11.3, time@^0.3.55, url@^2.5.9 |
 | [ever-ids](crates/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | None |
+| [ever-keys](crates/keys/README.md) | 0.1.0 | Ed25519 signing keys: seeds, kid derivation, strict signatures, JWK export and EdDSA compact JWS | base64@^0.23.1, ed25519-dalek@^3.0.0, serde_json@^1, sha2@^0.11.3 |
 | [ever-money](crates/money/README.md) | 0.1.2 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
 | [ever-otp](crates/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | ctutils@^0.4.9, data-encoding@^2.11.1, hmac@^0.13.0, sha1@^0.11.0, sha2@^0.11.3, zeroize@^1.9.2 |
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
@@ -55,3 +56,11 @@
 | [ever-schedule](crates/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence interface | jiff-tzdb@=1.0.0, jiff@^1.1.1 |
 | [ever-slug](crates/slug/README.md) | 0.1.0 | Explicit slug normalization, validation and stable labels | unicode-normalization@=0.1.25 |
 | [ever-webhook-signature](crates/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | hmac@^0.13.0, sha2@^0.11.3 |
+| [ever-webhooks](crates/webhooks/README.md) | 0.1.0 | Webhook endpoint URL policy: registration and delivery shape, loopback door, header lookup | ever-outbound-guard@^0.1.0, url@^2.5.9 |
+
+## Rust crates without a TypeScript twin
+
+| Crate | Why the twin is not here yet |
+| --- | --- |
+| [ever-keys](crates/keys/README.md) | Rust-only this wave: no product verifies a compact JWS in TypeScript yet. @ever-co/keys lands, replaying spec/keys/vectors/keys.json, when one does. |
+| [ever-webhooks](crates/webhooks/README.md) | Rust-only this wave: no product registers or delivers webhooks in TypeScript yet. @ever-co/webhooks lands, replaying spec/webhooks/vectors/targets.json, when one does. |

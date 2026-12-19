@@ -1,0 +1,444 @@
+{
+  "provenance": "RFC 8037 Appendix A.1-A.5 supplies the published key, thumbprint and JWS quoted below. Everything else was produced by Node/OpenSSL applying spec/keys/README.md. No expected value comes from the Rust crate.",
+  "keys": [
+    {
+      "name": "seed-00-1f",
+      "seedB64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "publicKeyX": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "kid": "Vkdap1RjR0wChd9dvyvKtw",
+      "thumbprint": "1IG2tMH7J2wbJZnOf8LJzQitKf7LMvoAElsuDMVM54Y"
+    },
+    {
+      "name": "seed-07",
+      "seedB64": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+      "publicKeyX": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+      "kid": "_oEsEvOrTOasXbaaw1L5Bg",
+      "thumbprint": "--6IM5l0OosLj9yWskISYhUA3n_3CURQkmrYMSha_ck"
+    },
+    {
+      "name": "seed-ff",
+      "seedB64": "//////////////////////////////////////////8=",
+      "publicKeyX": "dqFZIESm5PURJlvKc6YE2QsFKdHfYCvjChmpJXZg0fU",
+      "kid": "r4IpWPLXWvuR-Kj02iUyMA",
+      "thumbprint": "LlsmkXmHJuXWkRZLv_FKl_mprfIV5aYVnXqCgsebsdU"
+    },
+    {
+      "name": "rfc8037-a1",
+      "seedB64": "nWGxne/9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A=",
+      "publicKeyX": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+      "kid": "If4x36FUomFia_hUBG_SJw",
+      "thumbprint": "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k"
+    }
+  ],
+  "signatures": [
+    {
+      "name": "RFC 8037 A.4/A.5: the published signing input and signature",
+      "source": "RFC 8037",
+      "key": "rfc8037-a1",
+      "message": "eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc",
+      "signatureB64": "hgyY0il_MGCjP0JzlnLWG1PPOt7-09PGcvMg3AIbQR6dWbhijcNR4ki4iylGjg5BhVsPt9g7sVvpAr_MuM0KAg",
+      "valid": true
+    },
+    {
+      "name": "signs \"payload\"",
+      "source": "node:crypto",
+      "key": "seed-00-1f",
+      "message": "payload",
+      "signatureB64": "8cvZQ8Lfz_hFVXj2maMrZc8wbUQmpRcBmkCQH0MU5Lw8kowrlPFDdZdS-XJaHovBBk0mAVbDpDgrH09KeDI5BQ",
+      "valid": true
+    },
+    {
+      "name": "signs an empty message",
+      "source": "node:crypto",
+      "key": "seed-00-1f",
+      "message": "",
+      "signatureB64": "nKU1eVMGVNXD33cInvRe2mE-L-32cOlr7axGOVBOWEXvS5XVeTB3Iz3RaBeyUy6cVSWHKnOkrXS3WTaangXBAg",
+      "valid": true
+    },
+    {
+      "name": "signs UTF-8 text with a newline",
+      "source": "node:crypto",
+      "key": "seed-00-1f",
+      "message": "two lines\nwith a newline and é",
+      "signatureB64": "CjTTuoCdfqV0gcO1BVKp6axrGGBleknUr1DMjTqFRK3sSluyU7vEabbvhuKVJ3PlIsoOFAQ4qFlRgZRUoDDvCw",
+      "valid": true
+    },
+    {
+      "name": "signs with the all-0xff seed (its base64 carries /)",
+      "source": "node:crypto",
+      "key": "seed-ff",
+      "message": "payload",
+      "signatureB64": "TN0vN2YOWd4qBLZtjAxuYxIFWVDPrys3BgCEBkAcCsjVIc215xYF4SDd5zMfjuxaYKU5rgnZ9jsR0biGCBdZAw",
+      "valid": true
+    },
+    {
+      "name": "tampered message under the \"payload\" signature",
+      "source": "node:crypto",
+      "key": "seed-00-1f",
+      "message": "tampered",
+      "signatureB64": "8cvZQ8Lfz_hFVXj2maMrZc8wbUQmpRcBmkCQH0MU5Lw8kowrlPFDdZdS-XJaHovBBk0mAVbDpDgrH09KeDI5BQ",
+      "valid": false
+    }
+  ],
+  "jws": [
+    {
+      "name": "verifies under its own kid and typ",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhdWQiOiJhdWRpZW5jZSIsImlhdCI6MTcwMDAwMDAwMCwiaXNzIjoiaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZSIsInN1YiI6InN1YmplY3QifQ.t7O2I-xUAg5IA_T-owx2DXVweUPvi3lgJuFDEJsE6qFBMA78jCuk42cAimavO6IyCTIh8SVx96JFwAVdpuozAw",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"aud\":\"audience\",\"iat\":1700000000,\"iss\":\"https://issuer.example\",\"sub\":\"subject\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhdWQiOiJhdWRpZW5jZSIsImlhdCI6MTcwMDAwMDAwMCwiaXNzIjoiaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZSIsInN1YiI6InN1YmplY3QifQ",
+      "claims": {
+        "aud": "audience",
+        "iat": 1700000000,
+        "iss": "https://issuer.example",
+        "sub": "subject"
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": null,
+      "signRoundTrip": true
+    },
+    {
+      "name": "members are serialized in sorted order, not insertion order",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhdWQiOiJhdWRpZW5jZSIsImlzcyI6Imh0dHBzOi8vaXNzdWVyLmV4YW1wbGUiLCJzdWIiOiJzdWJqZWN0In0.jwnJ65ry9jDGjgB87JhvMfZ-UefhfxCsJKniT33YEL6xeP27dxfmjoRy5aYHuHTlHX48vivkVgCR6sFABNoHDQ",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"aud\":\"audience\",\"iss\":\"https://issuer.example\",\"sub\":\"subject\"}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhdWQiOiJhdWRpZW5jZSIsImlzcyI6Imh0dHBzOi8vaXNzdWVyLmV4YW1wbGUiLCJzdWIiOiJzdWJqZWN0In0",
+      "claims": {
+        "sub": "subject",
+        "iss": "https://issuer.example",
+        "aud": "audience"
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": null,
+      "signRoundTrip": true
+    },
+    {
+      "name": "no typ member at all (the empty-AAD form of a compact JWS)",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHcifQ.eyJhIjoxfQ.-9KXS72EYrlMPL-DDDd7Ia4I6PO0ltnqsYxJIAfGmfi2tpBgFnL7tZ0PEUQvtyqnKnAudeS1f4Wq0CbmxKwnAQ",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHcifQ.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": null,
+      "signatureVerifies": true,
+      "expectedCode": null,
+      "signRoundTrip": true
+    },
+    {
+      "name": "claim text carries JSON escapes",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJiYWNrc2xhc2giOiJhXFxiIiwiY29udHJvbCI6ImFcdTAwMDFiIiwiZW1wdHkiOiIiLCJuZXdsaW5lIjoiYVxuYiIsInF1b3RlIjoiYVwiYiIsInRhYiI6ImFcdGIiLCJ0ZXh0IjoiYVxuYlwiY1xcZCIsInVuaWNvZGUiOiJow6lsbG8g4oCUIOS4lueVjCIsInplcm8iOjB9.IGf57rxTXJLoO0_VlqQk3Dy2goXwaYhCUyX_8B1YTyi0gDhFbY0qfjRu959_G58TG5kT2ra-UwVL1l2u6_b2AA",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"backslash\":\"a\\\\b\",\"control\":\"a\\u0001b\",\"empty\":\"\",\"newline\":\"a\\nb\",\"quote\":\"a\\\"b\",\"tab\":\"a\\tb\",\"text\":\"a\\nb\\\"c\\\\d\",\"unicode\":\"héllo — 世界\",\"zero\":0}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJiYWNrc2xhc2giOiJhXFxiIiwiY29udHJvbCI6ImFcdTAwMDFiIiwiZW1wdHkiOiIiLCJuZXdsaW5lIjoiYVxuYiIsInF1b3RlIjoiYVwiYiIsInRhYiI6ImFcdGIiLCJ0ZXh0IjoiYVxuYlwiY1xcZCIsInVuaWNvZGUiOiJow6lsbG8g4oCUIOS4lueVjCIsInplcm8iOjB9",
+      "claims": {
+        "backslash": "a\\b",
+        "control": "a\u0001b",
+        "empty": "",
+        "newline": "a\nb",
+        "quote": "a\"b",
+        "tab": "a\tb",
+        "text": "a\nb\"c\\d",
+        "unicode": "héllo — 世界",
+        "zero": 0
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": null,
+      "signRoundTrip": true
+    },
+    {
+      "name": "signed with the RFC 8037 key",
+      "key": "rfc8037-a1",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IklmNHgzNkZVb21GaWFfaFVCR19TSnciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ.FKFen6otzq1t_HORelQQD1GdSofUi3BLfkZ-aTjzVR9XaKqvtMdoWMjTrVTP-WYFZVR6aBdztZUbb18yyL_MDg",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"If4x36FUomFia_hUBG_SJw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IklmNHgzNkZVb21GaWFfaFVCR19TSnciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "rfc8037-a1",
+      "verifyKid": "If4x36FUomFia_hUBG_SJw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": null,
+      "signRoundTrip": true
+    },
+    {
+      "name": "wrong kid in the verify call",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "another-kid",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": "JWS_UNEXPECTED_KID",
+      "signRoundTrip": true
+    },
+    {
+      "name": "wrong typ in the verify call",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "other+jwt",
+      "signatureVerifies": true,
+      "expectedCode": "JWS_UNEXPECTED_TYPE",
+      "signRoundTrip": true
+    },
+    {
+      "name": "the caller expects a typ the document does not carry",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHcifQ.eyJhIjoxfQ.-9KXS72EYrlMPL-DDDd7Ia4I6PO0ltnqsYxJIAfGmfi2tpBgFnL7tZ0PEUQvtyqnKnAudeS1f4Wq0CbmxKwnAQ",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHcifQ.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": true,
+      "expectedCode": "JWS_UNEXPECTED_TYPE",
+      "signRoundTrip": true
+    },
+    {
+      "name": "signed by one key, verified under another",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"a\":1}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ",
+      "claims": {
+        "a": 1
+      },
+      "verifyKey": "seed-07",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": false,
+      "expectedCode": "JWS_INVALID_SIGNATURE",
+      "signRoundTrip": true
+    },
+    {
+      "name": "tampered payload",
+      "key": "seed-00-1f",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoyfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "headerJson": "{\"alg\":\"EdDSA\",\"kid\":\"Vkdap1RjR0wChd9dvyvKtw\",\"typ\":\"doc+jwt\"}",
+      "payloadJson": "{\"a\":2}",
+      "signingInput": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoyfQ",
+      "claims": {
+        "a": 2
+      },
+      "verifyKey": "seed-00-1f",
+      "verifyKid": "Vkdap1RjR0wChd9dvyvKtw",
+      "verifyTyp": "doc+jwt",
+      "signatureVerifies": false,
+      "expectedCode": "JWS_INVALID_SIGNATURE",
+      "signRoundTrip": false
+    }
+  ],
+  "malformed": [
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "two parts",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "four parts",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA.extra"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "no parts at all",
+      "token": ""
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "only dots",
+      "token": ".."
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "empty header part",
+      "token": ".eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "header is a JSON array",
+      "token": "WzFd.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "header is a JSON string",
+      "token": "Ingi.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "payload is not JSON",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.bm90IGpzb24._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "payload is JSON null",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.bnVsbA._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "header uses padded standard base64",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6Inh5In0=.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "signature part carries padding",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA="
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "signature part uses +",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ.+umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "signature part has stray low bits",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCB"
+    },
+    {
+      "expectedCode": "JWS_INVALID_SIGNATURE",
+      "name": "signature part is empty",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ.",
+      "decodes": true,
+      "signatureVerifiesUnder": "seed-00-1f"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "trailing newline",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA\n"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "leading space",
+      "token": " eyJhbGciOiJFZERTQSIsImtpZCI6IlZrZGFwMVJqUjB3Q2hkOWR2eXZLdHciLCJ0eXAiOiJkb2Mrand0In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA"
+    },
+    {
+      "expectedCode": "JWS_MALFORMED",
+      "name": "RFC 8037 A.4 token: the payload is text, not a JSON object",
+      "token": "eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc.hgyY0il_MGCjP0JzlnLWG1PPOt7-09PGcvMg3AIbQR6dWbhijcNR4ki4iylGjg5BhVsPt9g7sVvpAr_MuM0KAg"
+    },
+    {
+      "expectedCode": "JWS_UNSUPPORTED_ALGORITHM",
+      "name": "header carries crit",
+      "token": "eyJhbGciOiJFZERTQSIsImNyaXQiOlsiZXhwIl0sImtpZCI6IngifQ.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "decodes": true,
+      "signatureVerifiesUnder": "seed-00-1f"
+    },
+    {
+      "expectedCode": "JWS_UNSUPPORTED_ALGORITHM",
+      "name": "alg is HS256",
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6IngifQ.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "decodes": true,
+      "signatureVerifiesUnder": "seed-00-1f"
+    },
+    {
+      "expectedCode": "JWS_UNSUPPORTED_ALGORITHM",
+      "name": "alg is absent",
+      "token": "eyJraWQiOiJ4In0.eyJhIjoxfQ._umItXDPGxgnhgEwlbpEXbWJ3t7ockUvjUiwKs2iVxY3-Wavj4M7iH9iyVu9HJq1djNNI-OepV2P_ndMOAXLCA",
+      "decodes": true,
+      "signatureVerifiesUnder": "seed-00-1f"
+    }
+  ],
+  "badKeys": [
+    {
+      "name": "seed of 31 bytes",
+      "seedB64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed of 33 bytes",
+      "seedB64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed not base64",
+      "seedB64": "not base64!",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed without its padding",
+      "seedB64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed with stray low bits",
+      "seedB64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHhB=",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed written in base64url instead of base64",
+      "seedB64": "__________________________________________8=",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "seed carrying base64url symbols",
+      "seedB64": "-AECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "expectedCode": "KEY_BAD_SEED"
+    },
+    {
+      "name": "public key x with padding",
+      "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+      "expectedCode": "KEY_BAD_PUBLIC_KEY"
+    },
+    {
+      "name": "public key x is 31 bytes",
+      "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHUR",
+      "expectedCode": "KEY_BAD_PUBLIC_KEY"
+    },
+    {
+      "name": "public key x uses +",
+      "x": "+1qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+      "expectedCode": "KEY_BAD_PUBLIC_KEY"
+    },
+    {
+      "name": "public key x is not base64",
+      "x": "not base64!",
+      "expectedCode": "KEY_BAD_PUBLIC_KEY"
+    }
+  ],
+  "weakKey": {
+    "name": "the identity point",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "nodeOutcome": {
+      "accepted": true,
+      "allZeroSignatureVerifies": false
+    },
+    "note": "Rust reports is_weak() true for these bytes; nodeOutcome records what Node/OpenSSL does with them, so the twins can agree on what the host must refuse."
+  }
+}
