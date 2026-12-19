@@ -11,6 +11,8 @@ export interface HeaderRules {
   readonly refusedNames?: readonly string[];
   /** The gateway accepted the upgrade of this request, so `Upgrade` is forwarded. */
   readonly upgrade?: boolean;
+  /** The route is public, so a field that names another method than the one decided on is removed. */
+  readonly publicRoute?: boolean;
 }
 
 export interface Authorization {
@@ -27,7 +29,12 @@ const passed = new Set([
 const alwaysRemoved = new Set([
   'connection', 'keep-alive', 'proxy-connection', 'proxy-authorization', 'transfer-encoding',
   'forwarded', 'x-real-ip', 'x-original-url', 'x-rewrite-url',
+  // Many apps read the address of the caller from these, and a caller can send them freely.
+  'cf-connecting-ip', 'true-client-ip', 'x-client-ip', 'x-cluster-client-ip', 'fastly-client-ip',
+  // Some programs take their own outgoing proxy from this one.
+  'proxy',
 ]);
+const otherMethod = new Set(['x-http-method-override', 'x-http-method', 'x-method-override']);
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Some servers give an app `X-Name` and `X_Name` under one key, so both are compared as one. */
@@ -76,6 +83,7 @@ export function filterRequestHeaders<Field extends HeaderField>(
     const name = comparable(raw);
     if (name === 'upgrade') return rules.upgrade === true;
     if (refused.has(name) || alwaysRemoved.has(name) || name.startsWith('x-forwarded-')) return false;
+    if (rules.publicRoute && otherMethod.has(name)) return false;
     if (name.startsWith('x-ever-') && !passed.has(name) && !name.startsWith('x-ever-works-')) return false;
     return name !== 'authorization' || readAuthorization(value).owner === 'app';
   });

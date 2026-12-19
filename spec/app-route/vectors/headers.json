@@ -46,6 +46,27 @@
       "kept": []
     },
     {
+      "note": "fields from which apps read the address of the caller",
+      "fields": [["CF-Connecting-IP", "192.0.2.1"], ["True-Client-IP", "192.0.2.1"], ["x-client-ip", "192.0.2.1"], ["X-Cluster-Client-IP", "192.0.2.1"], ["FASTLY-CLIENT-IP", "192.0.2.1"], ["Client-IP-Note", "a"]],
+      "kept": [5]
+    },
+    {
+      "note": "the outgoing proxy of a program",
+      "fields": [["Proxy", "http://192.0.2.1"], ["proxy", "http://192.0.2.1"], ["X-Proxy", "a"]],
+      "kept": [2]
+    },
+    {
+      "note": "another method on a public route",
+      "publicRoute": true,
+      "fields": [["X-HTTP-Method-Override", "DELETE"], ["x-http-method", "DELETE"], ["X-Method-Override", "DELETE"], ["X_Http_Method_Override", "DELETE"], ["X-HTTP-Methods", "a"]],
+      "kept": [4]
+    },
+    {
+      "note": "another method on a private route",
+      "fields": [["X-HTTP-Method-Override", "DELETE"], ["X-HTTP-Method", "DELETE"], ["X-Method-Override", "DELETE"], ["X_Http_Method_Override", "DELETE"]],
+      "kept": [0, 1, 2]
+    },
+    {
       "note": "an underscore is read as a hyphen, and such a name never passes",
       "fields": [["X_Forwarded_For", "a"], ["X_Ever_Identity", "a"], ["X-Ever_Timestamp", "a"], ["Remote_User", "a"], ["my_header", "a"]],
       "kept": []

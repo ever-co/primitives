@@ -43,13 +43,15 @@ struct Filter {
     refused_names: Vec<String>,
     #[serde(default)]
     upgrade: bool,
+    #[serde(default)]
+    public_route: bool,
     kept: Vec<usize>,
 }
 
 #[test]
 fn headers() -> Result<(), Failure> {
     let rows: Headers = vectors!("headers.json")?;
-    assert_eq!((rows.authorization.len(), rows.filters.len()), (18, 15));
+    assert_eq!((rows.authorization.len(), rows.filters.len()), (18, 19));
     for row in rows.authorization {
         let expected = match (row.owner.as_str(), row.token.as_deref()) {
             ("gateway", Some(token)) => Authorization::Gateway(token),
@@ -67,6 +69,7 @@ fn headers() -> Result<(), Failure> {
         let rules = HeaderRules {
             refused_names: &names,
             upgrade: row.upgrade,
+            public_route: row.public_route,
         };
         let expected: Vec<_> = row.kept.iter().map(|&index| &row.fields[index]).collect();
         let kept = filter_request_headers(&row.fields, &rules);

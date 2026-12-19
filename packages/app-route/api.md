@@ -47,6 +47,8 @@ interface HeaderRules {
   readonly refusedNames?: readonly string[];
   /** The gateway accepted the upgrade of this request, so `Upgrade` is forwarded. */
   readonly upgrade?: boolean;
+  /** The route is public, so a field that names another method than the one decided on is removed. */
+  readonly publicRoute?: boolean;
 }
 interface Authorization {
   readonly owner: 'gateway' | 'app';
@@ -163,6 +165,8 @@ interface HeaderRules {
   readonly refusedNames?: readonly string[];
   /** The gateway accepted the upgrade of this request, so `Upgrade` is forwarded. */
   readonly upgrade?: boolean;
+  /** The route is public, so a field that names another method than the one decided on is removed. */
+  readonly publicRoute?: boolean;
 }
 interface Authorization {
   readonly owner: 'gateway' | 'app';

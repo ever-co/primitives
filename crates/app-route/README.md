@@ -30,7 +30,7 @@ let cookies = split_cookies(&["theme=dark; __Host-ever_app=s1"], CookieProfile::
 assert_eq!((cookies.app, cookies.forward.as_deref()), (Some("s1"), Some("theme=dark")));
 
 let fields = [("Accept", "*/*"), ("X-Ever-Identity", "forged"), ("Remote_User", "admin")];
-let rules = HeaderRules { refused_names: &["Remote-User"], upgrade: false };
+let rules = HeaderRules { refused_names: &["Remote-User"], ..HeaderRules::default() };
 assert_eq!(filter_request_headers(&fields, &rules), [&fields[0]]);
 
 let entry = TrustedEntry { ranges: &["10.0.0.0/8"], local_socket: false };
@@ -41,6 +41,6 @@ assert_eq!(caller.map(|address| address.to_string()).as_deref(), Some("203.0.113
 # example().unwrap();
 ```
 
-Read the caller and the authorization first, filter the fields, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`. Verify the token of `Authorization::Gateway` and answer 401 to `Misplaced`. Pass each `Set-Cookie` of an answer through `filter_set_cookie`. Use `local_socket` only when nothing but the entry can open the socket.
+Read the caller and the authorization first, filter the fields, and add the fields of the gateway last. Set `public_route` on a public route, so that no field names another method than the one you decided on. For an accepted upgrade write a new `Connection: Upgrade`. Verify the token of `Authorization::Gateway` and answer 401 to `Misplaced`. Pass each `Set-Cookie` of an answer through `filter_set_cookie`. Use `local_socket` only when nothing but the entry can open the socket.
 
 Give hosts and paths as text. A request head that is not ASCII is refused by every function.

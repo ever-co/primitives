@@ -38,10 +38,11 @@ A public route must itself be in normal form, without an escaped slash and witho
 
 1. Names are compared without letter case and with `_` read as `-`, because some servers give an app both under one key. A name with any character other than letters, digits and `-` is removed, so a name with `_` never passes.
 2. Removed are all names that start with `X-Ever-`, except the signed fields between apps: `X-Ever-Client-IP`, `X-Ever-Timestamp`, `X-Ever-Signature`, `X-Ever-Signature-256`, `X-Ever-Delivery`, `X-Ever-Token`, `X-Ever-Email-Signature` and names that start with `X-Ever-Works-`.
-3. Removed are `Forwarded`, `X-Real-IP`, all names that start with `X-Forwarded-`, and `X-Original-URL` and `X-Rewrite-URL`, from which some frameworks take another path than the one decided on.
+3. Removed are `Forwarded`, `X-Real-IP`, all names that start with `X-Forwarded-`, and `X-Original-URL` and `X-Rewrite-URL`, from which some frameworks take another path than the one decided on. So are `CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP`, `X-Cluster-Client-IP` and `Fastly-Client-IP`, from which many apps read the address of the caller, and `Proxy`, from which some programs take their own outgoing proxy.
 4. Removed are the names that the caller of the function refuses: those the app trusts from its gateway and those that steer the hosting platform.
-5. Removed are the fields named in `Connection`, then `Connection` itself, `Keep-Alive`, `Proxy-Connection`, `Proxy-Authorization` and `Transfer-Encoding`. `Upgrade` stays only for an accepted upgrade.
-6. A token of the gateway starts with `evg_`. An `Authorization` value that holds one is removed, also when it stands in another scheme or inside a basic sign-in. Only `Bearer` followed by the token alone is a form to verify. Any other form that holds one is answered with 401, like a wrong token. Inside a longer token the prefix has no meaning.
+5. Removed on a public route are `X-HTTP-Method-Override`, `X-HTTP-Method` and `X-Method-Override`. Otherwise a route that is public for `POST` alone would also reach what the app does on `DELETE`. On a private route they pass.
+6. Removed are the fields named in `Connection`, then `Connection` itself, `Keep-Alive`, `Proxy-Connection`, `Proxy-Authorization` and `Transfer-Encoding`. `Upgrade` stays only for an accepted upgrade.
+7. A token of the gateway starts with `evg_`. An `Authorization` value that holds one is removed, also when it stands in another scheme or inside a basic sign-in. Only `Bearer` followed by the token alone is a form to verify. Any other form that holds one is answered with 401, like a wrong token. Inside a longer token the prefix has no meaning.
 
 ## Cookies
 

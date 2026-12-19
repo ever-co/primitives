@@ -13,10 +13,11 @@ test.each(authorization)('authorization $value', ({ value, owner, token }) => {
   expect(filterRequestHeaders([['Authorization', value]])).toHaveLength(owner === 'app' ? 1 : 0);
 });
 
-test.each(filters)('headers: $note', ({ fields, refusedNames, upgrade, kept }) => {
-  const result = filterRequestHeaders(fields, { refusedNames, upgrade });
+test.each(filters)('headers: $note', ({ fields, kept, ...row }) => {
+  const { note: _, ...rules } = row;
+  const result = filterRequestHeaders(fields, rules);
   expect(result).toEqual(kept.map(index => fields[index]));
-  expect(filterRequestHeaders(result, { refusedNames, upgrade })).toEqual(result);
+  expect(filterRequestHeaders(result, rules)).toEqual(result);
 });
 
 test.each(requests)('request cookies: $note', ({ headers, profile, code, app = null, home = null, state = null, forward }) => {
