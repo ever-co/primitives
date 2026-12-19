@@ -9,7 +9,7 @@ const RESERVED: &str = "/.ever";
 pub struct PublicRoute<'a> {
     /// An exact path, or a prefix that ends in `/*`.
     pub path: &'a str,
-    /// Method names in upper case. `None` stands for GET and HEAD.
+    /// Method names in upper case. GET also covers HEAD. `None` stands for GET.
     pub methods: Option<&'a [&'a str]>,
     /// The app checks the caller itself, so no session is looked at.
     pub token_only: bool,
@@ -23,6 +23,11 @@ impl<'a> PublicRoute<'a> {
             methods: Some(methods),
             token_only: false,
         }
+    }
+
+    fn allows(&self, method: &str) -> bool {
+        let methods = self.methods.unwrap_or(&["GET"]);
+        methods.contains(&method) || (method == "HEAD" && methods.contains(&"GET"))
     }
 }
 
@@ -61,13 +66,15 @@ fn prefix(route: &str) -> Option<&str> {
 }
 
 /// Check the form of a public route. The root, everything below it and the reserved paths are never
-/// public.
+/// public. An empty segment and a path parameter are refused, because some servers drop them and so
+/// read another path.
 #[must_use]
 pub fn is_public_route_path(path: &str) -> bool {
     let base = prefix(path).unwrap_or(path);
     base != "/"
-        && !base.contains('*')
-        && !base.contains("%2F")
+        && ["*", "//", ";", "%2F", "%3B"]
+            .iter()
+            .all(|part| !base.contains(part))
         && !at_or_below(base, RESERVED)
         && normalize_path(base).is_ok_and(|normal| normal == base)
 }
@@ -135,9 +142,7 @@ pub fn route_path(
             return Err(BadPath);
         }
         let weight = base.map_or(usize::MAX, str::len);
-        if route.methods.unwrap_or(&["GET", "HEAD"]).contains(&method)
-            && best.is_none_or(|(rank, _)| weight > rank)
-        {
+        if route.allows(method) && best.is_none_or(|(rank, _)| weight > rank) {
             best = Some((weight, route.token_only));
         }
     }

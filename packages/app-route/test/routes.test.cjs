@@ -45,6 +45,21 @@ test('values that are no text are refused', () => {
   expect(routePath('/a', 'GET')).toEqual({ ok: true, path: '/a', kind: 'private', tokenOnly: false });
 });
 
+test('a public route names the same segments for every reader', () => {
+  let accepted = 0;
+  function visit(route, depth) {
+    if (isPublicRoutePath(route)) {
+      accepted++;
+      const base = route.replace(/\/\*?$/, '');
+      const lenient = decodeURIComponent(base).split('/').map(segment => segment.split(';')[0]).filter(Boolean);
+      expect('/' + lenient.join('/')).toBe(decodeURIComponent(base));
+    }
+    if (depth) for (const piece of ['/', '*', ';', '%3B', '%2F', '.', 'a', '%20']) visit(route + piece, depth - 1);
+  }
+  visit('/', 5);
+  expect(accepted).toBeGreaterThan(200);
+});
+
 // Every path of up to five of these pieces. The pieces are those that readers of a path disagree about.
 test('an accepted path is stable, stays below the root and hides nothing from a second decoding', () => {
   const pieces = ['/', '.', '..', 'a', '%2e', '%2F', '%25', '41', '%34', ';', '%3b', '%5c', '\\'];

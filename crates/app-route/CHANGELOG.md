@@ -6,7 +6,7 @@ Add the decision about requests from other origins, the answer to preflights, an
 
 ## 0.2.0
 
-Add the fields of a request that may reach an app, the separation of cookies, and the address of the caller.
+Add the fields of a request that may reach an app, the separation of cookies, and the address of the caller. A public route that lists GET now also covers HEAD.
 
 ## 0.1.0
 
