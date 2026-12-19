@@ -22,13 +22,21 @@ export type PackageReason =
   | 'not_as_stated'
   /** The archive is not written in its one form. */
   | 'archive_form'
+  /** A JSON part is not in its one form or has other fields than it must have. */
+  | 'json_form'
+  /** Something that is needed is not there. */
+  | 'part_missing'
+  /** The packages of one index belong to different apps or versions. */
+  | 'not_one_app'
+  /** An index has two packages of one form. */
+  | 'form_twice'
   | 'path_too_long'
   | 'not_ascii';
 
 export interface PackageIssue {
   readonly code: PackageCode;
   readonly reason: PackageReason;
-  /** Empty when the issue belongs to no single path. */
+  /** A path, a part of a package or a field of its configuration. Empty when the issue belongs to a whole archive. */
   readonly path: string;
 }
 

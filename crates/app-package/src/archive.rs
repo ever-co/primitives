@@ -2,6 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::paths::{PackageIssue, PackageReason, conflicts, path_reason, split_path};
+use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::cmp::Ordering;
 
@@ -32,7 +33,8 @@ pub struct ArchiveRules {
 }
 
 /// What the signed head of a package says about an archive.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ArchiveFacts {
     pub files: usize,
     pub bytes: usize,

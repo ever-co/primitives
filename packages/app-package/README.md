@@ -18,6 +18,26 @@ if (read.ok) console.log(read.files.map(file => file.path)); // ['lib/a.js', 'ma
 
 An issue has a `code` for programs and a `reason` that says more. The code is `package_unsafe`, `path_too_long` or `not_ascii`. With `code: true` every file except a WebAssembly module must be ASCII. The archive is not compressed.
 
+## Manifest and index
+
+```ts
+import { mediaTypeOf, readIndex, readManifest, type PackageForm } from '@ever-co/app-package';
+
+async function partsOf(indexDigest: string, fetch: (digest: string) => Promise<Uint8Array>, form: PackageForm) {
+  const index = await readIndex(indexDigest, await fetch(indexDigest));
+  const chosen = index.ok ? index.packages.find(entry => entry.form === form) : undefined;
+  if (!chosen) return null;
+  const manifest = await readManifest(chosen.digest, await fetch(chosen.digest));
+  return manifest.ok ? manifest.parts : null;
+}
+
+mediaTypeOf('css/site.css'); // 'text/css; charset=utf-8'
+```
+
+A package lies in an ordinary registry as a manifest that names its parts by digest. Give the digest that you trust, and fetch the parts only after the manifest has been read. `readManifest` refuses a manifest with another digest, in another notation or with a part that is not known.
+
+An app may be built in several forms, for example as code for an edge runtime and as a container. `writeIndex` binds these packages into one index, in the order of preference, and refuses packages of different apps or versions. `mediaTypeOf` gives the media type of a static file from the ending of its path.
+
 ## Sorted JSON
 
 ```ts
