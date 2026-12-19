@@ -1,0 +1,267 @@
+[
+  {
+    "id": "WW01",
+    "rule": "C10",
+    "anchor": "PPS:822-829",
+    "note": "a row whose window starts at the priced instant competes at it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "startsAt": "2026-06-15T12:00:00.000Z" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "source": "DEFAULT_PRICE",
+      "priceListId": null,
+      "eliminated": [],
+      "notices": []
+    }
+  },
+  {
+    "id": "WW02",
+    "rule": "C10",
+    "anchor": "PPS:822-829",
+    "note": "a row that starts one millisecond later does not compete",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "startsAt": "2026-06-15T12:00:00.001Z" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW03",
+    "rule": "C10",
+    "anchor": "PPS:822-829",
+    "note": "a row whose window ends exactly at the priced instant is not in force at it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "endsAt": "2026-06-15T12:00:00.000Z" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW04",
+    "rule": "C10",
+    "anchor": "PPS:822-829",
+    "note": "a window that closed a millisecond ago is out",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "endsAt": "2026-06-15T11:59:59.999Z" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW05",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "a row with no window at all is open on both sides",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2030-01-01T00:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": ["tax-exclusive", "context:USD@2030-01-01T00:00:00.000Z"]
+    }
+  },
+  {
+    "id": "WW06",
+    "rule": "C17",
+    "anchor": "PPS:893-896",
+    "note": "a list whose window ends exactly at the priced instant withdraws its rows",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "L1", "code": "SUMMER", "type": "SALE", "endsAt": "2026-06-15T12:00:00.000Z" }
+        ],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW07",
+    "rule": "C17",
+    "anchor": "PPS:893-896",
+    "note": "a list whose window starts at the priced instant is in force at it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "L1", "code": "SUMMER", "type": "SALE", "startsAt": "2026-06-15T12:00:00.000Z" }
+        ],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "priceListId": "L1",
+      "matchedRules": [
+        "price-list:SUMMER",
+        "list-window",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "id": "WW08",
+    "rule": "C10",
+    "anchor": "PPS:822-829",
+    "note": "the row whose window ends at the instant loses to the row that has no window",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "8.00", "endsAt": "2026-06-15T12:00:00.000Z" },
+          { "id": "R2", "currency": "USD", "amount": "9.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "9.000000",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW09",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "a window stated in another offset is the same window",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "startsAt": "2026-06-15T14:00:00+02:00",
+            "endsAt": "2026-06-15T14:30:00+02:00"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": ["price-window", "tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "WW10",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "the same offset one second later is still outside",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "startsAt": "2026-06-15T14:00:01+02:00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_OUT_OF_WINDOW" }]
+    }
+  },
+  {
+    "id": "WW11",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "the priced instant is reported in one canonical form whatever the caller wrote",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T09:30:00-02:30",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "matchedRules": ["tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "WW12",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "a local-time window bound is refused rather than guessed at",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "startsAt": "2026-06-15T12:00:00" }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DATE" }
+  }
+]

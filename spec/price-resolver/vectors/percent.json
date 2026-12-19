@@ -1,0 +1,398 @@
+[
+  {
+    "id": "PC01",
+    "rule": "C24",
+    "anchor": "PPS:1521-1524",
+    "note": "a share of exactly 1 is the top of the range and prices the unit at zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "1",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "0.000000",
+      "baseAmount": "10.000000",
+      "originalAmount": null
+    }
+  },
+  {
+    "id": "PC02",
+    "rule": "C24",
+    "anchor": "PPS:1108-1116",
+    "note": "a share one unit of the last decimal above 1 is eliminated before anything is derived",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "1.000001",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC03",
+    "rule": "C24",
+    "anchor": "PPS:1514-1515",
+    "note": "a share of exactly -1000 is outside the range even though it would derive a large positive price",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "-1000",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC04",
+    "rule": "C24",
+    "anchor": "PPS:1514-1515",
+    "note": "just above -1000 is inside the range and is a cost-plus markup",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "-999.999999",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10009.999990",
+      "baseAmount": "10.000000"
+    }
+  },
+  {
+    "id": "PC05",
+    "rule": "C24",
+    "anchor": "PPS:1514-1515",
+    "note": "just below -1000 is outside the range",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "-1000.000001",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC06",
+    "rule": "C27",
+    "anchor": "PPS:1181-1190",
+    "note": "0.25 is 25 % off, applied as base minus base times the share",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "7.500000",
+      "baseAmount": "10.000000",
+      "computation": {
+        "computeMode": "PERCENT_OFF",
+        "percent": "0.25",
+        "baseSource": "LIST",
+        "basePriceListId": null,
+        "roundTo": null
+      }
+    }
+  },
+  {
+    "id": "PC07",
+    "rule": "C24",
+    "anchor": "PPS:1181-1190",
+    "note": "-0.15 is a 15 % markup, not a 15 % discount",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "-0.15",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "11.500000" }
+  },
+  {
+    "id": "PC08",
+    "rule": "C27",
+    "anchor": "PPS:1181-1190",
+    "note": "a share of zero passes the base through unchanged",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000", "baseAmount": "10.000000" }
+  },
+  {
+    "id": "PC09",
+    "rule": "C23",
+    "anchor": "PPS:1500-1506",
+    "note": "a derived row with no share is refused, not priced at the base",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "computeMode": "PERCENT_OFF", "baseSource": "LIST" }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_PERCENT_REQUIRED" }
+  },
+  {
+    "id": "PC10",
+    "rule": "C5",
+    "anchor": "PPS:2160-2167",
+    "note": "a share that is not a decimal is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "25%",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "PC11",
+    "rule": "C24",
+    "anchor": "PPS:1108-1116",
+    "note": "a share still written as a percentage (25 for 25 %) is eliminated, not applied",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC12",
+    "rule": "C23",
+    "anchor": "PPS:1527-1530",
+    "note": "a derived row that names no base is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "computeMode": "PERCENT_OFF", "percent": "0.25" }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_BASE_SOURCE_REQUIRED" }
+  },
+  {
+    "id": "PC13",
+    "rule": "C25",
+    "anchor": "PPS:1114-1121",
+    "note": "a derivation that comes out negative is eliminated, because charging it would be a refund",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.5",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "-5", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC14",
+    "rule": "C25",
+    "anchor": "PPS:1114-1121",
+    "note": "a derivation that is still negative after its price ending is eliminated",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0",
+            "roundTo": "0.05",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "-1", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_PERCENT_RANGE" }]
+    }
+  },
+  {
+    "id": "PC15",
+    "rule": "C25",
+    "anchor": "PPS:1114-1121",
+    "note": "the check is on the amount that competes, so a negative the price ending rounds to zero competes as zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0",
+            "roundTo": "0.05",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "-0.01", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "0.000000", "baseAmount": "-0.010000" }
+  }
+]

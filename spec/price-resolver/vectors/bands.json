@@ -1,0 +1,321 @@
+[
+  {
+    "id": "BD01",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "the quantity at the lower bound of a band is inside it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "1", "maxQuantity": "10" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "BD02",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "one unit of the last decimal below the band is outside it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "0.999999",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "1", "maxQuantity": "10" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_QUANTITY_OUT_OF_TIER" }]
+    }
+  },
+  {
+    "id": "BD03",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "the quantity at the upper bound is inside the band",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "10",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "1", "maxQuantity": "10" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "BD04",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "one unit of the last decimal above the band is outside it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "10.000001",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "1", "maxQuantity": "10" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_QUANTITY_OUT_OF_TIER" }]
+    }
+  },
+  {
+    "id": "BD05",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "an open upper band takes any quantity above its lower bound",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1000",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "7.50", "minQuantity": "100", "maxQuantity": null }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "7.500000" }
+  },
+  {
+    "id": "BD06",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "an open lower band takes a quantity of zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "0",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "7.50", "minQuantity": null, "maxQuantity": "10" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "7.500000" }
+  },
+  {
+    "id": "BD07",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "a row with no band competes at every quantity",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "12345.6",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "7.50" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "7.500000",
+      "matchedRules": ["tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "BD08",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "the band the quantity falls in competes; the other is eliminated",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "12",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "9.00", "minQuantity": "1", "maxQuantity": "10" },
+          { "id": "R2", "currency": "USD", "amount": "8.00", "minQuantity": "11", "maxQuantity": null }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "8.000000",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_QUANTITY_OUT_OF_TIER" }]
+    }
+  },
+  {
+    "id": "BD09",
+    "rule": "C4",
+    "anchor": "PPS:570",
+    "note": "a request that states no quantity prices one unit",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "2", "maxQuantity": "5" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_QUANTITY_OUT_OF_TIER" }]
+    }
+  },
+  {
+    "id": "BD10",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "a band of one quantity contains exactly that quantity",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "minQuantity": "1", "maxQuantity": "1" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": ["tier:1..1", "tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "BD11",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "two bands that overlap both compete when the quantity is inside both, and the lower amount wins",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "7",
+        "lists": [{ "id": "L1", "code": "TIERED", "type": "SALE" }],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "12.00",
+            "priceListId": "L1",
+            "minQuantity": "1",
+            "maxQuantity": "10"
+          },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "amount": "11.00",
+            "priceListId": "L1",
+            "minQuantity": "5",
+            "maxQuantity": "20"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "11.000000",
+      "originalAmount": null,
+      "eliminated": [],
+      "matchedRules": [
+        "price-list:TIERED",
+        "tier:5..20",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "id": "BD12",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a band bound written at the storage scale is accepted as written",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1.5",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "minQuantity": "1.000000",
+            "maxQuantity": "2.000000"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": ["tier:1..2", "tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "BD13",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a band bound with a seventh decimal is refused, not rounded",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "minQuantity": "1",
+            "maxQuantity": "10.0000001"
+          }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "BD14",
+    "rule": "C4",
+    "anchor": "PPS:570",
+    "note": "a quantity wider than the storage scale is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "2.0000001",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  }
+]

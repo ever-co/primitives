@@ -1,0 +1,330 @@
+[
+  {
+    "id": "TX01",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "a row that states its own tax basis is answered with it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "taxInclusive": true }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "taxInclusive": true,
+      "matchedRules": ["tax-inclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "TX02",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "a row that states it is exclusive states it exclusive",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "taxInclusive": false }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX03",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "a row that states nothing takes its list's answer",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "GROSS", "type": "SALE", "taxInclusive": true }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": true }
+  },
+  {
+    "id": "TX04",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "a list that states exclusive is enough to make the row exclusive",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "NET", "type": "SALE", "taxInclusive": false }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1", "taxInclusive": null }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX05",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "the row's own answer beats its list's",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "NET", "type": "SALE", "taxInclusive": false }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1", "taxInclusive": true }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": true }
+  },
+  {
+    "id": "TX06",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "and the other way round",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "GROSS", "type": "SALE", "taxInclusive": true }],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "priceListId": "L1",
+            "taxInclusive": false
+          }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX07",
+    "rule": "C42",
+    "anchor": "PPS:737-744",
+    "note": "with neither row nor list stating one, the currency preference decides",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "CURRENCY", "value": "USD", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": true }
+  },
+  {
+    "id": "TX08",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "a currency preference that says exclusive says exclusive",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "CURRENCY", "value": "USD", "answer": false }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX09",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "with no currency preference the region preference is asked",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r1",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "REGION", "value": "r1", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": true }
+  },
+  {
+    "id": "TX10",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "the currency is asked first and an answer there ends the search",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r1",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [
+        { "attribute": "CURRENCY", "value": "USD", "answer": false },
+        { "attribute": "REGION", "value": "r1", "answer": true }
+      ]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX11",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "the channel is the last key asked",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "channelCode": "shop",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "CHANNEL", "value": "shop", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": true }
+  },
+  {
+    "id": "TX12",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "a region answer ends the search before the channel",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r1",
+        "channelCode": "shop",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [
+        { "attribute": "REGION", "value": "r1", "answer": false },
+        { "attribute": "CHANNEL", "value": "shop", "answer": true }
+      ]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX13",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "with nothing stated anywhere the basis is not inclusive",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX14",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "a preference for another currency is never asked about this one",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "CURRENCY", "value": "EUR", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX15",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "the region asked about is the one the request states",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r1",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "taxPreferences": [{ "attribute": "REGION", "value": "r9", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  },
+  {
+    "id": "TX16",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "the basis belongs to the winner, not to a row that lost",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "GROSS", "type": "SALE", "taxInclusive": true }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "20.00", "priceListId": "L1" },
+          { "id": "R2", "currency": "USD", "amount": "10.00", "taxInclusive": false }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R2", "amount": "10.000000", "taxInclusive": false }
+  },
+  {
+    "id": "TX17",
+    "rule": "C41",
+    "anchor": "PPS:737-744",
+    "note": "a derived row reads its list's basis like any other",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "GROSS", "type": "SALE", "taxInclusive": true }],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "L1",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.2",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "8.000000",
+      "taxInclusive": true,
+      "matchedRules": ["price-list:GROSS", "tax-inclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "TX18",
+    "rule": "C42",
+    "anchor": "PPREF:99-130",
+    "note": "a channel used to bind a list is not the channel a preference is keyed by",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "channelId": "ch1",
+        "lists": [{ "id": "L1", "code": "SHOP", "type": "SALE", "channelId": "ch1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      },
+      "taxPreferences": [{ "attribute": "CHANNEL", "value": "ch1", "answer": true }]
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "taxInclusive": false }
+  }
+]

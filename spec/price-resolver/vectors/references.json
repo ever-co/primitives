@@ -1,0 +1,254 @@
+[
+  {
+    "id": "RF01",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "a sale below the default price reports the default price as the price it was",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "8.00" },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "S1",
+      "amount": "8.000000",
+      "originalAmount": "10.000000"
+    }
+  },
+  {
+    "id": "RF02",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "a sale above the default price is not a reduction, so nothing is reported",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "12.00" },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "D1", "amount": "10.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF03",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "a sale at exactly the default price is not struck through",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "S1", "amount": "10.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF04",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "with no default price and no other list there is nothing to compare at",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [{ "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "8.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "S1", "amount": "8.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF05",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "an override row is itself the lowest reference of its own set, so nothing is suppressed in its favour",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "LO", "code": "CONTRACT", "type": "OVERRIDE" }],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO", "amount": "20.00" },
+          { "id": "D1", "currency": "USD", "amount": "50.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "O1", "amount": "20.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF06",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "two override lists: the cheaper one is the reference, and it is not higher than the winner",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO1", "code": "HIGH", "type": "OVERRIDE", "priority": 9 },
+          { "id": "LO2", "code": "LOW", "type": "OVERRIDE", "priority": 1 }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO1", "amount": "30.00" },
+          { "id": "O2", "currency": "USD", "priceListId": "LO2", "amount": "20.00" },
+          { "id": "D1", "currency": "USD", "amount": "50.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "O1", "amount": "30.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF07",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "the reference is read the same way for a derived winner",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          {
+            "id": "S1",
+            "currency": "USD",
+            "priceListId": "L1",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.2",
+            "baseSource": "LIST"
+          },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      },
+      "bases": { "S1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "S1",
+      "amount": "8.000000",
+      "originalAmount": "10.000000"
+    }
+  },
+  {
+    "id": "RF08",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "the default price used as the reference is the first default row of the subject, not the cheapest one",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "5.00" },
+          { "id": "D1", "currency": "USD", "amount": "9.00" },
+          { "id": "D2", "currency": "USD", "amount": "7.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "S1", "amount": "5.000000", "originalAmount": "9.000000" }
+  },
+  {
+    "id": "RF09",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "the reference is the default candidate's resolved amount, not the null it stores",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          {
+            "id": "D1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.4",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "D1": { "amount": "20", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "S1",
+      "amount": "10.000000",
+      "originalAmount": "12.000000"
+    }
+  },
+  {
+    "id": "RF10",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "a candidate that did not survive is not a reference, so nothing is struck through",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "12",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "8.00" },
+          { "id": "D1", "currency": "USD", "amount": "9.00", "minQuantity": "1", "maxQuantity": "5" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "S1",
+      "amount": "8.000000",
+      "originalAmount": null,
+      "eliminated": [{ "candidateId": "D1", "code": "PRICE_QUANTITY_OUT_OF_TIER" }]
+    }
+  },
+  {
+    "id": "RF11",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "a subject priced only by its default price has no higher price to report",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "D1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "D1", "amount": "10.000000", "originalAmount": null }
+  },
+  {
+    "id": "RF12",
+    "rule": "C40",
+    "anchor": "PPS:1010-1033",
+    "note": "the comparison is exact at the storage scale, so a cent that is one micro-unit higher is still a reduction",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "8.000000" },
+          { "id": "D1", "currency": "USD", "amount": "8.000001" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "S1", "amount": "8.000000", "originalAmount": "8.000001" }
+  }
+]

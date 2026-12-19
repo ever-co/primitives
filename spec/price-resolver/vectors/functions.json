@@ -1,0 +1,432 @@
+[
+  {
+    "id": "WC01",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "a window that starts at the instant is in force at it",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-06-01T00:00:00.000Z", "2026-06-30T00:00:00.000Z", "2026-06-01T00:00:00.000Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC02",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "one millisecond before the start is outside",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-06-01T00:00:00.000Z", null, "2026-05-31T23:59:59.999Z"]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "WC03",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "a window that ends at the instant is not in force at it",
+    "input": {
+      "call": "windowContains",
+      "args": [null, "2026-06-30T00:00:00.000Z", "2026-06-30T00:00:00.000Z"]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "WC04",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "one millisecond before the end is inside",
+    "input": {
+      "call": "windowContains",
+      "args": [null, "2026-06-30T00:00:00.000Z", "2026-06-29T23:59:59.999Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC05",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "both bounds null is open on both sides",
+    "input": { "call": "windowContains", "args": [null, null, "1999-01-01T00:00:00.000Z"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC06",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "an open start still honours the end",
+    "input": {
+      "call": "windowContains",
+      "args": [null, "2026-01-01T00:00:00.000Z", "2025-12-31T23:59:59.999Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC07",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "an open start still excludes its own end",
+    "input": {
+      "call": "windowContains",
+      "args": [null, "2026-01-01T00:00:00.000Z", "2026-01-01T00:00:00.000Z"]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "WC08",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "an open end never closes",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-01-01T00:00:00.000Z", null, "2030-01-01T00:00:00.000Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC09",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "an explicit offset names the same instant as Zulu",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-06-15T14:00:00+02:00", null, "2026-06-15T12:00:00.000Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "WC10",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "the same offset one second later is outside",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-06-15T14:00:01+02:00", null, "2026-06-15T12:00:00.000Z"]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "WC11",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "an instant without an offset is refused, never read as local time",
+    "input": {
+      "call": "windowContains",
+      "args": ["2026-06-15T12:00:00", null, "2026-06-15T12:00:00.000Z"]
+    },
+    "expect": { "throws": "PRICE_INVALID_DATE" }
+  },
+  {
+    "id": "WC12",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "an impossible date is refused",
+    "input": {
+      "call": "windowContains",
+      "args": [null, "2026-02-30T00:00:00.000Z", "2026-06-15T12:00:00.000Z"]
+    },
+    "expect": { "throws": "PRICE_INVALID_DATE" }
+  },
+
+  {
+    "id": "PO01",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "two half-open windows that only touch share no instant",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        "2026-01-01T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+        "2026-03-01T00:00:00.000Z"
+      ]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "PO02",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "one millisecond of overlap is overlap",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        "2026-01-01T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+        "2026-01-31T23:59:59.999Z",
+        "2026-03-01T00:00:00.000Z"
+      ]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "PO03",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "an unbounded window overlaps everything",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [null, null, "2026-02-01T00:00:00.000Z", "2026-03-01T00:00:00.000Z"]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "PO04",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "disjoint windows do not overlap",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        "2026-01-01T00:00:00.000Z",
+        "2026-01-10T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+        "2026-02-10T00:00:00.000Z"
+      ]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "PO05",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "identical windows overlap",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        "2026-01-01T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+        "2026-01-01T00:00:00.000Z",
+        "2026-02-01T00:00:00.000Z"
+      ]
+    },
+    "expect": { "result": true }
+  },
+  {
+    "id": "PO06",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "an open start and an open end still honour the bound they do state",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [null, "2026-02-01T00:00:00.000Z", "2026-02-01T00:00:00.000Z", null]
+    },
+    "expect": { "result": false }
+  },
+  {
+    "id": "PO07",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "a scheduled change the day after is not an overlap",
+    "input": {
+      "call": "periodsOverlap",
+      "args": ["2026-01-01T00:00:00.000Z", "2026-01-31T00:00:00.000Z", "2026-01-31T00:00:00.000Z", null]
+    },
+    "expect": { "result": false }
+  },
+
+  {
+    "id": "TO01",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "closed bands share their common bound",
+    "input": { "call": "tierOverlaps", "args": ["1", "10", "10", "20"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TO02",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "one unit of the last decimal apart does not",
+    "input": { "call": "tierOverlaps", "args": ["1", "10", "10.000001", "20"] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TO03",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "an unbounded band overlaps everything",
+    "input": { "call": "tierOverlaps", "args": [null, null, "5", "6"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TO04",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "an open upper bound does not reach below the other band",
+    "input": { "call": "tierOverlaps", "args": ["1", "2", "3", null] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TO05",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "two open-ended bands meet at the bound they share",
+    "input": { "call": "tierOverlaps", "args": [null, "5", "5", null] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TO06",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "two open-ended bands a unit apart do not",
+    "input": { "call": "tierOverlaps", "args": [null, "4", "5", null] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TO07",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "a band of a single quantity overlaps itself",
+    "input": { "call": "tierOverlaps", "args": ["0", "0", "0", "0"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TO08",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "identical bands overlap, which is what the write-time guard refuses",
+    "input": { "call": "tierOverlaps", "args": ["1", "10", "1", "10"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TO09",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a band bound wider than the storage scale is refused",
+    "input": { "call": "tierOverlaps", "args": ["1", "10.0000001", "5", "20"] },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+
+  {
+    "id": "TC01",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "the upper bound is inclusive",
+    "input": { "call": "tierContains", "args": ["10", "1", "10"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TC02",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "above the upper bound is outside",
+    "input": { "call": "tierContains", "args": ["10.000001", "1", "10"] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TC03",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "the lower bound is inclusive",
+    "input": { "call": "tierContains", "args": ["1", "1", "10"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TC04",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "below the lower bound is outside",
+    "input": { "call": "tierContains", "args": ["0.999999", "1", "10"] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TC05",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "an unbounded band contains every quantity",
+    "input": { "call": "tierContains", "args": ["1000", null, null] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TC06",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "an open lower bound still honours the upper one",
+    "input": { "call": "tierContains", "args": ["4", null, "5"] },
+    "expect": { "result": true }
+  },
+  {
+    "id": "TC07",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "an open lower bound still excludes above its upper one",
+    "input": { "call": "tierContains", "args": ["5.000001", null, "5"] },
+    "expect": { "result": false }
+  },
+  {
+    "id": "TC08",
+    "rule": "C11",
+    "anchor": "PPS:1967-1983",
+    "note": "a zero quantity is inside a zero band",
+    "input": { "call": "tierContains", "args": ["0", "0", "0"] },
+    "expect": { "result": true }
+  },
+
+  {
+    "id": "MM01",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a 25 % margin on a cost of 7.50 floors the price at 10",
+    "input": { "call": "minimumPriceForMargin", "args": ["7.5", "0.25", "USD"] },
+    "expect": { "result": "10" }
+  },
+  {
+    "id": "MM02",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a 20 % margin on 125 floors it at 156.25",
+    "input": { "call": "minimumPriceForMargin", "args": ["125", "0.2", "USD"] },
+    "expect": { "result": "156.25" }
+  },
+  {
+    "id": "MM03",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a 0 % margin floors the price at the cost",
+    "input": { "call": "minimumPriceForMargin", "args": ["10", "0", "USD"] },
+    "expect": { "result": "10" }
+  },
+  {
+    "id": "MM04",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a negative margin is a discount below cost, and the floor drops with it",
+    "input": { "call": "minimumPriceForMargin", "args": ["10", "-0.25", "USD"] },
+    "expect": { "result": "8" }
+  },
+  {
+    "id": "MM05",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a 100 % margin has no satisfying price",
+    "input": { "call": "minimumPriceForMargin", "args": ["8", "1", "USD"] },
+    "expect": { "throws": "PRICE_BELOW_MIN_MARGIN" }
+  },
+  {
+    "id": "MM06",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a margin above 100 % makes the divisor negative",
+    "input": { "call": "minimumPriceForMargin", "args": ["8", "1.5", "USD"] },
+    "expect": { "throws": "PRICE_BELOW_MIN_MARGIN" }
+  },
+  {
+    "id": "MM07",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "the floor of 99.999999 % on a cost of 8 is 8000000",
+    "input": { "call": "minimumPriceForMargin", "args": ["8", "0.999999", "USD"] },
+    "expect": { "result": "8000000" }
+  },
+  {
+    "id": "MM08",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a floor that is not a decimal is refused, not rounded",
+    "input": { "call": "minimumPriceForMargin", "args": ["8", "25%", "USD"] },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  }
+]
