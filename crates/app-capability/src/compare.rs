@@ -219,7 +219,8 @@ fn option_problems(need: &Block, path: &str, engine: &str, offer: &OfferedNeed) 
     let metric = options.and_then(|options| options.metric.as_deref());
     for (name, offered) in [("consistency", consistency), ("metric", metric)] {
         let offered = offered.unwrap_or_default();
-        let wanted = text(need, name).filter(|wanted| *wanted != "eventual");
+        let asks = |wanted: &&str| (name, *wanted) != ("consistency", "eventual");
+        let wanted = text(need, name).filter(asks);
         if wanted.is_some_and(|wanted| !offered.iter().any(|name| name == wanted)) {
             found.push(missing(name).offered(offered));
         }

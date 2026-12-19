@@ -60,7 +60,7 @@ impl Vectors {
 #[test]
 fn comparisons() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 154);
+    assert_eq!(vectors.rows.len(), 155);
     for row in &vectors.rows {
         let found = serde_json::to_value(vectors.compare(row)?)?;
         assert_eq!(found, row.result, "{}", row.note);
