@@ -40,8 +40,11 @@ const short: readonly (readonly [name: 'postgres' | 'redis' | 'objectStorage', i
 /** The name of a need or a component as a variable. */
 const asVariable = (name: string): string => name.toUpperCase().replaceAll('-', '_');
 
-/** Check that every name stands for one thing. */
-export function checkNames(spec: Spec, version: number, report: Report): void {
+/**
+ * Check that every name stands for one thing. `spec` may have the changes for one place in it, `source` is what the
+ * author has written.
+ */
+export function checkNames(spec: Spec, source: Spec, version: number, report: Report): void {
   const isOld = version === 1;
 
   /** The names of one list. `taken` has names that other entries take without writing them. */
@@ -71,7 +74,7 @@ export function checkNames(spec: Spec, version: number, report: Report): void {
 
   /** Everything that has a name in the app's environment, with the place that gives it. */
   const taken = new Map<string, string>([...platform].map(name => [name, name]));
-  function settings(list: string, given: Spec['env']): void {
+  function settings(list: string, given: Spec['env'], names = taken): void {
     for (const [{ name, generate }, at] of entries(given)) {
       if (!name) continue;
       const path = `${list}/${at}/name`;
@@ -81,19 +84,21 @@ export function checkNames(spec: Spec, version: number, report: Report): void {
         else clash(path, platformPrefix + '*');
       }
       for (const variable of generate?.kind === 'keypair' ? [name, name + '_PUBLIC'] : [name]) {
-        if (!taken.has(variable)) taken.set(variable, '/spec/' + path);
+        if (!names.has(variable)) names.set(variable, '/spec/' + path);
       }
     }
   }
   settings('env', spec.env);
-  for (const [name, { env, components, cron }] of members(spec.environments)) {
+  // The settings of the chosen environment are in `spec` already.
+  const others = spec === source ? taken : new Map<string, string>();
+  for (const [name, { env, components, cron }] of members(source.environments)) {
     const place = `environments/${name}/`;
     unique(place + 'env', env);
     unique(place + 'components', components);
     unique(place + 'cron', cron);
-    settings(place + 'env', env);
+    settings(place + 'env', env, others);
   }
-  for (const [name, { needs, components }] of members(spec.targets)) {
+  for (const [name, { needs, components }] of members(source.targets)) {
     unique(`targets/${name}/needs`, needs);
     unique(`targets/${name}/components`, components);
   }

@@ -14,11 +14,11 @@ export type List<T> = Field<readonly Field<T>[]>;
 export const isThere = (value: unknown): boolean => value !== undefined;
 
 /** Whether the name of every entry is known. */
-export const everyHasName = (list: List<{ readonly name: Field<string> }>): boolean =>
+export const everyHasName = (list: List<Named>): boolean =>
   list !== null && (list ?? []).every(entry => entry?.name);
 
 /** The first entry with each name. */
-export function byName<T extends { readonly name: Field<string> }>(list: Field<readonly Field<T>[]>): Map<string, T> {
+export function byName<T extends Named>(list: List<T>): Map<string, T> {
   const found = new Map<string, T>();
   for (const [entry] of entries(list)) if (entry.name && !found.has(entry.name)) found.set(entry.name, entry);
   return found;
@@ -34,6 +34,10 @@ export function members<T>(blocks: Field<Readonly<Record<string, Field<T>>>>): (
   return Object.entries(blocks ?? {})
     .flatMap(([name, block]) => block === null || block === undefined ? [] : [[name, block] as const])
     .sort(([a], [b]) => compareText(a, b));
+}
+
+export interface Named {
+  readonly name: Field<string>;
 }
 
 export interface Call {
@@ -137,12 +141,12 @@ export interface Spec {
   readonly desktop: Field<{ readonly shortcuts: List<object> }>;
   readonly catalog: Field<{ readonly categories: List<string> }>;
   readonly targets: Field<Readonly<Record<string, Field<{
-    readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<object>; readonly components: List<object>;
+    readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<Named>; readonly components: List<Named>;
   }>>>>;
   readonly environments: Field<Readonly<Record<string, Field<{
     readonly env: List<Setting>;
     readonly access: Field<Pick<Access, 'default'>>;
-    readonly components: List<object>;
-    readonly cron: List<object>;
+    readonly components: List<Named>;
+    readonly cron: List<Named>;
   }>>>>;
 }

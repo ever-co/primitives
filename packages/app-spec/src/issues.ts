@@ -21,7 +21,8 @@ export type AppIssueCode =
   | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle'
   | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret'
   | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing'
-  | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown';
+  | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown'
+  | 'override_unknown_name';
 
 /** One thing to know about a document. It never repeats a value of the document. */
 export interface AppIssue {
