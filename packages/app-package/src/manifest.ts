@@ -78,6 +78,11 @@ const isIndex = record({
   })),
 });
 
+export function writeManifest(parts: readonly PackagePart[]): Uint8Array {
+  const [config, ...layers] = parts.map(({ mediaType, digest, size }) => ({ mediaType, digest, size }));
+  return writeSortedJson({ schemaVersion: 2, mediaType: manifestType, config, layers })!;
+}
+
 /** Check a manifest against its digest and list the parts to fetch, the configuration first. */
 export async function readManifest(digest: string, manifest: Uint8Array): Promise<ManifestRead> {
   const refuse = (found: PackageIssue) => Object.freeze({ ok: false, issue: found } as const);

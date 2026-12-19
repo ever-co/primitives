@@ -27,8 +27,16 @@ pub enum PackageReason {
     ArchiveForm,
     /// A JSON part is not in its one form or has other fields than it must have.
     JsonForm,
-    /// Something that is needed is not there.
+    /// A value of the configuration is not allowed.
+    ValueForm,
+    /// Something is not there that the form of the app needs or that the configuration names.
     PartMissing,
+    /// The form of the app cannot have this part.
+    PartForbidden,
+    /// The path of a migration does not start with the name of a database.
+    MigrationPath,
+    /// A migration says something else about itself than the configuration, or not in its first line.
+    MigrationMark,
     /// The packages of one index belong to different apps or versions.
     NotOneApp,
     /// An index has two packages of one form.
@@ -50,7 +58,11 @@ impl PackageReason {
             Self::NotAsStated => "not_as_stated",
             Self::ArchiveForm => "archive_form",
             Self::JsonForm => "json_form",
+            Self::ValueForm => "value_form",
             Self::PartMissing => "part_missing",
+            Self::PartForbidden => "part_forbidden",
+            Self::MigrationPath => "migration_path",
+            Self::MigrationMark => "migration_mark",
             Self::NotOneApp => "not_one_app",
             Self::FormTwice => "form_twice",
             Self::PathTooLong => "path_too_long",
@@ -62,7 +74,7 @@ impl PackageReason {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PackageIssue {
     pub reason: PackageReason,
-    /// A path, a part of a package or a field of its configuration. Empty when the issue belongs to
+    /// A path, a part of the package or a field of its configuration. Empty when the issue belongs to
     /// a whole archive.
     pub path: String,
 }
@@ -75,11 +87,13 @@ impl PackageIssue {
         }
     }
 
-    /// The stable code for a caller: `package_unsafe`, `path_too_long` or `not_ascii`.
+    /// The stable code for a caller: `package_unsafe`, `path_too_long`, `not_ascii` or `migration_mark`.
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self.reason {
-            PackageReason::PathTooLong | PackageReason::NotAscii => self.reason.name(),
+            PackageReason::PathTooLong | PackageReason::NotAscii | PackageReason::MigrationMark => {
+                self.reason.name()
+            }
             _ => "package_unsafe",
         }
     }
@@ -127,9 +141,16 @@ fn is_device(segment: &str) -> bool {
         || numbered("lpt")
 }
 
+/// Whether this is the folder of Git itself. The second name is its short one on Windows.
+fn is_repository(segment: &str) -> bool {
+    [".git", "git~1"]
+        .iter()
+        .any(|name| segment.eq_ignore_ascii_case(name))
+}
+
 /// Check one path on its own. `None` means that it may stand in a package.
 pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
-    let spoiled = |c: char| c.is_ascii_control() || "\\<>:\"|?*".contains(c);
+    let spoiled = |c: char| c.is_control() || "\\<>:\"|?*".contains(c);
     if path.starts_with('/') {
         Some(PackageReason::PathAbsolute)
     } else if path.split('/').any(|segment| segment == "..") {
@@ -141,7 +162,10 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
             .any(|segment| segment.is_empty() || segment.ends_with(['.', ' ']))
     {
         Some(PackageReason::PathForm)
-    } else if path.split('/').any(is_device) {
+    } else if path
+        .split('/')
+        .any(|segment| is_device(segment) || is_repository(segment))
+    {
         Some(PackageReason::PathReserved)
     } else if split_path(path.as_bytes()).is_none() {
         Some(PackageReason::PathTooLong)
