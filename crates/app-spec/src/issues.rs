@@ -196,21 +196,25 @@ impl fmt::Display for AppIssue {
     }
 }
 
-fn compare_paths(left: &str, right: &str) -> Ordering {
+/// Compare one step of two paths. Positions in a list come first, by their number.
+pub(crate) fn compare_steps(left: &str, right: &str) -> Ordering {
     let is_number = |step: &str| !step.is_empty() && step.bytes().all(|byte| byte.is_ascii_digit());
-    let steps = left.split('/').zip(right.split('/'));
+    match (is_number(left), is_number(right)) {
+        (true, true) => left.len().cmp(&right.len()).then_with(|| left.cmp(right)),
+        (true, false) => Ordering::Less,
+        (false, true) => Ordering::Greater,
+        (false, false) => left.cmp(right),
+    }
+}
+
+fn compare_paths(left: &str, right: &str) -> Ordering {
+    let mut steps = left.split('/').zip(right.split('/'));
     let first = steps
-        .map(|(x, y)| {
-            let numbers = is_number(x) && is_number(y);
-            let length = if numbers {
-                x.len().cmp(&y.len())
-            } else {
-                Ordering::Equal
-            };
-            length.then_with(|| x.cmp(y))
-        })
+        .by_ref()
+        .map(|(x, y)| compare_steps(x, y))
         .find(|order| order.is_ne());
-    first.unwrap_or_else(|| left.split('/').count().cmp(&right.split('/').count()))
+    // Without a difference one path is the beginning of the other.
+    first.unwrap_or_else(|| left.len().cmp(&right.len()))
 }
 
 /// Errors first, then by place, then by code. Entries of a list follow their position.

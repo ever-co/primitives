@@ -121,6 +121,34 @@ struct Schema {
     code: Option<AppIssueCode>,
     #[serde(rename = "x-unknown")]
     unknown: Option<AppIssueCode>,
+    #[serde(skip)]
+    known: OnceLock<KnownFields>,
+}
+
+struct KnownFields {
+    list: String,
+    /// The letters of each field, in the order of the names.
+    letters: Vec<Vec<char>>,
+}
+
+impl Schema {
+    /// The fields of this block, prepared only once.
+    fn known(&self) -> &KnownFields {
+        self.known.get_or_init(|| {
+            let names: Vec<&str> = self.properties.keys().map(String::as_str).collect();
+            KnownFields {
+                list: names.join(", "),
+                letters: names.into_iter().map(letters_of).collect(),
+            }
+        })
+    }
+}
+
+/// An issue. For an unknown field also the schema of its block, so that `with_hint` can look for a
+/// similar name.
+pub(crate) struct Finding {
+    pub(crate) issue: AppIssue,
+    block: Option<&'static Schema>,
 }
 
 /// The JSON Schema of the document as text, for editors and for other checks.
@@ -149,20 +177,33 @@ fn distance(a: &[char], b: &[char]) -> usize {
     row[b.len()]
 }
 
-/// The known name that is written most alike, without letter case. At most a third of it may differ.
-fn closest<'a>(name: &str, known: impl Iterator<Item = &'a String>) -> Option<&'a str> {
-    let letters = |text: &str| text.to_ascii_lowercase().chars().collect::<Vec<_>>();
-    let given = letters(name);
-    let candidates = known.filter_map(|candidate| {
-        let candidate_letters = letters(candidate);
-        let most = candidate_letters.len().div_ceil(3);
-        if candidate_letters.len().abs_diff(given.len()) > most {
-            return None;
+fn letters_of(text: &str) -> Vec<char> {
+    text.to_ascii_lowercase().chars().collect()
+}
+
+impl Finding {
+    /// Name the known field that is written most alike, without letter case. At most a third of it may
+    /// differ.
+    pub(crate) fn with_hint(mut self) -> AppIssue {
+        let (Some(block), Some(AppParam::Text(name))) = (self.block, self.issue.params.get("name"))
+        else {
+            return self.issue;
+        };
+        let given = letters_of(name);
+        let fields = block.properties.keys().zip(&block.known().letters);
+        let candidates = fields.filter_map(|(name, letters)| {
+            let most = letters.len().div_ceil(3);
+            if letters.len().abs_diff(given.len()) > most {
+                return None;
+            }
+            let found = distance(&given, letters);
+            (found <= most).then_some((found, name.as_str()))
+        });
+        if let Some((_, closest)) = candidates.min() {
+            self.issue.params.insert("closest", closest.into());
         }
-        let found = distance(&given, &candidate_letters);
-        (found <= most).then_some((found, candidate.as_str()))
-    });
-    candidates.min().map(|(_, candidate)| candidate)
+        self.issue
+    }
 }
 
 const HIGHEST_VERSION: u32 = 1000;
@@ -178,6 +219,25 @@ pub fn app_spec_version_of(document: &Value) -> Option<u32> {
     };
     let version = version.as_f64()?;
     (1..=HIGHEST_VERSION).find(|&known| f64::from(known) == version)
+}
+
+/// The environments of a document with their names, in the order of the names. A key that starts with
+/// `x-` is a note of the author. Nobody has checked it and nothing may act on it, so it is left out.
+/// Check the document first.
+#[must_use]
+pub fn environments_of(document: &Value) -> Vec<(&str, &Map<String, Value>)> {
+    let environments = document
+        .get("spec")
+        .and_then(|spec| spec.get("environments"))
+        .and_then(Value::as_object);
+    let mut found: Vec<_> = environments
+        .into_iter()
+        .flatten()
+        .filter(|(name, _)| !name.starts_with("x-"))
+        .filter_map(|(name, environment)| Some((name.as_str(), environment.as_object()?)))
+        .collect();
+    found.sort_by_key(|&(name, _)| name);
+    found
 }
 
 fn same(left: &Value, right: &Value) -> bool {
@@ -196,7 +256,7 @@ fn written(value: &Value) -> Cow<'_, str> {
 
 struct Check {
     version: u32,
-    issues: Vec<AppIssue>,
+    findings: Vec<Finding>,
 }
 
 impl Check {
@@ -206,7 +266,11 @@ impl Check {
         path: &str,
         params: [(&'static str, AppParam); N],
     ) {
-        self.issues.push(issue(code, path, params));
+        self.push(issue(code, path, params), None);
+    }
+
+    fn push(&mut self, issue: AppIssue, block: Option<&'static Schema>) {
+        self.findings.push(Finding { issue, block });
     }
 
     fn wrong_type(&mut self, path: &str, expected: &str) {
@@ -241,22 +305,20 @@ impl Check {
         below.is_none() && above.is_none()
     }
 
-    fn unknown(&mut self, schema: &Schema, key: &str, path: &str) {
+    fn unknown(&mut self, schema: &'static Schema, key: &str, path: &str) {
         let name = ("name", key.into());
         if self.version > newest_app_spec_version() {
             self.report(AppIssueCode::UnknownFieldNewerVersion, path, [name]);
         } else if let Some(code) = schema.unknown {
-            let known: Vec<&str> = schema.properties.keys().map(String::as_str).collect();
-            self.report(code, path, [name, ("allowed", known.join(", ").into())]);
-        } else if let Some(alike) = closest(key, schema.properties.keys()) {
-            let params = [name, ("closest", alike.into())];
-            self.report(AppIssueCode::UnknownField, path, params);
+            let allowed = schema.known().list.as_str();
+            self.report(code, path, [name, ("allowed", allowed.into())]);
         } else {
-            self.report(AppIssueCode::UnknownField, path, [name]);
+            let issue = issue(AppIssueCode::UnknownField, path, [name]);
+            self.push(issue, Some(schema));
         }
     }
 
-    fn fields(&mut self, schema: &Schema, value: &Map<String, Value>, path: &str) {
+    fn fields(&mut self, schema: &'static Schema, value: &Map<String, Value>, path: &str) {
         for name in &schema.required {
             if !value.contains_key(name) {
                 let params = [("name", name.as_str().into())];
@@ -273,10 +335,12 @@ impl Check {
                         path: "/spec/appSpecVersion".to_owned(),
                         value: 2.into(),
                     });
-                    self.issues.push(issue);
+                    self.push(issue, None);
                 }
                 (Some(own), _) => self.visit(own, child, &place),
                 (None, None | Some(Others::Allowed(true))) => {}
+                // A note of the author, also where the keys are names, such as those of environments.
+                // Nothing may act on it.
                 (None, _) if key.starts_with("x-") => {}
                 (None, Some(Others::Allowed(false))) => self.unknown(schema, key, &place),
                 (None, Some(Others::Like(like))) => {
@@ -292,7 +356,7 @@ impl Check {
     }
 
     /// A block whose `type` says which of the schemas holds.
-    fn one_of(&mut self, schemas: &[Schema], value: &Value, path: &str) {
+    fn one_of(&mut self, schemas: &'static [Schema], value: &Value, path: &str) {
         let Some(fields) = value.as_object() else {
             return self.wrong_type(path, Kind::Object.name());
         };
@@ -331,7 +395,8 @@ impl Check {
         };
         let mut texts = allowed.iter().filter_map(Value::as_str);
         let meant = texts.find(|text| text.parse() == Ok(number));
-        if let (Some(text), Some(issue)) = (meant, self.issues.last_mut()) {
+        if let (Some(text), Some(finding)) = (meant, self.findings.last_mut()) {
+            let issue = &mut finding.issue;
             issue.params.insert("quoted", format!("\"{text}\"").into());
             issue.fix = Some(AppFix {
                 path: issue.path.clone(),
@@ -340,7 +405,7 @@ impl Check {
         }
     }
 
-    fn visit(&mut self, schema: &Schema, value: &Value, path: &str) {
+    fn visit(&mut self, schema: &'static Schema, value: &Value, path: &str) {
         if let Some(reference) = &schema.reference {
             let name = reference.trim_start_matches("#/$defs/");
             return match ROOT.defs.get(name) {
@@ -413,13 +478,13 @@ fn count(length: usize) -> f64 {
     u32::try_from(length).map_or(f64::INFINITY, f64::from)
 }
 
-/// Compare a document with the schema. The issues are not sorted.
-pub(crate) fn check_form(document: &Value) -> Vec<AppIssue> {
+/// Compare a document with the schema. The findings are not sorted.
+pub(crate) fn check_form(document: &Value) -> Vec<Finding> {
     let newest = newest_app_spec_version();
     let version = app_spec_version_of(document).unwrap_or(newest);
     let mut check = Check {
         version,
-        issues: Vec::new(),
+        findings: Vec::new(),
     };
     check.visit(&ROOT, document, "");
     if version > newest {
@@ -427,5 +492,5 @@ pub(crate) fn check_form(document: &Value) -> Vec<AppIssue> {
         let code = AppIssueCode::NewerVersionNotEffective;
         check.report(code, "/spec/appSpecVersion", params);
     }
-    check.issues
+    check.findings
 }

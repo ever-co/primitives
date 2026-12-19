@@ -8,7 +8,7 @@ mod form;
 mod issues;
 
 pub use check::check_document;
-pub use form::{APP_DOCUMENT_SCHEMA, app_spec_version_of};
+pub use form::{APP_DOCUMENT_SCHEMA, app_spec_version_of, environments_of};
 pub use issues::{
     AppFix, AppIssue, AppIssueCode, AppIssueLevel, AppParam, AppRule, app_rules, compare_issues,
     newest_app_spec_version,

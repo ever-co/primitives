@@ -4,7 +4,7 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const {
-  appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, newestAppSpecVersion,
+  appDocumentSchema, appRules, appSpecVersionOf, checkDocument, compareIssues, describeIssue, environmentsOf, newestAppSpecVersion,
 } = require('../dist/index.cjs');
 const { documents, rows } = require('../../../spec/app-spec/vectors/documents.json');
 const sentences = require('../../../spec/app-spec/vectors/sentences.json');
@@ -58,10 +58,37 @@ test('issues have one order', () => {
   const issue = (level, path, code) => ({ level, path, code, params: {} });
   const sorted = [
     issue('error', '', 'b'), issue('error', '/a', 'a'), issue('error', '/a', 'b'), issue('error', '/a/2', 'a'), issue('error', '/a/10', 'a'),
-    issue('error', '/a/10/b', 'a'), issue('error', '/a/\uffee', 'a'), issue('error', '/a/\u{1f600}', 'a'), issue('error', '/a!', 'a'),
+    issue('error', '/a/10/b', 'a'), issue('error', '/a/!', 'a'), issue('error', '/a/1a', 'a'), issue('error', '/a/\uffee', 'a'), issue('error', '/a/\u{1f600}', 'a'), issue('error', '/a!', 'a'),
     issue('warning', '/a', 'a'), issue('info', '/', 'a'),
   ];
   expect([...sorted].reverse().sort(compareIssues)).toEqual(sorted);
+  for (const [at, left] of sorted.entries()) {
+    for (const [other, right] of sorted.entries()) expect(Math.sign(compareIssues(left, right))).toBe(Math.sign(at - other));
+  }
+});
+
+test('the environments of a document', () => {
+  const environments = JSON.parse('{"test":{"cron":[]},"x-prod":{"env":[]},"x-":1,"preview":{},"broken":[],"__proto__":{"env":[]}}');
+  expect(environmentsOf({ spec: { environments } })).toEqual([['__proto__', { env: [] }], ['preview', {}], ['test', { cron: [] }]]);
+  for (const document of [undefined, null, [], {}, { spec: 1 }, { spec: {} }, { spec: { environments: [{}] } }]) {
+    expect(environmentsOf(document)).toEqual([]);
+  }
+});
+
+test('a block that holds itself gives one issue', () => {
+  const block = {};
+  Object.assign(block, { c: block, b: [block], a: block });
+  const issues = checkDocument({ kind: 'app', spec: { 'x-own': block } });
+  expect(issues.map(({ code, path }) => [code, path])).toEqual([['out_of_range', '/spec/x-own' + '/a'.repeat(11)]]);
+});
+
+test('a block that stands at many places is searched once', () => {
+  let block = {};
+  for (let level = 0; level < 10; level++) block = Object.fromEntries(Array.from({ length: 10 }, (_, at) => ['n' + at, block]));
+  const document = { kind: 'app', spec: { 'x-own': block } };
+  expect(checkDocument(document)).toEqual([]);
+  document.spec['x-own'] = [block];
+  expect(checkDocument(document).map(issue => issue.path)).toEqual(['/spec/x-own/0' + '/n0'.repeat(10)]);
 });
 
 test('both packages carry the same schema and codes', () => {

@@ -60,7 +60,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 106);
+    assert_eq!(vectors.rows.len(), 119);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = check_document(&document);
@@ -147,6 +147,8 @@ fn one_order() -> Result<(), Failure> {
         (Error, "/a/2", B),
         (Error, "/a/10", B),
         (Error, "/a/10/b", B),
+        (Error, "/a/!", B),
+        (Error, "/a/1a", B),
         (Error, "/a/\u{ffee}", B),
         (Error, "/a/\u{1f600}", B),
         (Error, "/a!", B),
@@ -164,6 +166,26 @@ fn one_order() -> Result<(), Failure> {
         Ordering::Equal
     );
     Ok(())
+}
+
+#[test]
+fn environments() {
+    let environments = json!({
+        "test": {"cron": []}, "x-prod": {"env": []}, "x-": 1, "preview": {}, "broken": [],
+    });
+    let document = json!({"spec": {"environments": environments}});
+    let found = environments_of(&document);
+    let names: Vec<&str> = found.iter().map(|&(name, _)| name).collect();
+    assert_eq!(names, ["preview", "test"]);
+    assert_eq!(json!(found[1].1), environments["test"]);
+    for document in [
+        Value::Null,
+        json!({}),
+        json!({"spec": 1}),
+        json!({"spec": {"environments": [{}]}}),
+    ] {
+        assert!(environments_of(&document).is_empty());
+    }
 }
 
 #[test]

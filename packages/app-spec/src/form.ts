@@ -36,11 +36,23 @@ interface Schema {
   readonly 'x-unknown'?: AppIssueCode;
 }
 
+/** An issue. For an unknown field also the schema of its block, so that `withHint` can look for a similar name. */
+export interface Finding {
+  readonly issue: AppIssue;
+  readonly block?: Schema;
+}
+
+interface KnownFields {
+  readonly list: string;
+  readonly letters: readonly (readonly [name: string, letters: readonly string[]])[];
+}
+
 /** The JSON Schema of the document, for editors and for other checks. */
 export const appDocumentSchema: Readonly<Record<string, unknown>> = source;
 
 const root = source as unknown as Schema & { readonly $defs: Readonly<Record<string, Schema>> };
 const patterns = new Map<string, RegExp>();
+const knownFields = new Map<Schema, KnownFields>();
 const names = {
   object: 'a block with fields', array: 'a list', string: 'a text', integer: 'a whole number', number: 'a number',
   boolean: '`true` or `false`',
@@ -64,7 +76,10 @@ function hasType(type: Schema['type'], value: unknown): boolean {
 }
 
 /** Write one step of a JSON Pointer. */
-export const step = (key: string | number): string => '/' + String(key).replaceAll('~', '~0').replaceAll('/', '~1');
+export function step(key: string | number): string {
+  const text = String(key);
+  return '/' + (/[~/]/.test(text) ? text.replaceAll('~', '~0').replaceAll('/', '~1') : text);
+}
 
 function distance(a: readonly string[], b: readonly string[]): number {
   let row = Array.from({ length: b.length + 1 }, (_, at) => at);
@@ -78,19 +93,32 @@ function distance(a: readonly string[], b: readonly string[]): number {
   return row[b.length]!;
 }
 
-/** The known name that is written most alike, without letter case. At most a third of it may differ. */
-function closest(name: string, known: readonly string[]): string | undefined {
-  const letters = (text: string) => [...text.replace(/[A-Z]/g, letter => letter.toLowerCase())];
-  const given = letters(name);
-  let best: string | undefined;
-  let least = Infinity;
-  for (const candidate of [...known].sort(compareText)) {
-    const most = Math.ceil(candidate.length / 3);
-    if (Math.abs(candidate.length - given.length) > most) continue;
-    const found = distance(given, letters(candidate));
-    if (found <= most && found < least) [best, least] = [candidate, found];
+const lettersOf = (text: string): string[] => [...text.replace(/[A-Z]/g, letter => letter.toLowerCase())];
+
+/** The fields of a block in the order of their names. Every block is prepared only once. */
+function known(block: Schema): KnownFields {
+  let prepared = knownFields.get(block);
+  if (!prepared) {
+    const names = Object.keys(block.properties ?? {}).sort(compareText);
+    prepared = { list: names.join(', '), letters: names.map(name => [name, lettersOf(name)]) };
+    knownFields.set(block, prepared);
   }
-  return best;
+  return prepared;
+}
+
+/** Name the known field that is written most alike, without letter case. At most a third of it may differ. */
+export function withHint({ issue, block }: Finding): AppIssue {
+  if (!block) return issue;
+  const given = lettersOf(String(issue.params['name']));
+  let closest: string | undefined;
+  let least = Infinity;
+  for (const [name, letters] of known(block).letters) {
+    const most = Math.ceil(letters.length / 3);
+    if (Math.abs(letters.length - given.length) > most) continue;
+    const found = distance(given, letters);
+    if (found <= most && found < least) [closest, least] = [name, found];
+  }
+  return closest === undefined ? issue : issueOf(issue.code, issue.path, { ...issue.params, closest });
 }
 
 const highestVersion = 1000;
@@ -104,11 +132,23 @@ export function appSpecVersionOf(document: unknown): number | undefined {
   return version as number >= 1 && version as number <= highestVersion ? version as number : undefined;
 }
 
-/** Compare a document with the schema. The issues are not sorted. */
-export function checkForm(document: unknown): AppIssue[] {
-  const issues: AppIssue[] = [];
+/**
+ * The environments of a document with their names, in the order of the names. A key that starts with `x-` is a note of
+ * the author. Nobody has checked it and nothing may act on it, so it is left out. Check the document first.
+ */
+export function environmentsOf(document: unknown): (readonly [name: string, environment: Record<string, unknown>])[] {
+  const spec = isObject(document) ? document['spec'] : undefined;
+  const environments = isObject(spec) ? spec['environments'] : undefined;
+  return Object.entries(isObject(environments) ? environments : {})
+    .filter((entry): entry is [string, Record<string, unknown>] => !entry[0].startsWith('x-') && isObject(entry[1]))
+    .sort(([a], [b]) => compareText(a, b));
+}
+
+/** Compare a document with the schema. The findings are not sorted. */
+export function checkForm(document: unknown): Finding[] {
+  const findings: Finding[] = [];
   const version = appSpecVersionOf(document) ?? newestAppSpecVersion;
-  const report = (...issue: Parameters<typeof issueOf>) => void issues.push(issueOf(...issue));
+  const report = (...issue: Parameters<typeof issueOf>) => void findings.push({ issue: issueOf(...issue) });
 
   function range(path: string, what: string, value: number, least = -Infinity, most = Infinity): void {
     if (value < least) report('out_of_range', path, { what, bound: 'at least', limit: least });
@@ -116,11 +156,9 @@ export function checkForm(document: unknown): AppIssue[] {
   }
 
   function unknown(schema: Schema, key: string, path: string): void {
-    const known = Object.keys(schema.properties ?? {});
     if (version > newestAppSpecVersion) return report('unknown_field_newer_version', path, { name: key });
-    if (schema['x-unknown']) return report(schema['x-unknown'], path, { name: key, allowed: known.sort(compareText).join(', ') });
-    const alike = closest(key, known);
-    report('unknown_field', path, { name: key, ...(alike !== undefined && { closest: alike }) });
+    if (schema['x-unknown']) return report(schema['x-unknown'], path, { name: key, allowed: known(schema).list });
+    findings.push({ issue: issueOf('unknown_field', path, { name: key }), block: schema });
   }
 
   function fields(schema: Schema, value: Record<string, unknown>, path: string): void {
@@ -133,6 +171,7 @@ export function checkForm(document: unknown): AppIssue[] {
       if (own && (own['x-since'] ?? 1) > version) {
         report('needs_spec_version_2', place, { name: key }, { path: '/spec/appSpecVersion', value: 2 });
       } else if (own) visit(own, child, place);
+      // A note of the author, also where the keys are names, such as those of environments. Nothing may act on it.
       else if (key.startsWith('x-') || schema.additionalProperties === undefined) continue;
       else if (schema.additionalProperties === false) unknown(schema, key, place);
       else if (schema.propertyNames && !matches(schema.propertyNames.pattern, key)) report('pattern', place);
@@ -183,5 +222,5 @@ export function checkForm(document: unknown): AppIssue[] {
   if (version > newestAppSpecVersion) {
     report('newer_version_not_effective', '/spec/appSpecVersion', { version, newest: newestAppSpecVersion });
   }
-  return issues;
+  return findings;
 }

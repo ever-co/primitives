@@ -61,28 +61,50 @@ export function describeIssue(issue: AppIssue): string {
   return fill(rule.message) + (hint ? ' ' + fill(rule.hint) : '');
 }
 
+/** Where two texts stop being the same. */
+function firstDifference(a: string, b: string): number {
+  let at = 0;
+  while (at < a.length && at < b.length && a.charCodeAt(at) === b.charCodeAt(at)) at++;
+  return at;
+}
+
 /** Compare texts by their characters, so that every language gives the same order. */
 export function compareText(a: string, b: string): number {
-  const [left, right] = [[...a], [...b]];
-  for (let at = 0; at < left.length && at < right.length; at++) {
-    const difference = left[at]!.codePointAt(0)! - right[at]!.codePointAt(0)!;
-    if (difference) return difference;
-  }
-  return left.length - right.length;
+  const at = firstDifference(a, b);
+  if (at === a.length || at === b.length) return a.length - b.length;
+  const [x, y] = [a.charCodeAt(at), b.charCodeAt(at)];
+  // Half of a character beyond U+FFFF. Such characters come after all others.
+  const isHalf = (unit: number) => unit >= 0xd800 && unit <= 0xdfff;
+  return Number(isHalf(x)) - Number(isHalf(y)) || x - y;
+}
+
+function isNumber(step: string): boolean {
+  for (let at = 0; at < step.length; at++) if (step.charCodeAt(at) < 0x30 || step.charCodeAt(at) > 0x39) return false;
+  return step !== '';
+}
+
+/** Compare one step of two paths. Positions in a list come first, by their number. */
+export function compareSteps(a: string, b: string): number {
+  const [x, y] = [isNumber(a), isNumber(b)];
+  return Number(y) - Number(x) || (x ? a.length - b.length : 0) || compareText(a, b);
 }
 
 function comparePaths(a: string, b: string): number {
-  const [left, right] = [a.split('/'), b.split('/')];
-  for (let at = 0; at < left.length && at < right.length; at++) {
-    const [x, y] = [left[at]!, right[at]!];
-    const numbers = /^[0-9]+$/.test(x) && /^[0-9]+$/.test(y);
-    const difference = (numbers ? x.length - y.length : 0) || compareText(x, y);
-    if (difference) return difference;
-  }
-  return left.length - right.length;
+  const at = firstDifference(a, b);
+  if (at === a.length || at === b.length) return a.length - b.length;
+  // A step that is the beginning of the other one comes first, also if both are numbers.
+  if (a[at] === '/') return -1;
+  if (b[at] === '/') return 1;
+  const start = a.lastIndexOf('/', at) + 1;
+  const step = (path: string) => {
+    const end = path.indexOf('/', at);
+    return path.slice(start, end < 0 ? path.length : end);
+  };
+  return compareSteps(step(a), step(b));
 }
 
 /** Errors first, then by place, then by code. Entries of a list follow their position. */
 export function compareIssues(a: AppIssue, b: AppIssue): number {
-  return levels.indexOf(a.level) - levels.indexOf(b.level) || comparePaths(a.path, b.path) || compareText(a.code, b.code);
+  const level = a.level === b.level ? 0 : levels.indexOf(a.level) - levels.indexOf(b.level);
+  return level || comparePaths(a.path, b.path) || compareText(a.code, b.code);
 }
