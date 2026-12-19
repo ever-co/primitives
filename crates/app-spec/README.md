@@ -3,13 +3,14 @@
 Check the document with which a repository describes its web app: how the app is built, how it runs, what it needs and who may open it. The crate has no I/O. It takes the document as a YAML or JSON parser has read it, and gives a list of issues. The same document gives the same list in `@ever-co/app-spec`, on the [shared examples](https://github.com/ever-co/primitives/tree/develop/spec/app-spec).
 
 ```rust
-use ever_app_spec::{AppIssueCode, check_document};
+use ever_app_spec::{AppFacts, AppIssueCode, check_document};
 use serde_json::json;
 
-let issues = check_document(&json!({
+let document = json!({
     "kind": "app",
     "spec": { "appSpecVersion": 2, "runtime": { "form": "worker" }, "componets": [] },
-}));
+});
+let issues = check_document(&document, AppFacts::default());
 assert_eq!(issues.len(), 1);
 assert_eq!(issues[0].code, AppIssueCode::UnknownField);
 assert_eq!(issues[0].path, "/spec/componets");

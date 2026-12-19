@@ -140,7 +140,8 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     if (upstreamPullRequests?.requireApproval === false) {
       report('upstream_pr_approval_required', 'upstreamPullRequests/requireApproval');
     }
-    if (facts.repositoryIsPublic === false && relation !== 'link' && license !== null && !isThere(license?.sourceOfferUrl)) {
+    const isLink = source === null || relation === null ? undefined : relation === 'link';
+    if (facts.repositoryIsPublic === false && isLink === false && license !== null && !isThere(license?.sourceOfferUrl)) {
       report('sourceOfferMissing', 'license/sourceOfferUrl');
     }
     const known = license?.class === 'green' && license.spdx ? facts.licenseClass?.(license.spdx) : undefined;

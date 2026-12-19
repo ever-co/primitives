@@ -1,0 +1,531 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Ever Co. LTD
+
+use crate::block::{Block, Field};
+use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
+use crate::schedule::{Schedule, judge_schedule};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// What only the caller can know. A rule whose fact is missing is left out.
+#[derive(Clone, Copy, Default)]
+pub struct AppFacts<'a> {
+    /// Whether everybody can read the repository with the app's source code.
+    pub repository_is_public: Option<bool>,
+    /// Class of a licence by its SPDX expression, such as `green`. `None` when it is not known.
+    pub license_class: Option<&'a dyn Fn(&str) -> Option<String>>,
+    /// Whether a text looks like a real secret.
+    pub looks_secret: Option<&'a dyn Fn(&str) -> bool>,
+    /// Whether an image without a digest is an error instead of a warning.
+    pub require_pinned_image: bool,
+}
+
+const SECRET_WORDS: [&str; 8] = [
+    "SECRET",
+    "TOKEN",
+    "PASSWORD",
+    "PASSWD",
+    "PRIVATE",
+    "CREDENTIAL",
+    "APIKEY",
+    "API_KEY",
+];
+const SOURCES: [&str; 5] = ["value", "from", "template", "generate", "prompt"];
+const RESERVED_PREFIX: &str = "EVER_WORKS_";
+
+/// What an amount is, and the least and largest one as they are written.
+type Limits = (&'static str, &'static str, &'static str);
+const CPU: Limits = ("amount of processor time", "10m", "64");
+const MEMORY: Limits = ("amount of memory", "64Mi", "256Gi");
+const STORAGE: Limits = ("amount of storage", "100Mi", "500Gi");
+const BUILD_MEMORY: Limits = (MEMORY.0, "1Gi", "64Gi");
+
+/// Processor time in cores, memory and storage in `MiB`.
+fn amount_of(text: &str) -> Option<f64> {
+    let units = [("m", 1000.0), ("Gi", 1.0 / 1024.0), ("Mi", 1.0)];
+    let found = units
+        .iter()
+        .find_map(|(unit, parts)| Some((text.strip_suffix(unit)?, parts)));
+    let (number, parts) = found.unwrap_or((text, &1.0));
+    Some(number.parse::<f64>().ok()? / parts)
+}
+
+struct Rules<'a> {
+    spec: Block<'a>,
+    version: u32,
+    facts: AppFacts<'a>,
+    issues: Vec<AppIssue>,
+    /// The first component with each name.
+    components: BTreeMap<&'a str, Block<'a>>,
+    /// Whether the name and the role of every component are known.
+    complete: bool,
+    /// Number of components with the role `web`.
+    webs: u32,
+    /// Whether the app runs as containers. A worker or static files need no components.
+    runs_containers: bool,
+}
+
+/// The first block with each name.
+fn by_name<'a>(spec: Block<'a>, list: &str) -> BTreeMap<&'a str, Block<'a>> {
+    let mut found = BTreeMap::new();
+    for (_, entry) in spec.blocks(list) {
+        if let Some(name) = entry.text("name").given() {
+            found.entry(name).or_insert(entry);
+        }
+    }
+    found
+}
+
+fn role_of(component: Block<'_>) -> Option<&str> {
+    component.text("role").given()
+}
+
+impl<'a> Rules<'a> {
+    fn report<const N: usize>(
+        &mut self,
+        code: Code,
+        path: &str,
+        params: [(&'static str, AppParam); N],
+    ) {
+        self.issues
+            .push(issue(code, &format!("/spec/{path}"), params));
+    }
+
+    fn amount(&mut self, text: Field<&str>, limits: Limits, path: &str) -> Option<f64> {
+        let (what, least, most) = limits;
+        let value = amount_of(text.given()?)?;
+        let (bound, limit) = if value < amount_of(least)? {
+            ("at least", least)
+        } else if value > amount_of(most)? {
+            ("at most", most)
+        } else {
+            return Some(value);
+        };
+        let params = [
+            ("what", what.into()),
+            ("bound", bound.into()),
+            ("limit", limit.into()),
+        ];
+        self.report(Code::OutOfRange, path, params);
+        None
+    }
+
+    fn exactly_one(&mut self, names: [&'static str; 2], entry: Block<'_>, path: &str) {
+        let [first, second] = names;
+        let has = entry.has(first);
+        if self.version > 1 && has == entry.has(second) {
+            let params = [
+                ("first", first.into()),
+                ("second", second.into()),
+                ("found", if has { "both" } else { "neither" }.into()),
+            ];
+            self.report(Code::ExactlyOneOf, path, params);
+        }
+    }
+
+    fn component(&mut self, entry: Block<'a>, path: &str) {
+        let is_worker = role_of(entry) == Some("worker");
+        let port = entry.number("port");
+        if role_of(entry) == Some("web") && port.is_absent() {
+            self.report(Code::WebComponentNeedsPort, &format!("{path}/port"), []);
+        }
+        if is_worker && port.given().is_some() {
+            self.report(Code::WorkerPortForbidden, &format!("{path}/port"), []);
+        }
+        for name in ["startup", "readiness", "liveness"] {
+            let probe = entry.block("probes").then(|probes| probes.block(name));
+            if let Field::Given(probe) = probe {
+                let path = format!("{path}/probes/{name}");
+                self.exactly_one(["http", "tcp"], probe, &path);
+                if is_worker && probe.flag("tcp").given().is_some() && port.is_absent() {
+                    self.report(Code::WorkerProbeWithoutPort, &format!("{path}/tcp"), []);
+                }
+            }
+        }
+        let resources = entry.block("resources");
+        let limits = [("cpu", "cpuLimit", CPU), ("memory", "memoryLimit", MEMORY)];
+        for (request, limit, allowed) in limits {
+            let mut read = |field: &str| {
+                let text = resources.then(|resources| resources.text(field));
+                self.amount(text, allowed, &format!("{path}/resources/{field}"))
+            };
+            if let (Some(least), Some(most)) = (read(request), read(limit))
+                && most < least
+            {
+                let path = format!("{path}/resources/{limit}");
+                let params = [("request", request.into())];
+                self.report(Code::LimitBelowRequest, &path, params);
+            }
+        }
+        for (at, volume) in entry.blocks("volumes") {
+            let path = format!("{path}/volumes/{at}/size");
+            self.amount(volume.text("size"), STORAGE, &path);
+        }
+        let volumes = entry.list("volumes").given().unwrap_or_default();
+        let replicas = entry.number("replicas").given();
+        if !volumes.is_empty() && replicas.is_some_and(|replicas| replicas > 1.0) {
+            self.report(Code::VolumeReplicas, &format!("{path}/replicas"), []);
+        }
+    }
+
+    fn build(&mut self) {
+        let build = self.spec.block("build");
+        let strategy = build.then(|build| build.text("strategy"));
+        if self.runs_containers {
+            let components = self.spec.list("components");
+            let none = components.is_absent() || components == Field::Given(&[]);
+            let needed = strategy.given().is_some_and(|strategy| strategy != "none");
+            if none && needed {
+                self.report(Code::StrategyRequiresComponents, "build/strategy", []);
+            }
+            if !none && components != Field::Wrong && strategy.is_absent() {
+                self.report(Code::ComponentsRequireStrategy, "build/strategy", []);
+            }
+        }
+        let Field::Given(build) = build else {
+            return;
+        };
+        let memory = build
+            .block("resources")
+            .then(|resources| resources.text("memory"));
+        self.amount(memory, BUILD_MEMORY, "build/resources/memory");
+        let image = build.text("image").given();
+        if strategy == Field::Given("image")
+            && image.is_some_and(|image| !image.contains("@sha256:"))
+        {
+            self.report(Code::ImageNotPinned, "build/image", []);
+            if let (true, Some(issue)) = (self.facts.require_pinned_image, self.issues.last_mut()) {
+                issue.level = AppIssueLevel::Error;
+            }
+        }
+        for (at, argument) in build.blocks("args") {
+            let path = format!("build/args/{at}");
+            self.exactly_one(["value", "fromEnv"], argument, &path);
+            let name = argument.text("name").given().unwrap_or_default();
+            let value = argument.text("value").given().unwrap_or_default();
+            let told = SECRET_WORDS.iter().any(|word| name.contains(word));
+            if !value.is_empty() && (told || self.looks_secret(value)) {
+                self.report(Code::LiteralSecretInBuildArgs, &format!("{path}/value"), []);
+            }
+        }
+    }
+
+    fn looks_secret(&self, text: &str) -> bool {
+        self.facts.looks_secret.is_some_and(|looks| looks(text))
+    }
+
+    fn origin(&mut self) {
+        let source = self.spec.block("source");
+        let relation = source.then(|source| source.text("relation"));
+        let has_upstream = source
+            .then(|source| source.block("upstream"))
+            .given()
+            .is_some();
+        let pulls = self.spec.block("upstreamPullRequests");
+        if relation == Field::Given("link") {
+            if has_upstream {
+                self.report(Code::UpstreamForbiddenForLink, "source/upstream", []);
+            }
+            if self.spec.block("upstreamSync").given().is_some() {
+                self.report(Code::UpstreamSyncRequiresUpstream, "upstreamSync", []);
+            }
+        }
+        let path = "upstreamPullRequests/enabled";
+        let is_other = relation.given().is_some_and(|relation| relation != "fork");
+        if is_other && pulls.then(|pulls| pulls.flag("enabled")) == Field::Given(true) {
+            self.report(Code::UpstreamPrsRequireFork, path, []);
+        }
+        let path = "upstreamPullRequests/requireApproval";
+        if pulls.then(|pulls| pulls.flag("requireApproval")) == Field::Given(false) {
+            self.report(Code::UpstreamPrApprovalRequired, path, []);
+        }
+
+        let license = self.spec.block("license");
+        let offer = license.then(|license| license.text("sourceOfferUrl"));
+        let is_hidden = self.facts.repository_is_public == Some(false);
+        let is_link = matches!(relation, Field::Wrong | Field::Given("link"));
+        if is_hidden && !is_link && offer.is_absent() {
+            self.report(Code::SourceOfferMissing, "license/sourceOfferUrl", []);
+        }
+        let stated = license.then(|license| license.text("class"));
+        let spdx = license.then(|license| license.text("spdx")).given();
+        let class = spdx
+            .zip(self.facts.license_class)
+            .and_then(|(spdx, class)| class(spdx));
+        if let (Field::Given("green"), Some(class)) = (stated, class)
+            && class != "green"
+        {
+            let params = [("class", class.into())];
+            self.report(Code::LicenseDeclaredMismatch, "license/class", params);
+        }
+    }
+
+    fn primary_component(&mut self) {
+        let path = "domains/primaryComponent";
+        let name = self
+            .spec
+            .block("domains")
+            .then(|domains| domains.text("primaryComponent"));
+        match name {
+            Field::Absent if self.webs > 1 => {
+                let params = [("count", self.webs.into())];
+                self.report(Code::PrimaryComponentInvalid, path, params);
+            }
+            Field::Given(name) if self.complete => {
+                let component = self.components.get(name).copied();
+                if component.and_then(role_of) != Some("web") {
+                    self.report(Code::PrimaryComponentInvalid, path, []);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The names of one list. `taken` has names that other entries take without writing them.
+    fn names(&mut self, list: &str, taken: &BTreeMap<String, String>) {
+        let mut first: BTreeMap<&str, String> = BTreeMap::new();
+        for (at, entry) in self.spec.blocks(list) {
+            let Field::Given(name) = entry.text("name") else {
+                continue;
+            };
+            let path = format!("{list}/{at}/name");
+            if let Some(other) = taken.get(name).or_else(|| first.get(name)) {
+                let other = other.as_str().into();
+                self.report(Code::DuplicateName, &path, [("other", other)]);
+            }
+            first.entry(name).or_insert(format!("/spec/{path}"));
+        }
+    }
+
+    fn setting(&mut self, entry: Block<'a>, path: &str, settings: &BTreeMap<&str, Block<'a>>) {
+        let found: Vec<&str> = SOURCES
+            .into_iter()
+            .filter(|source| entry.has(source))
+            .collect();
+        if found.len() != 1 {
+            let params = [("allowed", SOURCES.join(", ").into())];
+            self.report(Code::EnvSourceCount, path, params);
+            if let (false, Some(issue)) = (found.is_empty(), self.issues.last_mut()) {
+                issue.params.insert("found", found.join(", ").into());
+            }
+        }
+        let name = entry.text("name").given().unwrap_or_default();
+        if name.starts_with(RESERVED_PREFIX) {
+            let params = [("prefix", RESERVED_PREFIX.into())];
+            self.report(Code::ReservedEnvName, &format!("{path}/name"), params);
+        }
+        let secret = entry.flag("secret");
+        if secret == Field::Given(true) && entry.text("value").given().is_some() {
+            self.report(Code::LiteralSecretValue, &format!("{path}/value"), []);
+        }
+        if secret == Field::Given(false) && entry.has("generate") {
+            self.report(Code::GeneratedNotSecret, &format!("{path}/secret"), []);
+        }
+        let example = entry.block("prompt").then(|prompt| prompt.text("example"));
+        let example = example.given().unwrap_or_default();
+        if !example.is_empty() && self.looks_secret(example) {
+            let path = format!("{path}/prompt/example");
+            self.report(Code::PromptExampleSecret, &path, []);
+        }
+        let generate = entry.block("generate");
+        if generate.then(|generate| generate.text("kind")) == Field::Given("keypair")
+            && let Field::Given(pair) = generate.then(|generate| generate.block("keypair"))
+        {
+            self.keypair(name, pair, &format!("{path}/generate/keypair"), settings);
+        }
+    }
+
+    fn keypair(
+        &mut self,
+        name: &str,
+        pair: Block<'a>,
+        path: &str,
+        settings: &BTreeMap<&str, Block<'a>>,
+    ) {
+        let (format, password) = (pair.text("format"), pair.text("passwordEnv"));
+        let kind = pair.text("type").given();
+        if format == Field::Given("base64url-raw")
+            && kind.is_some_and(|kind| !["ed25519", "ec-p256"].contains(&kind))
+        {
+            self.report(
+                Code::KeypairFormatUnsupported,
+                &format!("{path}/format"),
+                [],
+            );
+        }
+        let wrong = match (format, password) {
+            (Field::Wrong, _) | (_, Field::Wrong) => None,
+            (Field::Given("pkcs12"), Field::Absent) => Some("missing"),
+            (Field::Given("pkcs12"), Field::Given(other)) if other == name => Some("itself"),
+            (Field::Given("pkcs12"), Field::Given(other)) => match settings.get(other) {
+                Some(password) => fault_of_password(*password),
+                None => self.knows_every_setting().then_some("unknown_name"),
+            },
+            (_, Field::Given(_)) => Some("other_format"),
+            (_, Field::Absent) => None,
+        };
+        if let Some(reason) = wrong {
+            let path = format!("{path}/passwordEnv");
+            let params = [("reason", reason.into())];
+            self.report(Code::KeypairPasswordInvalid, &path, params);
+        }
+    }
+
+    fn knows_every_setting(&self) -> bool {
+        let all = self.spec.list("env").given().unwrap_or_default();
+        let named = self.spec.blocks("env");
+        all.len()
+            == named
+                .filter_map(|(_, entry)| entry.text("name").given())
+                .count()
+    }
+
+    fn call(&mut self, entry: Block<'_>, path: &str, is_smoke: bool) {
+        let place = format!("{path}/component");
+        let has_http = entry.block("http").given().is_some();
+        let expected = if is_smoke {
+            "a component with the role `web`"
+        } else {
+            "a component"
+        };
+        match entry.text("component") {
+            Field::Given(name) => {
+                let component = self.components.get(name).copied();
+                let is_worker = component.and_then(role_of) == Some("worker");
+                if component.is_none() && self.complete || is_worker && is_smoke {
+                    let params = [("expected", expected.into())];
+                    self.report(Code::ComponentRefUnknown, &place, params);
+                } else if is_worker && has_http {
+                    self.report(Code::HttpJobRequiresWebComponent, &place, []);
+                }
+            }
+            Field::Absent if has_http && !is_smoke => {
+                if self.runs_containers && self.complete && self.webs == 0 {
+                    self.report(Code::HttpJobRequiresWebComponent, &place, []);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn lists(&mut self) {
+        let nothing = BTreeMap::new();
+        for list in ["components", "jobs", "cron", "smoke", "checks"] {
+            self.names(list, &nothing);
+        }
+        let mut public = BTreeMap::new();
+        for (at, entry) in self.spec.blocks("env") {
+            let kind = entry.block("generate").then(|made| made.text("kind"));
+            if let (Field::Given("keypair"), Field::Given(name)) = (kind, entry.text("name")) {
+                let path = format!("/spec/env/{at}/name");
+                public.entry(format!("{name}_PUBLIC")).or_insert(path);
+            }
+        }
+        self.names("env", &public);
+        let settings = by_name(self.spec, "env");
+        for (at, entry) in self.spec.blocks("env") {
+            self.setting(entry, &format!("env/{at}"), &settings);
+        }
+        for list in ["jobs", "cron", "smoke"] {
+            for (at, entry) in self.spec.blocks(list) {
+                let path = format!("{list}/{at}");
+                self.call(entry, &path, list == "smoke");
+                if list != "smoke" {
+                    self.exactly_one(["command", "http"], entry, &path);
+                }
+            }
+        }
+        for (at, check) in self.spec.blocks("checks") {
+            if check.flag("required") == Field::Given(false) {
+                self.report(Code::AdvisoryCheck, &format!("checks/{at}/required"), []);
+            }
+        }
+    }
+
+    fn schedules(&mut self) {
+        for (at, entry) in self.spec.blocks("cron") {
+            let schedule = entry.text("schedule").given().map(judge_schedule);
+            if schedule == Some(Schedule::Invalid) {
+                self.report(Code::CronInvalid, &format!("cron/{at}/schedule"), []);
+            }
+        }
+        let sync = self.spec.block("upstreamSync");
+        let sync = sync.then(|sync| sync.text("schedule")).given();
+        let code = match sync.map(judge_schedule) {
+            Some(Schedule::Invalid) => Code::CronInvalid,
+            Some(Schedule::Frequent) => Code::ScheduleTooFrequent,
+            Some(Schedule::Hourly) | None => return,
+        };
+        self.report(code, "upstreamSync/schedule", []);
+    }
+
+    fn buckets(&mut self) {
+        let storage = self.spec.block("dependencies");
+        let storage = storage.then(|all| all.block("objectStorage"));
+        let buckets = storage.then(|storage| storage.list("buckets"));
+        let public = storage.then(|storage| storage.list("publicBuckets"));
+        let (Field::Given(buckets), Field::Given(public)) = (buckets, public) else {
+            return;
+        };
+        let declared: BTreeSet<&str> = buckets.iter().filter_map(Value::as_str).collect();
+        if buckets.contains(&Value::Null) {
+            return;
+        }
+        for (at, bucket) in public.iter().enumerate() {
+            if bucket.as_str().is_some_and(|name| !declared.contains(name)) {
+                let path = format!("dependencies/objectStorage/publicBuckets/{at}");
+                self.report(Code::PublicBucketUndeclared, &path, []);
+            }
+        }
+    }
+}
+
+/// What is wrong with the setting that has the password of a pair of keys.
+fn fault_of_password(password: Block<'_>) -> Option<&'static str> {
+    match password.block("generate") {
+        Field::Absent => match password.flag("secret") {
+            Field::Wrong => None,
+            Field::Given(true) => Some("not_generated"),
+            Field::Absent | Field::Given(false) => Some("not_secret"),
+        },
+        Field::Wrong => None,
+        Field::Given(made) => {
+            let kind = made.text("kind").given()?;
+            (!["base64", "hex", "chars"].contains(&kind)).then_some("not_generated")
+        }
+    }
+}
+
+/// Check the rules between the fields of an app. The issues are not sorted.
+pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) -> Vec<AppIssue> {
+    let listed = spec.list("components");
+    let known = |entry: &Value| {
+        Block::of(entry)
+            .is_some_and(|entry| entry.text("name").given().is_some() && role_of(entry).is_some())
+    };
+    let webs = spec.blocks("components");
+    let webs = webs
+        .filter(|(_, entry)| role_of(*entry) == Some("web"))
+        .count();
+    let form = spec.block("runtime").then(|runtime| runtime.text("form"));
+    let mut rules = Rules {
+        spec,
+        version,
+        facts,
+        issues: Vec::new(),
+        components: by_name(spec, "components"),
+        complete: listed != Field::Wrong && listed.given().unwrap_or_default().iter().all(known),
+        webs: u32::try_from(webs).unwrap_or(u32::MAX),
+        runs_containers: matches!(form, Field::Absent | Field::Given("container")),
+    };
+    for (at, entry) in spec.blocks("components") {
+        rules.component(entry, &format!("components/{at}"));
+    }
+    rules.build();
+    rules.origin();
+    rules.primary_component();
+    rules.lists();
+    rules.schedules();
+    rules.buckets();
+    rules.issues
+}
