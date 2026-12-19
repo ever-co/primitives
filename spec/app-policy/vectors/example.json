@@ -1,0 +1,44 @@
+{
+  "protocol": 1,
+  "gateway": "gtw_home",
+  "version": 412,
+  "localSeen": {
+    "number": 17,
+    "id": "lch_4f1c"
+  },
+  "issuedAt": "2026-12-01T12:00:00Z",
+  "staleAfter": "PT24H",
+  "refuseAfter": "P30D",
+  "workspace": "wks_north",
+  "owner": "cp_main",
+  "apps": [
+    {"id": "app_notes", "environment": "production", "host": "notes.example.com", "route": {"service": "http://notes:8080"}, "access": {"default": "members", "publicRoutes": [{"path": "/share/*"}, {"path": "/hooks/pay", "methods": ["POST"], "tokenOnly": true}], "roles": ["editor", "viewer"], "foreignOrigins": ["https://www.example.org"], "frameable": ["https://www.example.org"], "resourcePolicy": "cross-origin", "cors": "gateway", "adminsMayOpen": true}, "signIn": {"mode": "headers", "headers": {"user": "X-User", "email": "X-Mail", "name": "X-Name", "roles": "X-Roles"}}, "grants": [{"subject": "grp_editors", "role": "editor"}, {"subject": "per_dora", "role": "viewer", "until": "2026-12-31T00:00:00Z"}, {"subject": "source:src_corp", "role": "viewer", "mailDomain": "example.com"}, {"subject": "agt_helper", "role": "editor"}, {"subject": "svc_backup", "role": "user"}, {"subject": "app:app_shop", "role": "user"}], "closedPaths": ["/events/in"], "checkPaths": ["/health"], "state": "ready", "services": {"ai": {}, "connections": [], "tools": []}},
+    {"id": "app_notes", "environment": "preview-7", "host": "notes-7.example.com", "route": {"port": 4107}, "access": {"default": "invited", "publicRoutes": [], "roles": ["editor", "viewer"]}, "grants": [{"subject": "grp_editors", "role": "admin"}], "mode": "readOnly", "until": "2026-12-31T00:00:00Z"},
+    {"id": "app_shop", "environment": "production", "host": "shop.example.com", "route": {"inner": "shop.internal.example.com"}, "access": {"default": "invited", "publicRoutes": [], "roles": ["seller"], "adminsMayOpen": false}, "grants": [{"subject": "grp_sellers", "role": "seller"}, {"subject": "members", "role": "user"}], "mode": "readOnly"},
+    {"id": "app_shop", "environment": "preview-7", "host": "shop-7.example.com", "route": {"port": 4207}, "access": {"default": "invited", "publicRoutes": [], "roles": []}, "grants": []},
+    {"id": "app_site", "environment": "production", "host": "www.example.com", "route": {"binding": "SITE"}, "access": {"default": "public", "publicRoutes": [], "roles": []}, "grants": [{"subject": "app:app_gone", "role": "user"}], "state": "deploying"},
+    {"id": "app_wall", "environment": "production", "host": "wall.example.com", "route": {"binding": "WALL"}, "access": {"default": "signed-in", "publicRoutes": [], "roles": ["writer"]}, "grants": [{"subject": "source:src_corp", "role": "writer"}]}
+  ],
+  "people": [
+    {"id": "per_ada", "status": "active", "groups": ["admins", "members"]},
+    {"id": "per_ben", "status": "active", "groups": ["members", "grp_editors"]},
+    {"id": "per_cleo", "status": "paused", "groups": ["admins", "members", "grp_editors"]},
+    {"id": "per_dora", "status": "active", "groups": []},
+    {"id": "per_eli", "status": "active", "groups": ["admins", "grp_sellers"]}
+  ],
+  "groups": [
+    {"id": "grp_editors", "name": "Éditeurs", "claim": "editors"},
+    {"id": "grp_sellers", "name": "Sellers"}
+  ],
+  "signIn": {
+    "lifetimes": {
+      "home": "P14D",
+      "app": "PT12H",
+      "admin": "PT8H",
+      "fresh": "PT5M"
+    },
+    "secondFactor": "everyone",
+    "failClosed": true
+  },
+  "limits": {}
+}
