@@ -102,6 +102,9 @@ export async function readManifest(digest: string, manifest: Uint8Array): Promis
 
 /** Bind the packages of one app that were built in several forms, in the order of preference. */
 export async function writeIndex(packages: readonly PackageHead[]): Promise<IndexWritten> {
+  const manifests = packages.map(({ digest, size, config }) =>
+    ({ mediaType: manifestType, digest, size, annotations: { [formKey]: config.form } }));
+  const value = { schemaVersion: 2, mediaType: indexType, manifests };
   const forms = packages.map(({ config }) => config.form);
   const same = (['commit', 'name', 'spec', 'version'] as const)
     .filter(key => packages.some(({ config }) => config[key] !== packages[0]!.config[key]));
@@ -109,11 +112,10 @@ export async function writeIndex(packages: readonly PackageHead[]): Promise<Inde
     ...(packages.length ? [] : [issue('part_missing', 'index')]),
     ...same.map(key => issue('not_one_app', key)),
     ...forms.filter((form, at) => forms.indexOf(form) !== at).map(form => issue('form_twice', form)),
+    ...(packages.length && !isIndex(value) ? [issue('json_form', 'index')] : []),
   ];
   if (issues.length) return Object.freeze({ ok: false, issues: Object.freeze(issues) });
-  const manifests = packages.map(({ digest, size, config }) =>
-    ({ mediaType: manifestType, digest, size, annotations: { [formKey]: config.form } }));
-  const index = writeSortedJson({ schemaVersion: 2, mediaType: indexType, manifests })!;
+  const index = writeSortedJson(value)!;
   return Object.freeze({ ok: true, digest: await digestOf(index), index });
 }
 

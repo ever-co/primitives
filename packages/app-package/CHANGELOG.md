@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+Add whole packages: a writer that gives the same manifest and digest for the same files, and a reader that checks every byte and every field of the configuration against the digest.
+
 ## 0.2.0
 
-Add whole packages: a configuration that describes the app and each of its files, a manifest that names all parts by digest, and an index over several forms of one app.
+Add the media types of static files, a reader for the manifest of a package, and an index over several forms of one app.
 
 ## 0.1.0
 

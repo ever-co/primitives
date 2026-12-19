@@ -17,7 +17,7 @@ The examples write bytes as a list: a text stands for its UTF-8 bytes, a number 
 | `migrations` | `application/vnd.ever.app.migrations.v1.tar` | An archive of migrations |
 | `tools` | `application/vnd.ever.app.tools.v1+json` | A list of tools in sorted JSON |
 
-`config` and `spec` are always there. The parts stand in this order, each at most once, and the manifest has no other field than `schemaVersion`, `mediaType`, `config` and `layers`. Manifest, configuration and index are sorted JSON. A digest is written as `sha256:` and 64 digits in lower case.
+`config` and `spec` are always there. The parts stand in this order, each at most once, and the manifest has no other field than `schemaVersion`, `mediaType`, `config` and `layers`. A part has `mediaType`, `digest` and `size` and nothing else. Manifest, configuration and index are sorted JSON. A digest is written as `sha256:` and 64 digits in lower case. A reader compares the digest first. The [examples of manifests and indexes](vectors/index.json) show what it refuses.
 
 ### Configuration
 
@@ -37,7 +37,7 @@ The examples write bytes as a list: a text stands for its UTF-8 bytes, a number 
 
 A `worker` needs code and has no image. A `static` app needs static files and has neither code nor an image. A `container` needs an image and has neither code nor static files. An optional field without content is left out, and an unknown one is refused. The configuration holds no time and no name of a packer, a person or a computer.
 
-The media type of a static file follows from the ending of its path, as listed in the examples. Any other ending gives `application/octet-stream`. A reader accepts other types too, so that a later list does not shut out old readers.
+The media type of a static file follows from the ending of its path, as listed in the [examples](vectors/index.json). Any other ending gives `application/octet-stream`. A reader accepts other types too, so that a later list does not shut out old readers.
 
 ### Migrations
 
@@ -47,7 +47,7 @@ A migration is `contract` if it takes something away that the release before may
 
 ### Index
 
-The packages of one app in several forms are bound by an OCI image index, in the order of preference. The annotation `co.ever.app.form` names the form of each package. Each form is there at most once. All packages have the same `name`, `version`, `commit` and `spec`.
+The packages of one app in several forms are bound by an OCI image index, in the order of preference. The annotation `co.ever.app.form` names the form of each package. Each form is there at most once. All packages have the same `name`, `version`, `commit` and `spec` in their configuration.
 
 ## Archive
 
@@ -90,9 +90,9 @@ The code of an issue is `path_too_long`, `not_ascii`, `migration_mark` or, for e
 | `not_a_file` | An entry of an archive has another type. |
 | `not_as_stated` | The number of files or bytes, a digest or a listed file is another one than stated. |
 | `archive_form` | Anything else in an archive is not in its one form. |
-| `json_form` | A JSON part is not in its one form or has other fields. |
+| `json_form` | A JSON part is not in its one form or has other fields, or an entry of an index has no well-formed digest or size. |
 | `value_form` | A value of the configuration is not allowed. |
-| `part_missing` | A part that the form needs, a part that was not fetched, or the file of a mark is not there. |
+| `part_missing` | A part that the form needs, a part that was not fetched, or the file of a mark is not there, or an index has no package. |
 | `part_forbidden` | The form cannot have this part. |
 | `migration_path` | The path of a migration does not start with the name of a need. |
 | `migration_mark` | The first line of a migration has a mark that is not known, a mark stands further down, or it contradicts the configuration. |

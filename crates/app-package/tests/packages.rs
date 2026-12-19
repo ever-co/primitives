@@ -71,8 +71,6 @@ struct Vectors {
     written: Vec<Written>,
     read: Vec<Read>,
     bound: Vec<Bound>,
-    listed: Vec<Listed>,
-    types: Vec<(String, String)>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -137,23 +135,6 @@ struct Bound {
     index: Option<String>,
     issues: Option<Vec<Issue>>,
 }
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Entry {
-    form: PackageForm,
-    digest: String,
-    size: usize,
-}
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Listed {
-    note: String,
-    index: String,
-    digest: Option<String>,
-    packages: Option<Vec<Entry>>,
-    issue: Option<Issue>,
-}
-
 fn vectors() -> Result<Vectors, Failure> {
     let text = include_str!("../../../spec/app-package/vectors/packages.json");
     Ok(serde_json::from_str(text)?)
@@ -288,8 +269,8 @@ fn packages_are_read_without_trust() -> Result<(), Failure> {
 
 #[test]
 fn indexes() -> Result<(), Failure> {
-    let Vectors { bound, listed, .. } = vectors()?;
-    assert_eq!((bound.len(), listed.len()), (6, 13));
+    let bound = vectors()?.bound;
+    assert_eq!(bound.len(), 6);
     for row in bound {
         let mut heads = Vec::new();
         for input in &row.packages {
@@ -305,32 +286,6 @@ fn indexes() -> Result<(), Failure> {
             }
             Err(found) => assert_eq!(Some(issues(found)), row.issues, "{}", row.note),
         }
-    }
-    for row in listed {
-        let index = row.index.as_bytes();
-        let digest = row.digest.unwrap_or_else(|| digest_of(index));
-        match read_index(&digest, index) {
-            Ok(found) => {
-                let expected = row.packages.unwrap_or_default().into_iter();
-                let expected = expected.map(|entry| IndexEntry {
-                    form: entry.form,
-                    digest: entry.digest,
-                    size: entry.size,
-                });
-                assert_eq!(found, expected.collect::<Vec<_>>(), "{}", row.note);
-            }
-            Err(found) => assert_eq!(Some(found.into()), row.issue, "{}", row.note),
-        }
-    }
-    Ok(())
-}
-
-#[test]
-fn media_types() -> Result<(), Failure> {
-    let rows = vectors()?.types;
-    assert_eq!(rows.len(), 64);
-    for (path, media_type) in rows {
-        assert_eq!(media_type_of(&path), media_type, "{path}");
     }
     Ok(())
 }

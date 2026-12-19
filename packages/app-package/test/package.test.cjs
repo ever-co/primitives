@@ -2,10 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 const { createHash } = require('node:crypto');
-const {
-  mediaTypeOf, readIndex, readManifest, readPackage, writeIndex, writePackage, writeSortedJson,
-} = require('../dist/index.cjs');
-const { bound, listed, read, types, written } = require('../../../spec/app-package/vectors/packages.json');
+const { readIndex, readManifest, readPackage, writeIndex, writePackage, writeSortedJson } = require('../dist/index.cjs');
+const { bound, read, written } = require('../../../spec/app-package/vectors/packages.json');
 
 // Vectors write bytes as text, runs of zero bytes as a number, and the rest in hexadecimal digits.
 const bytes = chunk => {
@@ -71,15 +69,6 @@ test.each(bound)('index: $note', async ({ packages, digest, index, issues }) => 
   expect(await readIndex(digest, result.index)).toEqual({
     ok: true, packages: heads.map(head => ({ form: head.config.form, digest: head.digest, size: head.size })),
   });
-});
-
-test.each(listed)('read an index: $note', async ({ index, digest, packages, issue }) => {
-  const data = text(index);
-  expect(await readIndex(digest ?? digestOf(data), data)).toEqual(issue ? { ok: false, issue } : { ok: true, packages });
-});
-
-test.each(types)('media type of %s', (path, type) => {
-  expect(mediaTypeOf(path)).toBe(type);
 });
 
 test('a reason with half of a character has no place in a configuration', async () => {
