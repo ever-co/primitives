@@ -19,4 +19,28 @@ assert!(route_path("/share/%2e%2e/admin", "GET", &rules).is_err());
 
 Take the host from the connection, never from a forwarding header of a client. Decide on the returned path and forward that path with the unchanged query. Answer a `Gateway` path yourself and a `Closed` path as if nothing were there. A `Private` path needs a session, a `Public` one does not. `token_only` marks a public route whose callers the app checks itself.
 
+## Headers, cookies and the caller
+
+```rust
+use ever_app_route::{
+    CookieProfile, HeaderRules, Peer, TrustedEntry, caller_address, filter_request_headers, split_cookies,
+};
+# fn example() -> Result<(), ever_app_route::BadCookie> {
+let cookies = split_cookies(&["theme=dark; __Host-ever_app=s1"], CookieProfile::Web)?;
+assert_eq!((cookies.app, cookies.forward.as_deref()), (Some("s1"), Some("theme=dark")));
+
+let fields = [("Accept", "*/*"), ("X-Ever-Identity", "forged"), ("Remote_User", "admin")];
+let rules = HeaderRules { refused_names: &["Remote-User"], upgrade: false };
+assert_eq!(filter_request_headers(&fields, &rules), [&fields[0]]);
+
+let entry = TrustedEntry { ranges: &["10.0.0.0/8"], local_socket: false };
+let caller = caller_address(Peer::Address("10.0.0.2"), &["192.0.2.1, 203.0.113.9"], &entry);
+assert_eq!(caller.map(|address| address.to_string()).as_deref(), Some("203.0.113.9"));
+# Ok(())
+# }
+# example().unwrap();
+```
+
+Read the caller and the authorization first, filter the fields, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`. Verify the token of `Authorization::Gateway` and answer 401 to `Misplaced`. Pass each `Set-Cookie` of an answer through `filter_set_cookie`. Use `local_socket` only when nothing but the entry can open the socket.
+
 Give hosts and paths as text. A request head that is not ASCII is refused by every function.

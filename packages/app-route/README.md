@@ -28,4 +28,31 @@ A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers
 
 `normalizeReturnPath` checks the place to return to after a sign-in, so that a link cannot lead to another host.
 
+## Headers, cookies and the caller
+
+```ts
+import {
+  callerAddress, filterRequestHeaders, filterSetCookie, readAuthorization, splitCookies, type HeaderField,
+} from '@ever-co/app-route';
+
+function forward(fields: HeaderField[], cookies: string[], peer: string, forwardedFor: string[]) {
+  const session = splitCookies(cookies);
+  if (!session.ok) return session.code;
+  const caller = callerAddress(peer, forwardedFor, { ranges: ['10.0.0.0/8'] });
+  const kept = filterRequestHeaders(fields, { refusedNames: ['Remote-User'] })
+    .filter(([name]) => name.toLowerCase() !== 'cookie');
+  if (session.forward !== null) kept.push(['Cookie', session.forward]);
+  if (caller !== null) kept.push(['X-Forwarded-For', caller]);
+  return { session: session.app, kept };
+}
+```
+
+`filterRequestHeaders` drops every field that an app could take for a word of its gateway, the fields of one connection and those named in `Connection`. Name the fields the app trusts and those that steer your hosting platform in `refusedNames`. Read the address of the caller and the authorization first, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`.
+
+`readAuthorization` finds tokens of the gateway, which start with `evg_`. Verify the given token. Answer 401 when the owner is the gateway and the token is null.
+
+`splitCookies` takes the cookies of the gateway out of the request and refuses a doubled one with `bad_cookie`. Pass each `Set-Cookie` of an answer through `filterSetCookie`.
+
+`callerAddress` believes a forwarding header only from an entry that you name. Check its ranges with `isAddressRange` when they are configured. Use `localSocket` only when nothing but the entry can open the socket.
+
 See the [rules and examples](https://github.com/ever-co/primitives/tree/develop/spec/app-route).

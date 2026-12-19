@@ -31,3 +31,28 @@ A return path has the same rules for its path and may have a query. Its normal f
 6. Every other path is private.
 
 A public route must itself be in normal form, without an escaped slash and without another `*`. It may not be `/`, `/*` or anything at or below `/.ever`. Such a route matches nothing.
+
+## Headers
+
+[Fields](vectors/headers.json) of an outside request are kept or removed. `kept` lists the positions that remain, in their order.
+
+1. Names are compared without letter case and with `_` read as `-`, because some servers give an app both under one key. A name with any character other than letters, digits and `-` is removed, so a name with `_` never passes.
+2. Removed are all names that start with `X-Ever-`, except the signed fields between apps: `X-Ever-Client-IP`, `X-Ever-Timestamp`, `X-Ever-Signature`, `X-Ever-Signature-256`, `X-Ever-Delivery`, `X-Ever-Token`, `X-Ever-Email-Signature` and names that start with `X-Ever-Works-`.
+3. Removed are `Forwarded`, `X-Real-IP`, all names that start with `X-Forwarded-`, and `X-Original-URL` and `X-Rewrite-URL`, from which some frameworks take another path than the one decided on.
+4. Removed are the names that the caller of the function refuses: those the app trusts from its gateway and those that steer the hosting platform.
+5. Removed are the fields named in `Connection`, then `Connection` itself, `Keep-Alive`, `Proxy-Connection`, `Proxy-Authorization` and `Transfer-Encoding`. `Upgrade` stays only for an accepted upgrade.
+6. A token of the gateway starts with `evg_`. An `Authorization` value that holds one is removed, also when it stands in another scheme or inside a basic sign-in. Only `Bearer` followed by the token alone is a form to verify. Inside a longer token the prefix has no meaning.
+
+## Cookies
+
+[Cookies](vectors/cookies.json) of the gateway are `__Host-ever_app`, `__Host-ever_home` and `__Host-ever_state`. A gateway on plain HTTP on one computer uses `ever_app_local`, `ever_home_local` and `ever_state_local`. Each profile reads only its own names.
+
+1. A request with two cookies of one such name is refused with `bad_cookie`, in one header or in several, with equal values or different ones.
+2. The app gets all cookies except those names and any name that starts with `__Host-ever_` or `__Secure-ever_` in any letter case.
+3. A `Set-Cookie` of the app with such a name is dropped, also when the name is empty and the value starts like one. From every other one the `Domain` attribute is removed.
+
+## Address of the caller
+
+[Addresses](vectors/addresses.json) come from the peer of the connection. When the peer lies in a named range, the last address of the last `X-Forwarded-For` counts instead. If that is no address, the peer counts. A header from any other peer changes nothing.
+
+An IPv4 address in its mapped form is written as IPv4. A long address is written in its short form in lower case, without a zone. A range covers one family only. A range of length zero, or any other that covers all of IPv4, is invalid and ignored. A port after the address and brackets around a long address are accepted.

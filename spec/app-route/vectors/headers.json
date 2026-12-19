@@ -1,0 +1,97 @@
+{
+  "authorization": [
+    { "value": "Bearer evg_abc123", "owner": "gateway", "token": "evg_abc123" },
+    { "value": "bearer  evg_a.b-c_d~e+f/g==", "owner": "gateway", "token": "evg_a.b-c_d~e+f/g==" },
+    { "note": "scheme in mixed case", "value": "BEARER evg_x", "owner": "gateway", "token": "evg_x" },
+    { "note": "prefix without a token", "value": "Bearer evg_", "owner": "gateway", "token": null },
+    { "note": "character that no token has", "value": "Bearer evg_a,b", "owner": "gateway", "token": null },
+    { "note": "token without a scheme", "value": "evg_abc", "owner": "gateway", "token": null },
+    { "note": "another scheme", "value": "Token token=\"evg_abc\"", "owner": "gateway", "token": null },
+    { "note": "password of a basic sign-in, person:evg_abc", "value": "Basic cGVyc29uOmV2Z19hYmM=", "owner": "gateway", "token": null },
+    { "note": "name of a basic sign-in, evg_abc:", "value": "basic ZXZnX2FiYzo=", "owner": "gateway", "token": null },
+    { "note": "two values in one header", "value": "Bearer app-token, Bearer evg_abc", "owner": "gateway", "token": null },
+    { "note": "token of the app", "value": "Bearer app-token", "owner": "app", "token": null },
+    { "note": "the prefix inside a longer token", "value": "Bearer abc.evg_abc", "owner": "app", "token": null },
+    { "note": "the prefix in other letter case", "value": "Bearer EVG_abc", "owner": "app", "token": null },
+    { "note": "only a similar prefix", "value": "Bearer evga_abc", "owner": "app", "token": null },
+    { "note": "basic sign-in of the app, person:word", "value": "Basic cGVyc29uOndvcmQ=", "owner": "app", "token": null },
+    { "note": "basic sign-in with an inner prefix, person:xevg_abc", "value": "Basic cGVyc29uOnhldmdfYWJj", "owner": "app", "token": null },
+    { "note": "basic sign-in without content", "value": "Basic ???", "owner": "app", "token": null },
+    { "note": "empty", "value": "", "owner": "app", "token": null }
+  ],
+  "filters": [
+    {
+      "note": "ordinary fields pass in their order",
+      "fields": [["Accept", "*/*"], ["User-Agent", "a"], ["accept-language", "en"], ["X-Custom-1", ""], ["Accept", "text/html"]],
+      "kept": [0, 1, 2, 3, 4]
+    },
+    {
+      "note": "identity and routing fields of the gateway",
+      "fields": [["X-Ever-Identity", "a"], ["x-ever-request-id", "a"], ["X-EVER-ACCOUNT", "a"], ["X-Ever-Route", "a"], ["X-Ever-Gateway-Version", "a"], ["X-Ever-Gateway-", "a"], ["X-Ever-Anything", "a"], ["X-Ever-", "a"], ["X-Ever", "a"], ["X-Everything", "a"]],
+      "kept": [8, 9]
+    },
+    {
+      "note": "signed fields between apps",
+      "fields": [["X-Ever-Client-IP", "a"], ["X-Ever-Timestamp", "a"], ["X-Ever-Signature", "a"], ["X-Ever-Signature-256", "a"], ["X-Ever-Delivery", "a"], ["X-Ever-Token", "a"], ["X-Ever-Email-Signature", "a"], ["X-Ever-Works-Event", "a"], ["X-Ever-Works-", "a"], ["X-Ever-Works", "a"], ["X-Ever-Signature-512", "a"]],
+      "kept": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    {
+      "note": "forwarding fields",
+      "fields": [["Forwarded", "for=192.0.2.1"], ["X-Forwarded-For", "192.0.2.1"], ["x-forwarded-host", "a"], ["X-Forwarded-Proto", "a"], ["X-Forwarded-Anything", "a"], ["X-Real-IP", "192.0.2.1"], ["X-Forwardedness", "a"]],
+      "kept": [6]
+    },
+    {
+      "note": "fields from which some frameworks take another path",
+      "fields": [["X-Original-URL", "/admin"], ["X-Rewrite-URL", "/admin"]],
+      "kept": []
+    },
+    {
+      "note": "an underscore is read as a hyphen, and such a name never passes",
+      "fields": [["X_Forwarded_For", "a"], ["X_Ever_Identity", "a"], ["X-Ever_Timestamp", "a"], ["Remote_User", "a"], ["my_header", "a"]],
+      "kept": []
+    },
+    {
+      "note": "names with another character",
+      "fields": [["X Custom", "a"], ["X-Custom:", "a"], ["X.Custom", "a"], ["", "a"], [":path", "/"], ["X-Cust\u00f6m", "a"], ["X-Custom\n", "a"]],
+      "kept": []
+    },
+    {
+      "note": "names that the app trusts from its gateway and names of the platform",
+      "refusedNames": ["Remote-User", "Remote_Email", "X-Platform-Version", "X-Ever-Token"],
+      "fields": [["remote-user", "a"], ["Remote-Email", "a"], ["REMOTE_USER", "a"], ["X-Platform-Version", "a"], ["X-Ever-Token", "a"], ["Remote-Name", "a"]],
+      "kept": [5]
+    },
+    {
+      "note": "fields named in Connection",
+      "fields": [["Connection", "close, X-Custom"], ["X-Custom", "a"], ["X-Other", "a"], ["connection", "x_third ,\tX-Ever-Timestamp"], ["X-Third", "a"], ["X-Ever-Timestamp", "a"], ["Close", "a"]],
+      "kept": [2]
+    },
+    {
+      "note": "naming an identity field in Connection changes nothing",
+      "fields": [["Connection", "X-Ever-Identity"], ["X-Ever-Identity", "a"], ["Accept", "a"]],
+      "kept": [2]
+    },
+    {
+      "note": "fields of one connection",
+      "fields": [["Keep-Alive", "timeout=5"], ["Proxy-Connection", "keep-alive"], ["Proxy-Authorization", "Basic YTpi"], ["Transfer-Encoding", "chunked"], ["TE", "trailers"], ["Content-Length", "3"]],
+      "kept": [4, 5]
+    },
+    {
+      "note": "upgrade that was not accepted",
+      "fields": [["Connection", "Upgrade"], ["Upgrade", "websocket"], ["Sec-WebSocket-Version", "13"]],
+      "kept": [2]
+    },
+    {
+      "note": "accepted upgrade",
+      "upgrade": true,
+      "fields": [["Connection", "keep-alive, Upgrade"], ["Upgrade", "websocket"], ["Sec-WebSocket-Version", "13"], ["X-Ever-Identity", "a"]],
+      "kept": [1, 2]
+    },
+    {
+      "note": "authorization of the app and of the gateway",
+      "fields": [["Authorization", "Bearer app-token"], ["authorization", "Bearer evg_abc"], ["Authorization", "Basic cGVyc29uOmV2Z19hYmM="], ["X-Authorization", "Bearer evg_abc"]],
+      "kept": [0, 3]
+    },
+    { "note": "no fields", "fields": [], "kept": [] }
+  ]
+}
