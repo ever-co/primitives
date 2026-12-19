@@ -145,7 +145,7 @@ export function configIssues(config: PackageConfig): PackageIssue[] {
     ...Object.entries(allowed).filter(([, fine]) => !fine).map(([key]) => issue('value_form', key)),
     ...needed.filter(part => config[part] === undefined).map(part => issue('part_missing', part)),
     ...foreign.filter(part => config[part] !== undefined).map(part => issue('part_forbidden', part)),
-    ...(migrations?.files ?? []).filter(({ path }) => !/^[^/]+\/./.test(path) || !isName(path.split('/')[0]!))
+    ...(migrations?.files ?? []).filter(({ path }) => !/^[^/]+\/./s.test(path) || !isName(path.split('/')[0]!))
       .map(({ path }) => issue('migration_path', 'migrations/' + path)),
   ];
 }

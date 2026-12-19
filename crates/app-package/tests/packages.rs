@@ -199,7 +199,7 @@ fn same_files(read: &[PackageFile<'_>], given: &[PackageFile<'_>]) -> bool {
 #[test]
 fn packages_are_written_and_read_back() -> Result<(), Failure> {
     let rows = vectors()?.written;
-    assert_eq!(rows.len(), 70);
+    assert_eq!(rows.len(), 78);
     for row in rows {
         let bytes = row.input.contents()?;
         let mut input = row.input.package(&bytes);
@@ -249,7 +249,7 @@ fn packages_are_written_and_read_back() -> Result<(), Failure> {
 #[test]
 fn packages_are_read_without_trust() -> Result<(), Failure> {
     let rows = vectors()?.read;
-    assert_eq!(rows.len(), 127);
+    assert_eq!(rows.len(), 129);
     for row in rows {
         let mut blobs = BTreeMap::new();
         for chunks in &row.blobs {

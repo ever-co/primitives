@@ -4,7 +4,7 @@
 
 Add whole packages: a writer that gives the same manifest and digest for the same files, and a reader that checks every byte and every field of the configuration against the digest.
 
-Archives with a path into `.git`, or its short name `git~1` on Windows, are refused as `path_reserved` now, by the writer and the reader.
+Archives with a path into `.git`, or its short name `git~1` on Windows, are refused as `path_reserved` now, by the writer and the reader. Control characters from U+0080 to U+009F in a path are refused as `path_form`.
 
 ## 0.2.0
 

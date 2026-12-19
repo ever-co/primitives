@@ -150,7 +150,7 @@ fn is_repository(segment: &str) -> bool {
 
 /// Check one path on its own. `None` means that it may stand in a package.
 pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
-    let spoiled = |c: char| c.is_ascii_control() || "\\<>:\"|?*".contains(c);
+    let spoiled = |c: char| c.is_control() || "\\<>:\"|?*".contains(c);
     if path.starts_with('/') {
         Some(PackageReason::PathAbsolute)
     } else if path.split('/').any(|segment| segment == "..") {

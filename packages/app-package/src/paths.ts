@@ -48,7 +48,7 @@ export interface PackageIssue {
   readonly path: string;
 }
 
-const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
+const spoiled = /[\0-\x1f\x7f-\x9f\\<>:"|?*]|\p{Surrogate}/u;
 const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
 /** The folder of Git itself. The second one is its short name on Windows. */
 const repository = /^(?:\.git|git~1)$/i;

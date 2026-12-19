@@ -65,13 +65,16 @@ function isSpec(bytes: Uint8Array): boolean {
   }
 }
 
-/** Find the line `-- ever: contract`. It counts only as the first line, so anywhere else it is a mistake. */
+/**
+ * Find the line `-- ever: contract`. It counts only as the first line and in this letter case, so anything else that
+ * starts like it is a mistake.
+ */
 function statedPhase({ bytes }: PackageFile): MigrationPhase | 'mistaken' | null {
   const start = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
   const lines = new TextDecoder('latin1').decode(bytes.subarray(start)).split('\n');
-  const at = lines.findIndex(line => /^[ \t]*--[ \t]*ever:/.test(line));
+  const at = lines.findIndex(line => /^[ \t]*--[ \t]*ever:/i.test(line));
   if (at < 0) return null;
-  const word = /ever:[ \t]*(contract|expand)[ \t\r]*$/.exec(lines[at]!)?.[1];
+  const word = /^[ \t]*--[ \t]*ever:[ \t]*(contract|expand)[ \t\r]*$/.exec(lines[at]!)?.[1];
   return at === 0 && word ? word as MigrationPhase : 'mistaken';
 }
 
@@ -107,6 +110,7 @@ export async function writePackage(input: PackageInput): Promise<PackageWritten>
       const { archive } = written;
       const back = readArchive(archive, { files: files[part].length, bytes: archive.length });
       if (back.ok) read[part] = back.files;
+      else issues.push(inside(part, back.issue));
       stored.set(part, archive);
     } else {
       issues.push(...written.issues.map(found => inside(part, found)));

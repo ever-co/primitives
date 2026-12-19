@@ -93,20 +93,23 @@ fn skip_blank(bytes: &[u8]) -> &[u8] {
     &bytes[start..]
 }
 
-/// Find the line `-- ever: contract`. It counts only as the first line, so anywhere else it is a
-/// mistake.
+/// Find the line `-- ever: contract`. It counts only as the first line and in this letter case, so
+/// anything else that starts like it is a mistake.
 fn stated_phase(bytes: &[u8]) -> Stated {
     let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
     for (at, line) in bytes.split(|&b| b == b'\n').enumerate() {
         let comment = skip_blank(line).strip_prefix(b"--").map(skip_blank);
-        let Some(word) = comment.and_then(|text| text.strip_prefix(b"ever:")) else {
+        let Some((mark, word)) = comment.and_then(|text| text.split_at_checked(5)) else {
             continue;
         };
+        if !mark.eq_ignore_ascii_case(b"ever:") {
+            continue;
+        }
         let word = skip_blank(word);
         let end = word.iter().rposition(|&b| !blank(b) && b != b'\r');
         return match &word[..end.map_or(0, |end| end + 1)] {
-            b"contract" if at == 0 => Stated::Phase(MigrationPhase::Contract),
-            b"expand" if at == 0 => Stated::Phase(MigrationPhase::Expand),
+            b"contract" if at == 0 && mark == b"ever:" => Stated::Phase(MigrationPhase::Contract),
+            b"expand" if at == 0 && mark == b"ever:" => Stated::Phase(MigrationPhase::Expand),
             _ => Stated::Mistaken,
         };
     }
