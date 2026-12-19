@@ -26,7 +26,7 @@ A reader refuses everything that is not exactly in this form. It is told how man
 | `path_absolute` | It starts with `/`. |
 | `path_outside` | It has a segment `..`. |
 | `path_form` | It is empty, has an empty segment or a segment that ends with a dot or a space, or it has a backslash, a control character or one of `< > : " \| ? *`. |
-| `path_reserved` | A segment is the name of a device on some system, such as `nul` or `com1`, in any letter case and with any ending. |
+| `path_reserved` | A segment is the name of a device on some system, in any letter case and with any ending: `con`, `prn`, `aux`, `nul`, `conin$`, `conout$`, and `com` or `lpt` with one digit from 1 to 9 or one of `¹ ² ³`. |
 | `path_too_long` | It has more than 255 bytes or cannot be split. |
 | `path_twice` | Another path is the same, differs only in letter case or Unicode form, or lies below it as if it were a folder. |
 
@@ -44,6 +44,6 @@ A writer gives all issues, sorted by path and then in the order of the paths tab
 
 [Values](vectors/json.json) are written in UTF-8 without any space between them. Keys stand in the order of their UTF-16 code units. Numbers and text are written as ECMAScript writes them. A list keeps its order.
 
-A number must be finite and not beyond 9,007,199,254,740,991 in either direction. A value may have at most 64 levels of lists and objects. Text with half of a surrogate pair is refused.
+A number must be finite, and no whole number may lie beyond 9,007,199,254,740,991 in either direction. A fraction such as 0.1 is allowed. A value may have at most 64 levels of lists and objects. Text with half of a surrogate pair is refused.
 
 A reader accepts a text only if writing its value again gives the same bytes. This refuses spare space, another order, a key that is there twice and a number or an escape in another notation.

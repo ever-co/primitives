@@ -102,7 +102,7 @@ fn is_device(segment: &str) -> bool {
             let mut rest = rest.chars();
             matches!(
                 (rest.next(), rest.next()),
-                (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+                (Some('1'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
             )
         })
     };

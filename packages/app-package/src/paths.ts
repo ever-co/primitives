@@ -31,7 +31,7 @@ export interface PackageIssue {
 }
 
 const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
-const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
+const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
 
 export function issue(reason: PackageReason, path = ''): PackageIssue {
   const code = reason === 'path_too_long' || reason === 'not_ascii' ? reason : 'package_unsafe';
