@@ -223,6 +223,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "ever-advisory-lock"
+version = "0.1.0"
+dependencies = [
+ "ever-concurrency",
+ "ever-errors",
+ "ever-idempotency",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-app-package"
 version = "0.3.1"
 dependencies = [
@@ -311,12 +321,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-lease"
+version = "0.1.0"
+dependencies = [
+ "ever-advisory-lock",
+ "ever-concurrency",
+ "ever-errors",
+ "ever-schedule",
+]
+
+[[package]]
+name = "ever-migration-ownership"
+version = "0.1.0"
+dependencies = [
+ "ever-errors",
+ "ever-mutation-budget",
+]
+
+[[package]]
 name = "ever-money"
 version = "0.1.1"
 dependencies = [
  "ever-errors",
  "num-bigint",
  "serde_json",
+]
+
+[[package]]
+name = "ever-mutation-budget"
+version = "0.1.0"
+dependencies = [
+ "ever-errors",
 ]
 
 [[package]]
