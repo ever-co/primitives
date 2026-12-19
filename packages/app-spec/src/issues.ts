@@ -24,7 +24,8 @@ export type AppIssueCode =
   | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown'
   | 'override_unknown_name' | 'environment_shows_secret'
   | 'target_excluded' | 'form_unavailable' | 'sql_engine_unavailable' | 'settled_engine_unavailable' | 'need_unavailable'
-  | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable';
+  | 'need_option_missing' | 'sqlite_one_copy' | 'sign_in_mode_unavailable' | 'limit_above_target' | 'service_unavailable'
+  | 'rights_waiting' | 'preview_rights_withheld';
 
 /** One thing to know about a document. It never repeats a value of the document. */
 export interface AppIssue {

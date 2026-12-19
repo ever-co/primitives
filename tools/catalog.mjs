@@ -60,7 +60,7 @@ function generateCatalogContent(packages) {
       const webhookMac = crate.name === 'ever-webhook-signature' && ['hmac', 'sha2'].includes(dep.name);
       const otp = crate.name === 'ever-otp' && ['ctutils', 'data-encoding', 'hmac', 'sha1', 'sha2', 'zeroize'].includes(dep.name);
       const logFilter = crate.name === 'ever-redaction' && ['serde_json', 'regex', 'unicode-normalization'].includes(dep.name);
-      const document = (crate.name === 'ever-app-spec' && ['serde_json', 'regex'].includes(dep.name))
+      const document = (crate.name === 'ever-app-spec' && ['serde_json', 'regex', 'sha2'].includes(dep.name))
         || (crate.name === 'ever-app-capability' && dep.name === 'serde_json');
       const urlParser = crate.name === 'ever-outbound-guard' && dep.name === 'url';
       const retry = crate.name === 'ever-idempotency' && ['serde_json', 'ryu-js', 'sha2', 'time', 'url'].includes(dep.name);

@@ -122,6 +122,13 @@ These rules hold in both versions, those of the next section only in version 2. 
 | `limit_above_target` | The app asks for more than the target allows. `wanted` and `offered` are whole numbers. |
 | `service_unavailable` | The target does not send mail, or does not receive it. A warning, because the app runs without. |
 
+Two more are for a product that runs a version with fewer [rights](#rights) than it asks for. Both are only information:
+
+| Code | Meaning |
+| --- | --- |
+| `rights_waiting` | The version asks for more than a person has agreed to, and runs with the old rights. |
+| `preview_rights_withheld` | A preview does not have some rights, because nobody vouches for its source. |
+
 A public route has the form that [app-route](../app-route/README.md) describes. The call of a job or a schedule may be below a public route, because it signs in with `authEnv`.
 
 ### Places
@@ -227,3 +234,54 @@ A schedule can run more than once in an hour when it names two or more minutes a
 ### Secrets
 
 A setting of `env` is a secret when it has `generate`, or when it has `secret` with anything but `false`. A reader must not look at `secret` alone, because a generated value is a secret without saying so. Every other setting that takes a secret has to say so itself, see `secret_reference_not_secret`. The [examples](vectors/documents.json) under `settings` show this.
+
+### Rights
+
+A right is something that the app asks for and a person gives. It has a `kind`, and where the table says so a `name` and `values`. `purposes` has what the author says about it, without texts of blanks only. [rights.json](rights.json) has the kinds in their order with an English sentence for each, and the [examples](vectors/rights.json) have a row for every rule.
+
+| Kind | The document says | `name` | `values` |
+| --- | --- | --- | --- |
+| `access` | `access.default`, or `members` without it | the level | |
+| `admins_may_open` | `access.adminsMayOpen` is not `false` | | |
+| `sign_in` | `access.signIn.mode` is not `identity` | the mode | |
+| `public_route`, `token_route` | An entry of `access.publicRoutes`. `token_route` is one with `tokenOnly` | the path | its methods, `GET` without a list. `GET` brings `HEAD` |
+| `public_files` | A need of the type `files` with `public: true`, or an entry of `dependencies.objectStorage.publicBuckets` | the need or the bucket | |
+| `foreign_origin`, `frame_origin` | An entry of `access.foreignOrigins` or `access.frameable` | the origin | |
+| `cross_origin` | `access.resourcePolicy` is `cross-origin` | | |
+| `app_cors` | `access.cors` is `app` | | |
+| `model` | An entry of `ai.classes` | the class | |
+| `connection`, `app_connection` | An entry of `connections`. `app_connection` is one with `as: app` | the other service | its scopes. An empty list is only the account |
+| `ability` | An entry of `desktop.abilities` | the ability | |
+| `host` | An entry of `needs[].hosts`. Without a purpose of its own it has the one of the need | the host | |
+| `browser` | A need of the type `browser`. It can open every page, so the list of hosts does not limit it | | |
+| `event` | An entry of `events.listens` | the event | |
+| `sends_mail` | `mail.sends` is `true`, or `dependencies.smtp` is there | | |
+| `receives_mail` | `mail.receives` is there | | |
+| `tools` | `tools.openapi` is there, and `include` is no empty list | | `include`. Without it there is no list, and that is every tool |
+| `tool_server` | `tools.mcp` is there | | |
+
+1. The rights of a document are those of one place, with the changes of its target and environment. A document of version 1 has `access` with `members` and `admins_may_open` like an empty one, and what its `dependencies` ask for. So a step to version 2 asks for nothing new by itself.
+2. Two entries with the same kind and name are one right with the values of both. The list is sorted by kind, then by name, and the values by their characters. A route that matches nothing or has no method is left out, and so is everything that is wrong in the document.
+
+[right-fields.json](right-fields.json) says for each field of the schema which right it asks for, or why it asks for none. A test compares it with the schema and with the code, so a new field needs a decision: does it let somebody in, or something out?
+
+**Comparing.** The rights that were given are compared with those that a document asks for. If they have no `access`, nobody has decided who may open the app, and it counts as `members`. A new app, for which nothing was given at all, also has `admins_may_open`. Each right that the document asks for gives one line, with one of these changes:
+
+| `change` | Meaning |
+| --- | --- |
+| `same` | It was given with the same values. Other purposes make no difference. |
+| `narrower` | All that it gives was given already, but in another right or with more. |
+| `wider` | Something of it was given, and something is new. |
+| `added` | Nothing of it was given. |
+| `removed` | A right that was given and that the document does not ask for any more. |
+
+3. Only `added` and `wider` need a person. `before` has the rights that were given and have something in common with a `narrower` or `wider` one.
+4. A level has something in common with every other level, and the one for more people has more. A route with `/*` at its end covers every path that starts with the rest, for routes of the same kind. Every other right has something in common only with the one of the same kind and name.
+5. A right without any value is nothing, except a connection. A right without a list of values has all of them.
+6. A route or another right that was given is not `removed` if what the document asks for still covers it.
+
+**What counts.** Without an answer of a person the app has what the old and the new rights both give, so what is `removed` or `narrower` counts at once. A yes counts for a right with exactly the same kind, name, values and purposes. `access` is different: it stays as it was decided, also if the document asks for fewer people, until somebody says yes to its line. If nobody has decided, the level with fewer people counts, `members` or the one of the document. The purposes are always the new ones. The same answer again changes nothing. A right that is not there has the value of an empty document: without `sign_in` the app has the mode `identity`, also while another mode waits. So a product keeps the running version until somebody answers a line of the kind `sign_in`.
+
+**A preview** from a source that nobody vouches for has no `connection`, no `app_connection` and no `sends_mail`. They are marked with `withheld` in the table. Whether it gets data of production is no right. It must not.
+
+**The hash** binds an answer to what a person saw, with the purposes. To remember what somebody refused, take the purposes out first: other words are no reason to ask again. It is `sha256:` with 64 hexadecimal digits over this JSON text in UTF-8, without blanks: a list in the order of rule 2, with the list `[kind, name, values, purposes]` for each right. What is not there is `null`, and `purposes` is then an empty list.

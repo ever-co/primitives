@@ -90,6 +90,8 @@ export interface Need {
   readonly name: Field<string>;
   readonly type: Field<string>;
   readonly engines: List<string>;
+  readonly purpose: Field<string>;
+  readonly public: Field<boolean>;
   readonly consumer: Field<{ readonly path: Field<string> }>;
   readonly hosts: List<string | Readonly<Record<'host' | 'purpose', Field<string>>>>;
 }
@@ -103,9 +105,14 @@ export interface Form {
 
 export interface Access {
   readonly default: Field<'members' | 'invited' | 'signed-in' | 'public'>;
-  readonly publicRoutes: List<{ readonly path: Field<string> }>;
+  readonly publicRoutes: List<{ readonly path: Field<string>; readonly methods: List<string>; readonly tokenOnly: Field<boolean> }>;
   readonly roles: List<{ readonly name: Field<string> }>;
   readonly signIn: Field<{ readonly mode: Field<string>; readonly headers: Field<object>; readonly oidc: Field<object> }>;
+  readonly foreignOrigins: List<string>;
+  readonly frameable: List<string>;
+  readonly resourcePolicy: Field<'same-origin' | 'cross-origin'>;
+  readonly cors: Field<'gateway' | 'app'>;
+  readonly adminsMayOpen: Field<boolean>;
 }
 
 type Build = NonNullable<Spec['build']>;
@@ -134,11 +141,11 @@ export interface Spec {
   readonly upstreamPullRequests: Field<Readonly<Record<'enabled' | 'requireApproval', Field<boolean>>>>;
   readonly access: Field<Access>;
   readonly ai: Field<{ readonly classes: List<Readonly<Record<'name' | 'purpose', Field<string>>>> }>;
-  readonly connections: List<Readonly<Record<'provider' | 'purpose', Field<string>>>>;
-  readonly tools: Field<{ readonly mcp: Field<string> }>;
-  readonly events: Field<{ readonly emits: List<object>; readonly listens: List<{ readonly path: Field<string> }> }>;
-  readonly mail: Field<{ readonly receives: Field<{ readonly path: Field<string> }> }>;
-  readonly desktop: Field<{ readonly shortcuts: List<object> }>;
+  readonly connections: List<Readonly<Record<'provider' | 'purpose', Field<string>>> & { readonly as: Field<'person' | 'app'>; readonly scopes: List<string> }>;
+  readonly tools: Field<{ readonly openapi: Field<string>; readonly include: List<string>; readonly mcp: Field<string> }>;
+  readonly events: Field<{ readonly emits: List<object>; readonly listens: List<Readonly<Record<'name' | 'path', Field<string>>>> }>;
+  readonly mail: Field<{ readonly sends: Field<boolean>; readonly receives: Field<{ readonly path: Field<string> }> }>;
+  readonly desktop: Field<{ readonly abilities: List<string>; readonly shortcuts: List<object> }>;
   readonly catalog: Field<{ readonly categories: List<string> }>;
   readonly targets: Field<Readonly<Record<string, Field<{
     readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<Pick<Need, 'name' | 'engines'>>; readonly components: List<Named>;

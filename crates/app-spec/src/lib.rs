@@ -12,6 +12,7 @@ mod issues;
 mod names;
 mod reference;
 mod resolve;
+mod rights;
 mod rules;
 mod schedule;
 mod settings;
@@ -24,4 +25,8 @@ pub use issues::{
     issue_of, newest_app_spec_version,
 };
 pub use resolve::{AppOrigins, AppPlace, ResolvedDocument, origin_of, resolve_document};
+pub use rights::{
+    Right, RightChange, RightKind, RightLine, compare_rights, hash_rights, keep_rights,
+    preview_rights, rights_of,
+};
 pub use rules::AppFacts;

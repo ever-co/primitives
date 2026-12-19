@@ -79,6 +79,42 @@ A document that is correct as it stands can be wrong at a place. Check it withou
 
 What a person has set in your product comes after both. Your product puts it in, because only it knows these values.
 
+## Rights
+
+An app has only the rights that a person gave it. `rights_of` lists what a document asks for, and `compare_rights` says what is new against the rights that were given:
+
+```rust
+use ever_app_spec::{AppPlace, RightChange, compare_rights, hash_rights, keep_rights, rights_of};
+use serde_json::json;
+
+let old = json!({ "kind": "app", "spec": { "appSpecVersion": 2 } });
+let given = rights_of(&old, AppPlace::default());
+let new = json!({ "kind": "app", "spec": { "appSpecVersion": 2, "mail": { "sends": true } } });
+let wanted = rights_of(&new, AppPlace::default());
+
+let lines = compare_rights(Some(&given), &wanted);
+let needs_person = |change| matches!(change, RightChange::Added | RightChange::Wider);
+let asked = lines.iter().filter(|line| needs_person(line.change));
+let asked: Vec<_> = asked.map(|line| line.right.clone()).collect();
+assert_eq!(asked[0].to_string(), "The app may send mail.");
+let hash = hash_rights(&asked); // keep it with the question
+
+assert_eq!(keep_rights(Some(&given), &wanted, &[]), given); // before the answer
+assert_eq!(keep_rights(Some(&given), &wanted, &asked), wanted); // after a yes to all lines
+# assert_eq!(hash.len(), 71);
+```
+
+- A line has the `change` (`Added`, `Wider`, `Narrower`, `Removed` or `Same`), the `right` and an English `sentence`. Only what is `Added` or `Wider` needs a person. Show the `purposes` as words of the author, beside the sentence.
+- Keep the rights that were given as JSON, for each app and environment. For a new app give `None`: it starts for the members of the workspace.
+- `keep_rights` gives what counts now: what was given and is still asked for, and everything that somebody said yes to. So a version that asks for more can run at once with its old rights. Use the code `rights_waiting` to say so.
+- `access` stays as it was decided, also when the document asks for fewer people. That line is a proposal.
+- Nobody asks your gateway for the files of a public bucket. So keep a place for files closed while its line of the kind `public_files` waits.
+- Do not make a version live while its line of the kind `sign_in` waits. Until the answer the app has the mode `identity`, and a version that only knows its new way to sign in would let nobody in. Keep the running version until a person answers.
+- `hash_rights` binds a yes to exactly what a person saw. To remember a line that was refused, hash its right without the `purposes`: other words are no reason to ask again.
+- `preview_rights` takes away what a preview must not have if nobody vouches for its source, such as a pull request from a stranger. Never give such a preview data of production either.
+
+`access.default` in a document is a proposal as well. A product must not open the app to everybody because the document says so.
+
 ## Regular expressions
 
 `validate.pattern` is a regular expression from the document. An expression that looks around (`(?=a)`) or repeats what it found (`\1`) is always refused. Everything else needs an engine, and you choose it, so that the check and your form judge alike. Give a function as `matches_pattern`, with `None` for an expression that the engine cannot read. Use an engine that always ends in good time, such as the crate `regex`, because the author of the document chooses the expression.
@@ -92,8 +128,6 @@ A generated value must pass the expression too. The check tries three samples. T
 ## Scope
 
 This crate judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is answered by `ever-app-capability`.
-
-`public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
