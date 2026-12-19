@@ -64,4 +64,6 @@ assert_eq!(send("https://elsewhere.example"), Err(OriginRefusal::OriginRefused))
 
 Answer preflights with `answer_preflight` before you look for a session. Call `check_origin` for every request, before you use a cookie. Set `bearer` only when the request is decided by a bearer token alone. `check_own_page` guards the forms of the gateway itself. `readable_by` gives the fields that let an allowed page read an answer that the gateway writes. `protective_headers` gives the fields to append to an answer of the app. Append them, and never replace a field of the app by one of them.
 
+Send every answer of the app through `readable_answer`, also one to `GET` and one on a public route, because requests that only read are not refused. It takes away the fields with which an app names its readers itself, and names an origin only when `check_origin` would let it change something. An app keeps its own fields only when its document says that it answers such questions itself.
+
 Give hosts and paths as text. A request head that is not ASCII is refused by every function.

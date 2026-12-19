@@ -3,7 +3,11 @@
 
 use crate::headers::trim;
 use crate::host::normalize_host;
+use std::borrow::Cow;
 use std::fmt;
+
+const ALLOW_ORIGIN: &str = "Access-Control-Allow-Origin";
+const ALLOW_CREDENTIALS: &str = "Access-Control-Allow-Credentials";
 
 /// Look up another app of the same gateway by its host. `Some` tells whether it has a grant to this
 /// app. `None` means that the host is no app.
@@ -193,12 +197,74 @@ pub fn check_own_page(
 pub fn readable_by(origin: Option<&str>, rules: &OriginRules<'_>) -> Vec<(&'static str, String)> {
     match origin {
         Some(origin) if decide(origin, rules).is_ok() => vec![
-            ("Access-Control-Allow-Origin", origin.to_owned()),
-            ("Access-Control-Allow-Credentials", "true".to_owned()),
+            (ALLOW_ORIGIN, origin.to_owned()),
+            (ALLOW_CREDENTIALS, "true".to_owned()),
             ("Vary", "Origin".to_owned()),
         ],
         _ => Vec::new(),
     }
+}
+
+/// A field of an answer. The name and the value are borrowed unless the gateway wrote them.
+pub type AnswerField<'a> = (Cow<'a, str>, Cow<'a, [u8]>);
+
+/// Give the fields of an answer of the app after the decision who may read it. Apply it to every
+/// answer, whatever the method was. An app may say `*`, but only the gateway names an origin or lets
+/// the session be used. When the app answers such questions itself, its fields stay as they are.
+#[must_use]
+pub fn readable_answer<'a, N, V>(
+    fields: &'a [(N, V)],
+    origin: Option<&str>,
+    rules: &OriginRules<'_>,
+    answered_by: AnsweredBy,
+) -> Vec<AnswerField<'a>>
+where
+    N: AsRef<str>,
+    V: AsRef<[u8]>,
+{
+    let all = fields
+        .iter()
+        .map(|(name, value)| (Cow::from(name.as_ref()), Cow::from(value.as_ref())));
+    if answered_by == AnsweredBy::App {
+        return all.collect();
+    }
+    let (about_readers, mut rest): (Vec<AnswerField<'a>>, Vec<_>) = all.partition(|(name, _)| {
+        name.eq_ignore_ascii_case(ALLOW_ORIGIN) || name.eq_ignore_ascii_case(ALLOW_CREDENTIALS)
+    });
+    let added = readable_by(origin, rules);
+    if added.is_empty() {
+        let mut own = about_readers
+            .iter()
+            .filter(|(name, _)| name.eq_ignore_ascii_case(ALLOW_ORIGIN));
+        if let (Some((_, value)), None) = (own.next(), own.next())
+            && trim(&String::from_utf8_lossy(value)) == "*"
+        {
+            rest.push((ALLOW_ORIGIN.into(), Cow::from(&b"*"[..])));
+        }
+        return rest;
+    }
+    let varies = |(name, _): &AnswerField<'_>| name.eq_ignore_ascii_case("vary");
+    let known = rest.iter().filter(|field| varies(field)).any(|(_, value)| {
+        let value = String::from_utf8_lossy(value);
+        let mut names = value.split(',').map(trim);
+        names.any(|name| name == "*" || name.eq_ignore_ascii_case("origin"))
+    });
+    match rest.iter().position(varies) {
+        None => rest.push(("Vary".into(), Cow::from(&b"Origin"[..]))),
+        Some(at) if !known => {
+            let value = rest[at].1.to_mut();
+            if value.iter().all(|byte| b" \t".contains(byte)) {
+                value.clear();
+            } else {
+                value.extend_from_slice(b", ");
+            }
+            value.extend_from_slice(b"Origin");
+        }
+        Some(_) => {}
+    }
+    let added = added.into_iter().filter(|(name, _)| *name != "Vary");
+    rest.extend(added.map(|(name, value)| (name.into(), value.into_bytes().into())));
+    rest
 }
 
 fn is_token(text: &str) -> bool {
@@ -234,8 +300,8 @@ pub fn answer_preflight(
         return Preflight::Refuse(OriginRefusal::OriginRefused);
     }
     let mut headers = vec![
-        ("Access-Control-Allow-Origin", origin.to_owned()),
-        ("Access-Control-Allow-Credentials", "true".to_owned()),
+        (ALLOW_ORIGIN, origin.to_owned()),
+        (ALLOW_CREDENTIALS, "true".to_owned()),
         ("Access-Control-Allow-Methods", method.to_owned()),
     ];
     if !names.is_empty() {

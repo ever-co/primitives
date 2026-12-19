@@ -17,6 +17,7 @@ struct Vectors {
     own_pages: Vec<OwnPage>,
     preflights: Vec<PreflightCase>,
     readable: Vec<Readable>,
+    answers: Vec<AppAnswer>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -79,6 +80,25 @@ struct Readable {
     allowed: bool,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct AppAnswer {
+    note: String,
+    rules: String,
+    answered_by: Option<String>,
+    origin: Option<String>,
+    fields: Fields,
+    result: Fields,
+}
+
+fn party(name: Option<&str>) -> Result<AnsweredBy, Failure> {
+    match name {
+        None => Ok(AnsweredBy::Gateway),
+        Some("app") => Ok(AnsweredBy::App),
+        Some(other) => Err(format!("unknown party {other}").into()),
+    }
+}
+
 impl Rules {
     fn with<T>(&self, run: impl FnOnce(&OriginRules<'_>) -> T) -> T {
         let listed: Vec<&str> = self.listed.iter().map(String::as_str).collect();
@@ -111,8 +131,9 @@ fn origins() -> Result<(), Failure> {
         rows.own_pages.len(),
         rows.preflights.len(),
         rows.readable.len(),
+        rows.answers.len(),
     ];
-    assert_eq!(counts, [23, 41, 7, 15, 7]);
+    assert_eq!(counts, [23, 41, 7, 15, 7, 35]);
 
     for row in &rows.normal {
         assert_eq!(normalize_origin(&row.raw), row.origin, "{}", row.raw);
@@ -140,11 +161,7 @@ fn origins() -> Result<(), Failure> {
             request_method: row.request_method.as_deref(),
             request_headers: row.request_headers.as_deref(),
         };
-        let answered_by = match row.answered_by.as_deref() {
-            None => AnsweredBy::Gateway,
-            Some("app") => AnsweredBy::App,
-            Some(other) => return Err(format!("unknown party {other}").into()),
-        };
+        let answered_by = party(row.answered_by.as_deref())?;
         let decision =
             rows.rules[&row.rules].with(|rules| answer_preflight(&request, rules, answered_by));
         match (row.kind.as_str(), decision) {
@@ -188,6 +205,28 @@ struct Answer {
     frameable: Vec<String>,
     resource_policy: Option<String>,
     added: Fields,
+}
+
+#[test]
+fn answers_of_an_app() -> Result<(), Failure> {
+    let rows: Vectors =
+        serde_json::from_str(include_str!("../../../spec/app-route/vectors/origins.json"))?;
+    for row in &rows.answers {
+        let answered_by = party(row.answered_by.as_deref())?;
+        let filter = |fields: &Fields| -> Result<Fields, Failure> {
+            let origin = row.origin.as_deref();
+            rows.rules[&row.rules].with(|rules| {
+                readable_answer(fields, origin, rules, answered_by)
+                    .into_iter()
+                    .map(|(name, value)| Ok((name.into_owned(), String::from_utf8(value.into())?)))
+                    .collect()
+            })
+        };
+        let given = filter(&row.fields)?;
+        assert_eq!(given, row.result, "{}", row.note);
+        assert_eq!(filter(&given)?, given, "{}", row.note);
+    }
+    Ok(())
 }
 
 #[test]

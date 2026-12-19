@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+import { trim } from './cookies.js';
 import type { HeaderField } from './headers.js';
 import { normalizeHost } from './host.js';
 
@@ -116,6 +117,33 @@ export function readableBy(origin: string | null, rules: OriginRules): HeaderFie
   ];
 }
 
+/**
+ * Give the fields of an answer of the app after the decision who may read it. Apply it to every answer, whatever
+ * the method was. An app may say `*`, but only the gateway names an origin or lets the session be used. When the
+ * app answers such questions itself, its fields stay as they are.
+ */
+export function readableAnswer(
+  fields: readonly HeaderField[], origin: string | null, rules: OriginRules, answeredBy: 'gateway' | 'app' = 'gateway',
+): HeaderField[] {
+  if (answeredBy === 'app') return [...fields];
+  const own = fields.filter(([name]) => /^access-control-allow-origin$/i.test(name));
+  const rest = fields.filter(([name]) => !/^access-control-allow-(?:origin|credentials)$/i.test(name));
+  const [reader, credentials, vary] = readableBy(origin, rules);
+  if (!reader || !credentials || !vary) {
+    if (own.length === 1 && trim(own[0]![1]) === '*') rest.push(['Access-Control-Allow-Origin', '*']);
+    return rest;
+  }
+  const varies = ([name]: HeaderField) => /^vary$/i.test(name);
+  const names = rest.filter(varies).flatMap(([, value]) => value.split(',').map(trim));
+  const at = rest.findIndex(varies);
+  if (at < 0) rest.push(vary);
+  else if (!names.some(name => /^(?:\*|origin)$/i.test(name))) {
+    const [name, value] = rest[at]!;
+    rest[at] = [name, trim(value) ? value + ', Origin' : 'Origin'];
+  }
+  return [...rest, reader, credentials];
+}
+
 /** Answer the question a browser asks before a request to another origin. It needs no session. */
 export function answerPreflight(
   request: PreflightRequest, rules: OriginRules, answeredBy: 'gateway' | 'app' = 'gateway',
@@ -123,7 +151,7 @@ export function answerPreflight(
   const { method, origin, requestMethod, requestHeaders } = request;
   if (method !== 'OPTIONS' || requestMethod === null) return Object.freeze({ kind: 'none' });
   if (answeredBy === 'app') return Object.freeze({ kind: 'forward' });
-  const names = (requestHeaders ?? '').split(',').map(name => name.replace(/^[ \t]+|[ \t]+$/g, '')).filter(Boolean);
+  const names = (requestHeaders ?? '').split(',').map(trim).filter(Boolean);
   const decision = origin === null ? refuse('origin_refused') : decide(origin, rules);
   const wellFormed = token.test(requestMethod) && names.every(name => token.test(name));
   if (!decision.ok || !wellFormed) {

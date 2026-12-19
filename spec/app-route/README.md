@@ -73,6 +73,16 @@ A change on a page of the gateway itself needs the same origin and the form toke
 
 A preflight is an `OPTIONS` request with `Access-Control-Request-Method`. Steps 2 to 4 decide it. The answer is 204 with the origin, the method and the names as asked, or 403 with the code. A method or a name that is no token is refused with `origin_refused`. An app may answer preflights itself.
 
+### Who may read an answer
+
+Requests that only read are not refused, and all apps of one domain are one site to a browser. So the gateway decides about every answer of the app, whatever the method was:
+
+1. `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials` of the app are removed.
+2. If steps 2 to 4 allow the origin of the request, both are set, with that origin and `true`. `Origin` is added to the first `Vary`, or as a new one, unless a `Vary` holds it or `*`.
+3. For any other origin, and without one, only a single field with the value `*` stays, without credentials. Two such fields, or `*` among other values, do not.
+
+All other fields pass, also `Access-Control-Expose-Headers`. When the app answers such questions itself, all its fields pass.
+
 ## Protective fields
 
 [Answers](vectors/answers.json) of an app get `Cross-Origin-Resource-Policy: same-origin`, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'self'`, each only when the app did not set its own. Any policy with `frame-ancestors`, and an `X-Frame-Options` value that browsers follow, counts as its own rule for frames. A policy without that rule stays, and the added one stands beside it. The app can open itself to named `https` origins and to resource requests from other origins.

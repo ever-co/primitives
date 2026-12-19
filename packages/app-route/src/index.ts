@@ -9,8 +9,8 @@ export {
 } from './headers.js';
 export { normalizeHost } from './host.js';
 export {
-  answerPreflight, checkOrigin, checkOwnPage, normalizeOrigin, readableBy, type OriginDecision, type OriginRefusal,
-  type OriginRequest, type OriginRules, type PreflightDecision, type PreflightRequest,
+  answerPreflight, checkOrigin, checkOwnPage, normalizeOrigin, readableAnswer, readableBy, type OriginDecision,
+  type OriginRefusal, type OriginRequest, type OriginRules, type PreflightDecision, type PreflightRequest,
 } from './origins.js';
 export { normalizePath, normalizeReturnPath, type PathDecision } from './path.js';
 export { isPublicRoutePath, routePath, type PathRules, type PublicRoute, type RouteDecision } from './routes.js';

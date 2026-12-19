@@ -19,7 +19,7 @@ pub use headers::{Authorization, HeaderRules, filter_request_headers, read_autho
 pub use host::normalize_host;
 pub use origins::{
     AnsweredBy, OriginRefusal, OriginRequest, OriginRules, PeerLookup, Preflight, PreflightRequest,
-    answer_preflight, check_origin, check_own_page, normalize_origin, readable_by,
+    answer_preflight, check_origin, check_own_page, normalize_origin, readable_answer, readable_by,
 };
 pub use path::{BadPath, normalize_path, normalize_return_path};
 pub use routes::{
