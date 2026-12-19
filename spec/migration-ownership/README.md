@@ -22,4 +22,11 @@ The applied history is then checked against the ledger in ledger order: a histor
 
 The ledger is built from the descriptors alone and is never a second list someone maintains: `report` prints the owner of every table and every migration for operator review, `owner_of_table`, `owner_of_migration`, `tables_of`, `declared_tables` and `plan_for` answer from the same descriptors. A table changes hands only by changing a declaration, which is a review event in Git.
 
+## TypeScript twin
+
+No TypeScript twin here, deliberately. The TypeScript half of a migration plan, its applied history and its identifiers
+is `@ever-co/nestjs-migrations` in `ever-co/modules`, which reads the same release descriptors; a ledger published in
+both repositories would be two authorities for one schema history, which is the thing this contract exists to prevent.
+No published vectors either, because there is no second implementation to replay them against yet.
+
 Codes: `MIGRATION_LEDGER_NAME_INVALID`, `MIGRATION_LEDGER_ORDER_INVALID`, `MIGRATION_LEDGER_CHECKSUM_INVALID`, `MIGRATION_LEDGER_DUPLICATE_ORDER`, `MIGRATION_LEDGER_MISSING_PRODUCT`, `MIGRATION_LEDGER_PRODUCT_NOT_ALLOWED`, `MIGRATION_LEDGER_TABLE_CLAIM_CONFLICT`, `MIGRATION_LEDGER_CONCEPT_CLAIM_CONFLICT`, `MIGRATION_LEDGER_HISTORY_MISMATCH`, `MIGRATION_LEDGER_CHECKSUM_MISMATCH`, `MIGRATION_LEDGER_OWNER_MISMATCH`, `MIGRATION_LEDGER_UNOWNED_MIGRATION`, `MIGRATION_LEDGER_BUDGET_MISSING`, `MIGRATION_LEDGER_BUDGET_INVALID`, `MIGRATION_LEDGER_TABLE_UNLISTED`, `MIGRATION_LEDGER_DUPLICATE_DECLARATION`.

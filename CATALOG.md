@@ -2,6 +2,7 @@
 
 | Package | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
+| [@ever-co/advisory-lock](packages/advisory-lock/README.md) | 0.1.0 | Advisory-lock key derivation and key-space registry for one shared PostgreSQL database | @ever-co/errors@workspace:^ |
 | [@ever-co/app-capability](packages/app-capability/README.md) | 0.1.0 | What a target offers for web apps, and whether an app can run there | @ever-co/app-spec@workspace:^ |
 | [@ever-co/app-package](packages/app-package/README.md) | 0.3.1 | Reproducible packages of web apps with strict archives and sorted JSON | None |
 | [@ever-co/app-policy](packages/app-policy/README.md) | 0.2.1 | The signed document from which a gateway decides who may open which web app | @ever-co/app-package@workspace:^, @ever-co/app-route@workspace:^ |
@@ -31,6 +32,7 @@
 
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
+| [ever-advisory-lock](crates/advisory-lock/README.md) | 0.1.0 | Advisory-lock key derivation and key-space registry for one shared PostgreSQL database | ever-concurrency@^0.1.0, ever-errors@^0.1.0, serde_json@^1 |
 | [ever-app-capability](crates/app-capability/README.md) | 0.1.0 | What a target offers for web apps, and whether an app can run there | ever-app-spec@^0.8.0, serde@^1, serde_json@^1 |
 | [ever-app-package](crates/app-package/README.md) | 0.3.1 | Reproducible packages of web apps with strict archives and sorted JSON | ryu-js@^1.0.4, serde@^1, serde_json@^1, sha2@^0.11.3, unicode-normalization@=0.1.25 |
 | [ever-app-policy](crates/app-policy/README.md) | 0.2.1 | The signed document from which a gateway decides who may open which web app | ever-app-package@^0.3.1, ever-app-route@^0.5.1, serde@^1, serde_json@^1, sha2@^0.11.3 |
@@ -42,7 +44,10 @@
 | [ever-formula](crates/formula/README.md) | 0.1.0 | Typed expressions, exact arithmetic and deterministic form conditions | ever-money@^0.1.1, ever-rules@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-idempotency](crates/idempotency/README.md) | 0.1.0 | Retry decisions, canonical request fingerprints and bounded response snapshots | ryu-js@^1.0.4, serde_json@^1, sha2@^0.11.3, time@^0.3.55, url@^2.5.9 |
 | [ever-ids](crates/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | None |
+| [ever-lease](crates/lease/README.md) | 0.1.0 | Worker leases with fencing tokens a holder can prove are still valid | ever-advisory-lock@^0.1.0, ever-errors@^0.1.0, ever-schedule@^0.1.0 |
+| [ever-migration-ownership](crates/migration-ownership/README.md) | 0.1.0 | Migration and table ownership derived from release descriptors | ever-errors@^0.1.0, ever-mutation-budget@^0.1.0 |
 | [ever-money](crates/money/README.md) | 0.1.1 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
+| [ever-mutation-budget](crates/mutation-budget/README.md) | 0.1.0 | Declared mutation budgets a call can consume, reporting the exhaustion | ever-errors@^0.1.0 |
 | [ever-otp](crates/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | ctutils@^0.4.9, data-encoding@^2.11.1, hmac@^0.13.0, sha1@^0.11.0, sha2@^0.11.3, zeroize@^1.9.2 |
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |

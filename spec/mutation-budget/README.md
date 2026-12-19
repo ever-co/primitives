@@ -15,4 +15,11 @@ Grant in order. A grant that does not fit reports `MUTATION_BUDGET_EXHAUSTED` wi
 
 Exhaustion is not a failure of the guard: it is the guard reporting, in row counts, the point at which the caller must stop, chunk or reschedule.
 
+## TypeScript twin
+
+No TypeScript twin here, deliberately. The TypeScript side that spends a budget while running migrations is
+`@ever-co/nestjs-migrations` in `ever-co/modules`, and `ever-migration-ownership` accounts for those budgets on the Rust
+side, so a second published budget in this repository would be a second authority for one contract. No published vectors
+either, because there is no second implementation to replay them against yet.
+
 Codes: `MUTATION_BUDGET_TOTAL_INVALID`, `MUTATION_BUDGET_GRANT_INVALID`, `MUTATION_BUDGET_PARTS_INVALID`, `MUTATION_BUDGET_EXHAUSTED`.

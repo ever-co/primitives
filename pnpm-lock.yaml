@@ -211,6 +211,12 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/advisory-lock:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/app-capability:
     dependencies:
       '@ever-co/app-spec':
