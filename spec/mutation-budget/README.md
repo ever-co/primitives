@@ -22,4 +22,8 @@ No TypeScript twin here, deliberately. The TypeScript side that spends a budget 
 side, so a second published budget in this repository would be a second authority for one contract. No published vectors
 either, because there is no second implementation to replay them against yet.
 
+Decision 2026-12-19: the authority for the TypeScript half is `ever-co/modules/@ever-co/nestjs-migrations`, cited at
+`packages/nestjs-migrations/src/index.ts:43` — `MigrationHost`, the runner that spends a budget while it applies
+migrations. The budget total itself has no TypeScript statement to replay yet, so no vectors are published for it.
+
 Codes: `MUTATION_BUDGET_TOTAL_INVALID`, `MUTATION_BUDGET_GRANT_INVALID`, `MUTATION_BUDGET_PARTS_INVALID`, `MUTATION_BUDGET_EXHAUSTED`.

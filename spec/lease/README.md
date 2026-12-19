@@ -37,4 +37,7 @@ No TypeScript twin here, deliberately. The crate owns no table, no driver and no
 key derived from `spec/advisory-lock/registry.json` — is already published as `@ever-co/advisory-lock`. No published
 vectors either, because there is no second implementation to replay them against yet.
 
+Decision 2026-12-19: the authority for the TypeScript half is `@ever-co/advisory-lock`, cited at
+`packages/advisory-lock/src/index.ts:309`, where `deriveKey` turns a domain and member into the key both sides lock on.
+
 Codes: `LEASE_HOLDER_INVALID`, `LEASE_TERM_INVALID`, `LEASE_INSTANT_INVALID`, `LEASE_FENCE_INVALID`, `LEASE_RESOURCE_MISMATCH`, `LEASE_JOB_UNREGISTERED`, `LEASE_HOST_FAILED`, `LEASE_VALID`, `LEASE_SUPERSEDED`, `LEASE_EXPIRED`, `LEASE_HOLDER_MISMATCH`.

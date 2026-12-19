@@ -29,4 +29,7 @@ is `@ever-co/nestjs-migrations` in `ever-co/modules`, which reads the same relea
 both repositories would be two authorities for one schema history, which is the thing this contract exists to prevent.
 No published vectors either, because there is no second implementation to replay them against yet.
 
+Decision 2026-12-19: the authority for the TypeScript half is `ever-co/modules/@ever-co/nestjs-migrations`, cited at
+`packages/nestjs-migrations/src/index.ts:27` — `MigrationRecord`, the applied-history row this ledger mirrors.
+
 Codes: `MIGRATION_LEDGER_NAME_INVALID`, `MIGRATION_LEDGER_ORDER_INVALID`, `MIGRATION_LEDGER_CHECKSUM_INVALID`, `MIGRATION_LEDGER_DUPLICATE_ORDER`, `MIGRATION_LEDGER_MISSING_PRODUCT`, `MIGRATION_LEDGER_PRODUCT_NOT_ALLOWED`, `MIGRATION_LEDGER_TABLE_CLAIM_CONFLICT`, `MIGRATION_LEDGER_CONCEPT_CLAIM_CONFLICT`, `MIGRATION_LEDGER_HISTORY_MISMATCH`, `MIGRATION_LEDGER_CHECKSUM_MISMATCH`, `MIGRATION_LEDGER_OWNER_MISMATCH`, `MIGRATION_LEDGER_UNOWNED_MIGRATION`, `MIGRATION_LEDGER_BUDGET_MISSING`, `MIGRATION_LEDGER_BUDGET_INVALID`, `MIGRATION_LEDGER_TABLE_UNLISTED`, `MIGRATION_LEDGER_DUPLICATE_DECLARATION`.

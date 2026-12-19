@@ -19,15 +19,17 @@ function collectRuntimeDeps(pkg) {
 }
 
 
-// Kits that deliberately ship no TypeScript package here. A twin is added by deleting the entry and
-// shipping packages/<name> with spec/<name>/vectors/*.json, the way @ever-co/advisory-lock replays
-// spec/advisory-lock/vectors/keys.json. Each entry names the published TypeScript authority instead.
+// Kits that deliberately ship no TypeScript package here. An entry is policy, not a convenience: it is deleted in the
+// same pull request that adds packages/<kit>, and this tool fails the moment that package appears, the moment the kit
+// publishes spec/<kit>/vectors/*.json, or the dated authority line in spec/<kit>/README.md stops naming a real package.
+// Each entry names the package that owns the TypeScript half and the path:line of the code that owns it.
 const rustOnly = new Map([
-  ['ever-lease', 'the crate owns no table, no driver and no lock statement (spec/lease/README.md), and the NestJS half a worker needs is @ever-co/advisory-lock'],
-  ['ever-mutation-budget', 'the TypeScript runner that spends budgets is @ever-co/nestjs-migrations in ever-co/modules'],
-  ['ever-migration-ownership', 'the TypeScript half of a migration plan and its applied history is @ever-co/nestjs-migrations in ever-co/modules'],
+  ['ever-lease', { authority: '@ever-co/advisory-lock', code: 'packages/advisory-lock/src/index.ts:309' }],
+  ['ever-mutation-budget', { authority: 'ever-co/modules/@ever-co/nestjs-migrations', code: 'packages/nestjs-migrations/src/index.ts:43' }],
+  ['ever-migration-ownership', { authority: 'ever-co/modules/@ever-co/nestjs-migrations', code: 'packages/nestjs-migrations/src/index.ts:27' }],
 ]);
 const rustOnlyNote = 'No TypeScript twin here, deliberately.';
+const codeCitation = /[\w./-]+\.(?:rs|ts|mjs|cjs):\d+/;
 
 function generateCatalogContent(packages) {
   const sortedPackages = [...packages].sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -62,12 +64,28 @@ function generateCatalogContent(packages) {
     assert.match(crate.name, /^ever-[a-z][a-z0-9-]*$/);
     for (const file of ['README.md', 'CHANGELOG.md', 'src/lib.rs']) assert(existsSync(join(dir, file)), file);
     const twin = sortedPackages.find(pkg => pkg.name === '@ever-co/' + name);
-    const rustOnlyReason = rustOnly.get(crate.name);
-    if (rustOnlyReason) {
+    const exempt = rustOnly.get(crate.name);
+    if (exempt) {
       const contract = 'spec/' + name + '/README.md';
       assert(twin === undefined, crate.name + ' is listed as Rust-only yet packages/' + name + ' exists; delete the entry to publish a twin');
-      assert(read(contract).includes(rustOnlyNote),
-        contract + ' must state "' + rustOnlyNote + '" beside its reason: ' + rustOnlyReason);
+      assert(globSync('spec/' + name + '/vectors/*.json').length === 0,
+        crate.name + ' is listed as Rust-only yet published vectors exist; delete the entry to publish a twin');
+      const local = sortedPackages.some(pkg => pkg.name === exempt.authority);
+      assert(local || exempt.authority.startsWith('ever-co/'), crate.name + ' names authority ' + exempt.authority +
+        ', which is neither a package of this repository nor an explicit ever-co/<repo>/… one');
+      assert(codeCitation.test(exempt.code),
+        crate.name + ' must cite the path:line that owns its TypeScript half, not ' + exempt.code);
+      assert(existsSync(contract), 'Rust-only crate ' + crate.name + ' must publish ' + contract);
+      const lines = read(contract).split('\n');
+      const heading = lines.indexOf('## TypeScript twin');
+      assert(heading >= 0, contract + ' must carry a "## TypeScript twin" section');
+      const section = lines.slice(heading + 1).join('\n').split('\n## ')[0];
+      assert(section.includes(rustOnlyNote), contract + ' must state "' + rustOnlyNote + '" under "## TypeScript twin"');
+      assert(section.includes(exempt.authority),
+        contract + ' "## TypeScript twin" must name the authority package ' + exempt.authority);
+      assert(/\d{4}-\d{2}-\d{2}/.test(section), contract + ' "## TypeScript twin" must carry the date of that decision');
+      assert(section.includes(exempt.code), contract + ' "## TypeScript twin" must cite ' + exempt.code +
+        ', the path:line this tool records as owning the TypeScript half');
     } else {
       assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
       assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
