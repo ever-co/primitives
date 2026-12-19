@@ -20,11 +20,19 @@ type PackageReason =
 /** There are more or fewer bytes or entries than stated. */
 'not_as_stated' |
 /** The archive is not written in its one form. */
-'archive_form' | 'path_too_long' | 'not_ascii';
+'archive_form' |
+/** A JSON part is not in its one form or has other fields than it must have. */
+'json_form' |
+/** Something that is needed is not there. */
+'part_missing' |
+/** The packages of one index belong to different apps or versions. */
+'not_one_app' |
+/** An index has two packages of one form. */
+'form_twice' | 'path_too_long' | 'not_ascii';
 interface PackageIssue {
   readonly code: PackageCode;
   readonly reason: PackageReason;
-  /** Empty when the issue belongs to no single path. */
+  /** A path, a part of a package or a field of its configuration. Empty when the issue belongs to a whole archive. */
   readonly path: string;
 }
 interface PackageFile {
@@ -61,6 +69,63 @@ export declare function writeArchive(files: readonly PackageFile[], rules?: Arch
  * written and what the head of the package states. The files share their memory with the archive.
  */
 export declare function readArchive(archive: Uint8Array, stated: ArchiveFacts, rules?: ArchiveRules): ArchiveRead;
+type PackageForm = 'container' | 'static' | 'worker';
+/** `contract` takes something away that the release before may still use. `expand` does not. */
+type MigrationPhase = 'contract' | 'expand';
+/** How a value has to be written where its mark stands. */
+type MarkContext = 'html' | 'json' | 'plain' | 'script';
+interface PackageBuild {
+  readonly strategy: string;
+  readonly adapter?: string | undefined;
+  /** The same source gives the same package. */
+  readonly repeatable: boolean;
+  /** Findings that a person has looked at, sorted by digest. */
+  readonly cleared?: readonly {
+    readonly digest: string;
+    readonly reason: string;
+  }[] | undefined;
+}
+/** A file that holds the place of a value which differs per installation. */
+interface PackageMark {
+  readonly name: string;
+  /** `worker/` or `assets/` and the path in that archive. */
+  readonly file: string;
+  readonly context: MarkContext;
+}
+interface AssetFacts {
+  readonly path: string;
+  readonly size: number;
+  readonly digest: string;
+  readonly type: string;
+}
+interface MigrationFacts {
+  readonly path: string;
+  readonly size: number;
+  readonly digest: string;
+  readonly phase: MigrationPhase;
+}
+/** The configuration of a package. Its digest covers everything else. */
+interface PackageConfig {
+  readonly name: string;
+  readonly version: string;
+  readonly form: PackageForm;
+  /** Digest of the document that describes the app. */
+  readonly spec: string;
+  readonly commit?: string | undefined;
+  readonly build: PackageBuild;
+  readonly marks?: readonly PackageMark[] | undefined;
+  readonly worker?: ArchiveFacts | undefined;
+  readonly assets?: {
+    readonly bytes: number;
+    readonly files: readonly AssetFacts[];
+  } | undefined;
+  readonly migrations?: {
+    readonly bytes: number;
+    readonly files: readonly MigrationFacts[];
+  } | undefined;
+  /** Digest of the container image. */
+  readonly image?: string | undefined;
+}
 type Json = null | boolean | number | string | readonly Json[] | {
   readonly [key: string]: Json;
 };
@@ -72,7 +137,58 @@ type Json = null | boolean | number | string | readonly Json[] | {
 export declare function writeSortedJson(value: unknown): Uint8Array | null;
 /** Read JSON only if it is written in its one form. Undefined stands for any other content. */
 export declare function readSortedJson(bytes: Uint8Array): Json | undefined;
-export type { ArchiveFacts, ArchiveRead, ArchiveRules, ArchiveWritten, Json, PackageCode, PackageFile, PackageIssue, PackageReason };
+type PartName = 'assets' | 'config' | 'migrations' | 'spec' | 'tools' | 'worker';
+/** One stored part of a package, as a registry names it. */
+interface PackagePart {
+  readonly part: PartName;
+  readonly mediaType: string;
+  readonly digest: string;
+  readonly size: number;
+}
+type ManifestRead = {
+  readonly ok: true;
+  readonly parts: readonly PackagePart[];
+} | {
+  readonly ok: false;
+  readonly issue: PackageIssue;
+};
+interface IndexEntry {
+  readonly form: PackageForm;
+  readonly digest: string;
+  readonly size: number;
+}
+/** What names one package: the digest and size of its manifest, and its configuration. */
+interface PackageHead {
+  readonly digest: string;
+  readonly size: number;
+  readonly config: PackageConfig;
+}
+type IndexWritten = {
+  readonly ok: true;
+  readonly digest: string;
+  readonly index: Uint8Array;
+} | {
+  readonly ok: false;
+  readonly issues: readonly PackageIssue[];
+};
+type IndexRead = {
+  readonly ok: true;
+  readonly packages: readonly IndexEntry[];
+} | {
+  readonly ok: false;
+  readonly issue: PackageIssue;
+};
+/** The media types of all parts, in the order of the manifest. */
+export declare const mediaTypes: Readonly<Record<PartName, string>>;
+/** Check a manifest against its digest and list the parts to fetch, the configuration first. */
+export declare function readManifest(digest: string, manifest: Uint8Array): Promise<ManifestRead>;
+/** Bind the packages of one app that were built in several forms, in the order of preference. */
+export declare function writeIndex(packages: readonly PackageHead[]): Promise<IndexWritten>;
+/** Check an index against its digest and list its packages. */
+export declare function readIndex(digest: string, index: Uint8Array): Promise<IndexRead>;
+/** Name the media type of a static file by the ending of its path. An unknown ending gives plain bytes. */
+export declare function mediaTypeOf(path: string): string;
+export type { ArchiveFacts, ArchiveRead, ArchiveRules, ArchiveWritten, AssetFacts, IndexEntry, IndexRead, IndexWritten, Json, ManifestRead, MarkContext, MigrationFacts, MigrationPhase, PackageBuild, PackageCode, PackageConfig, PackageFile, PackageForm, PackageHead, PackageIssue, PackageMark, PackagePart, PackageReason, PartName };
 ```
 
 ## dist/index.d.ts
@@ -95,11 +211,19 @@ type PackageReason =
 /** There are more or fewer bytes or entries than stated. */
 'not_as_stated' |
 /** The archive is not written in its one form. */
-'archive_form' | 'path_too_long' | 'not_ascii';
+'archive_form' |
+/** A JSON part is not in its one form or has other fields than it must have. */
+'json_form' |
+/** Something that is needed is not there. */
+'part_missing' |
+/** The packages of one index belong to different apps or versions. */
+'not_one_app' |
+/** An index has two packages of one form. */
+'form_twice' | 'path_too_long' | 'not_ascii';
 interface PackageIssue {
   readonly code: PackageCode;
   readonly reason: PackageReason;
-  /** Empty when the issue belongs to no single path. */
+  /** A path, a part of a package or a field of its configuration. Empty when the issue belongs to a whole archive. */
   readonly path: string;
 }
 interface PackageFile {
@@ -136,6 +260,63 @@ export declare function writeArchive(files: readonly PackageFile[], rules?: Arch
  * written and what the head of the package states. The files share their memory with the archive.
  */
 export declare function readArchive(archive: Uint8Array, stated: ArchiveFacts, rules?: ArchiveRules): ArchiveRead;
+type PackageForm = 'container' | 'static' | 'worker';
+/** `contract` takes something away that the release before may still use. `expand` does not. */
+type MigrationPhase = 'contract' | 'expand';
+/** How a value has to be written where its mark stands. */
+type MarkContext = 'html' | 'json' | 'plain' | 'script';
+interface PackageBuild {
+  readonly strategy: string;
+  readonly adapter?: string | undefined;
+  /** The same source gives the same package. */
+  readonly repeatable: boolean;
+  /** Findings that a person has looked at, sorted by digest. */
+  readonly cleared?: readonly {
+    readonly digest: string;
+    readonly reason: string;
+  }[] | undefined;
+}
+/** A file that holds the place of a value which differs per installation. */
+interface PackageMark {
+  readonly name: string;
+  /** `worker/` or `assets/` and the path in that archive. */
+  readonly file: string;
+  readonly context: MarkContext;
+}
+interface AssetFacts {
+  readonly path: string;
+  readonly size: number;
+  readonly digest: string;
+  readonly type: string;
+}
+interface MigrationFacts {
+  readonly path: string;
+  readonly size: number;
+  readonly digest: string;
+  readonly phase: MigrationPhase;
+}
+/** The configuration of a package. Its digest covers everything else. */
+interface PackageConfig {
+  readonly name: string;
+  readonly version: string;
+  readonly form: PackageForm;
+  /** Digest of the document that describes the app. */
+  readonly spec: string;
+  readonly commit?: string | undefined;
+  readonly build: PackageBuild;
+  readonly marks?: readonly PackageMark[] | undefined;
+  readonly worker?: ArchiveFacts | undefined;
+  readonly assets?: {
+    readonly bytes: number;
+    readonly files: readonly AssetFacts[];
+  } | undefined;
+  readonly migrations?: {
+    readonly bytes: number;
+    readonly files: readonly MigrationFacts[];
+  } | undefined;
+  /** Digest of the container image. */
+  readonly image?: string | undefined;
+}
 type Json = null | boolean | number | string | readonly Json[] | {
   readonly [key: string]: Json;
 };
@@ -147,5 +328,56 @@ type Json = null | boolean | number | string | readonly Json[] | {
 export declare function writeSortedJson(value: unknown): Uint8Array | null;
 /** Read JSON only if it is written in its one form. Undefined stands for any other content. */
 export declare function readSortedJson(bytes: Uint8Array): Json | undefined;
-export type { ArchiveFacts, ArchiveRead, ArchiveRules, ArchiveWritten, Json, PackageCode, PackageFile, PackageIssue, PackageReason };
+type PartName = 'assets' | 'config' | 'migrations' | 'spec' | 'tools' | 'worker';
+/** One stored part of a package, as a registry names it. */
+interface PackagePart {
+  readonly part: PartName;
+  readonly mediaType: string;
+  readonly digest: string;
+  readonly size: number;
+}
+type ManifestRead = {
+  readonly ok: true;
+  readonly parts: readonly PackagePart[];
+} | {
+  readonly ok: false;
+  readonly issue: PackageIssue;
+};
+interface IndexEntry {
+  readonly form: PackageForm;
+  readonly digest: string;
+  readonly size: number;
+}
+/** What names one package: the digest and size of its manifest, and its configuration. */
+interface PackageHead {
+  readonly digest: string;
+  readonly size: number;
+  readonly config: PackageConfig;
+}
+type IndexWritten = {
+  readonly ok: true;
+  readonly digest: string;
+  readonly index: Uint8Array;
+} | {
+  readonly ok: false;
+  readonly issues: readonly PackageIssue[];
+};
+type IndexRead = {
+  readonly ok: true;
+  readonly packages: readonly IndexEntry[];
+} | {
+  readonly ok: false;
+  readonly issue: PackageIssue;
+};
+/** The media types of all parts, in the order of the manifest. */
+export declare const mediaTypes: Readonly<Record<PartName, string>>;
+/** Check a manifest against its digest and list the parts to fetch, the configuration first. */
+export declare function readManifest(digest: string, manifest: Uint8Array): Promise<ManifestRead>;
+/** Bind the packages of one app that were built in several forms, in the order of preference. */
+export declare function writeIndex(packages: readonly PackageHead[]): Promise<IndexWritten>;
+/** Check an index against its digest and list its packages. */
+export declare function readIndex(digest: string, index: Uint8Array): Promise<IndexRead>;
+/** Name the media type of a static file by the ending of its path. An unknown ending gives plain bytes. */
+export declare function mediaTypeOf(path: string): string;
+export type { ArchiveFacts, ArchiveRead, ArchiveRules, ArchiveWritten, AssetFacts, IndexEntry, IndexRead, IndexWritten, Json, ManifestRead, MarkContext, MigrationFacts, MigrationPhase, PackageBuild, PackageCode, PackageConfig, PackageFile, PackageForm, PackageHead, PackageIssue, PackageMark, PackagePart, PackageReason, PartName };
 ```

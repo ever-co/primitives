@@ -25,6 +25,14 @@ pub enum PackageReason {
     NotAsStated,
     /// The archive is not written in its one form.
     ArchiveForm,
+    /// A JSON part is not in its one form or has other fields than it must have.
+    JsonForm,
+    /// Something that is needed is not there.
+    PartMissing,
+    /// The packages of one index belong to different apps or versions.
+    NotOneApp,
+    /// An index has two packages of one form.
+    FormTwice,
     PathTooLong,
     NotAscii,
 }
@@ -41,6 +49,10 @@ impl PackageReason {
             Self::NotAFile => "not_a_file",
             Self::NotAsStated => "not_as_stated",
             Self::ArchiveForm => "archive_form",
+            Self::JsonForm => "json_form",
+            Self::PartMissing => "part_missing",
+            Self::NotOneApp => "not_one_app",
+            Self::FormTwice => "form_twice",
             Self::PathTooLong => "path_too_long",
             Self::NotAscii => "not_ascii",
         }
@@ -50,7 +62,8 @@ impl PackageReason {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PackageIssue {
     pub reason: PackageReason,
-    /// Empty when the issue belongs to no single path.
+    /// A path, a part of a package or a field of its configuration. Empty when the issue belongs to
+    /// a whole archive.
     pub path: String,
 }
 
