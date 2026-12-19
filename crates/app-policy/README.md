@@ -69,9 +69,10 @@ The types implement `serde`, so a program can keep a document in its own form. D
 
 `right_of` adds up all grants that fit at this time: to the person, a group, all `members`, all `admins`, everyone of one way to sign in (`source:<id>`, perhaps with a mail domain), an agent or a service. Give it the `source` of this session and only an address that the source states as verified.
 
-- Who may open the app has the role `user`. `None` means no right at all. A grant with a role that the app does not have gives `user` and nothing more.
+- Who signed in and may open the app has the role `user`. `None` means no right at all. A grant with a role that the app does not have gives `user` and nothing more.
 - A person in the group `admins` has the role `admin` in every app. `via_admins` says that it came from there and not from a grant. Write that down. If the app says `adminsMayOpen: false`, an admin has the rights of everybody else, and a grant to `admins` does not count.
-- A person whose status is not `active` has no right, also in an app for everyone.
+- Somebody who did not sign in is `PolicyCaller::Nobody`. Only a public app lets such a visitor in, with no role, also not `user`. Tell the app no person then.
+- A person whose status is not `active` gets the same answer as somebody who did not sign in. End the sessions of this person.
 - The state of an app does not change rights. Look at `app.state` and `is_read_only` yourself.
 
 `peer` says whether another app may call this one, and fits the rules of `ever-app-route`. A grant to an app counts in the same environment only, so a preview cannot call the app that people use. `age` says whether the document is fresh, stale or expired.

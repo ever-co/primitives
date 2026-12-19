@@ -62,7 +62,7 @@ export interface PolicyApp {
 
 export interface PolicyPerson {
   readonly id: string;
-  /** Only `active` opens anything. Any other word, such as `paused`, closes every app to this person. */
+  /** Only `active` has rights. With any other word, such as `paused`, the person is a visitor like everyone else. */
   readonly status: string;
   /** Groups by their id, and the built-in groups `admins` and `members`. */
   readonly groups: readonly string[];

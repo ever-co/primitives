@@ -17,9 +17,11 @@ test.each(rows)('document: $note', row => {
   expect(checkPolicy(edited(example, row), knows(row.known)) ?? null).toEqual(row.problem);
 });
 
-test.each(rights)('right: $note', ({ host, caller, now, right, ...row }) => {
+test.each(rights)('right: $note', ({ host, caller, sameAs = caller, now, right, ...row }) => {
   const policy = policyOf(row);
-  expect(policy.rightOf(policy.appAt(host), caller, now) ?? null).toEqual(right);
+  const [found, other] = [caller, sameAs].map(who => policy.rightOf(policy.appAt(host), who, now) ?? null);
+  expect(found).toEqual(right);
+  expect(other).toEqual(found);
 });
 
 test.each(peers)('call: $note', ({ host, caller, now, peer, hasPeer, ...row }) => {

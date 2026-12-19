@@ -69,6 +69,7 @@ struct Right {
     note: String,
     host: String,
     caller: Caller,
+    same_as: Option<Caller>,
     now: u64,
     #[serde(flatten)]
     change: Change,
@@ -79,9 +80,25 @@ struct Right {
 #[serde(rename_all = "camelCase")]
 struct Caller {
     kind: String,
-    id: String,
+    id: Option<String>,
     source: Option<String>,
     verified_mail: Option<String>,
+}
+
+impl Caller {
+    fn read(&self) -> Result<PolicyCaller<'_>, Failure> {
+        let id = self.id.as_deref().ok_or("no id");
+        Ok(match self.kind.as_str() {
+            "nobody" => PolicyCaller::Nobody,
+            "agent" => PolicyCaller::Agent(id?),
+            "service" => PolicyCaller::Service(id?),
+            _ => PolicyCaller::Person {
+                id: id?,
+                source: self.source.as_deref(),
+                verified_mail: self.verified_mail.as_deref(),
+            },
+        })
+    }
 }
 
 #[derive(Deserialize)]
@@ -125,21 +142,14 @@ fn vectors() -> Result<Vectors, Failure> {
 #[test]
 fn rights() -> Result<(), Failure> {
     let rows = vectors()?.rights;
-    assert_eq!(rows.len(), 64);
+    assert_eq!(rows.len(), 71);
     for row in rows {
         let policy = policy_of(&row.change)?;
         let app = policy.app_at(&row.host).ok_or("no app")?;
-        let id = row.caller.id.as_str();
-        let caller = match row.caller.kind.as_str() {
-            "agent" => PolicyCaller::Agent(id),
-            "service" => PolicyCaller::Service(id),
-            _ => PolicyCaller::Person {
-                id,
-                source: row.caller.source.as_deref(),
-                verified_mail: row.caller.verified_mail.as_deref(),
-            },
-        };
-        let found = policy.right_of(app, caller, row.now);
+        let found = policy.right_of(app, row.caller.read()?, row.now);
+        if let Some(other) = &row.same_as {
+            assert_eq!(policy.right_of(app, other.read()?, row.now), found);
+        }
         let found = found.map(
             |PolicyRight { roles, via_admins }| json!({ "roles": roles, "viaAdmins": via_admins }),
         );

@@ -178,7 +178,8 @@ block! {
 block! {
     PolicyPerson {
         id: String,
-        /// Only `active` opens anything. Any other word, such as `paused`, closes every app to this person.
+        /// Only `active` has rights. With any other word, such as `paused`, the person is a visitor like
+        /// everyone else.
         status: String,
         /// Groups by their id, and the built-in groups `admins` and `members`.
         groups: Vec<String>,

@@ -14,10 +14,15 @@ export type PolicyCaller =
     /** The address that this source states as verified. */
     readonly verifiedMail?: string;
   }
-  | { readonly kind: 'agent' | 'service'; readonly id: string };
+  | { readonly kind: 'agent' | 'service'; readonly id: string }
+  /** Somebody who did not sign in. */
+  | { readonly kind: 'nobody' };
 
 export interface PolicyRight {
-  /** `user` first, then `admin`, then the roles of the app in its own order. */
+  /**
+   * `user` first, then `admin`, then the roles of the app in its own order. Empty for a visitor of a public app: tell
+   * the app no person, also if you know one.
+   */
   readonly roles: readonly string[];
   /** The role `admin` comes from the group `admins` and from no grant. Write down that the app was opened this way. */
   readonly viaAdmins: boolean;
@@ -74,7 +79,10 @@ export class Policy {
   rightOf(app: PolicyApp, caller: PolicyCaller, now: number): PolicyRight | undefined {
     const { access } = app;
     const person = caller.kind === 'person' ? this.person(caller.id) : undefined;
-    if (person && person.status !== 'active') return undefined;
+    // Who is not active gets the same answer as somebody who did not sign in.
+    if (caller.kind === 'nobody' || person && person.status !== 'active') {
+      return access.default === 'public' ? { roles: [], viaAdmins: false } : undefined;
+    }
     const groups = person?.groups ?? [];
     const mayOpen = access.adminsMayOpen !== false;
     const fits = ({ subject, mailDomain }: PolicyGrant): boolean => {

@@ -19,11 +19,14 @@ pub enum PolicyCaller<'a> {
     },
     Agent(&'a str),
     Service(&'a str),
+    /// Somebody who did not sign in.
+    Nobody,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PolicyRight<'a> {
-    /// `user` first, then `admin`, then the roles of the app in its own order.
+    /// `user` first, then `admin`, then the roles of the app in its own order. Empty for a visitor of a public
+    /// app: tell the app no person, also if you know one.
     pub roles: Vec<&'a str>,
     /// The role `admin` comes from the group `admins` and from no grant. Write down that the app was opened
     /// this way.
@@ -55,6 +58,7 @@ impl PolicyGrant {
     fn is_for(&self, caller: PolicyCaller<'_>, groups: &[String], admins_may_open: bool) -> bool {
         let subject = self.subject.as_str();
         let (id, source, mail) = match caller {
+            PolicyCaller::Nobody => return false,
             PolicyCaller::Agent(id) => return subject == id && subject.starts_with("agt_"),
             PolicyCaller::Service(id) => return subject == id && subject.starts_with("svc_"),
             PolicyCaller::Person {
@@ -146,8 +150,14 @@ impl Policy {
             PolicyCaller::Person { id, .. } => (true, self.person(id)),
             _ => (false, None),
         };
-        if person.is_some_and(|person| person.status != "active") {
-            return None;
+        // Who is not active gets the same answer as somebody who did not sign in.
+        let is_active = person.is_none_or(|person| person.status == "active");
+        if caller == PolicyCaller::Nobody || !is_active {
+            let is_public = app.access.default == PolicyDefault::Public;
+            return is_public.then(|| PolicyRight {
+                roles: Vec::new(),
+                via_admins: false,
+            });
         }
         let groups = person.map_or(&[][..], |person| &person.groups);
         let is_in = |group: &str| groups.iter().any(|one| one == group);
