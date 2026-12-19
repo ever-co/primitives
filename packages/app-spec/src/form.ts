@@ -218,7 +218,8 @@ export function checkForm(document: unknown): CheckedForm {
     }
     const allowed = schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
     if (allowed) {
-      if (allowed.includes(value as Primitive)) return value;
+      // The number 404 and the text "404" are one word.
+      if (allowed.includes(value as Primitive)) return allowed.includes(String(value)) ? String(value) : value;
       const names = [...new Set(allowed.map(String))].join(', ');
       // YAML reads a version without quotes as a number.
       const meant = allowed.find(one => typeof value === 'number' && typeof one === 'string' && Number(one) === value);

@@ -453,7 +453,13 @@ impl Check {
         let only = schema.only_value.as_ref().map(std::slice::from_ref);
         if let Some(allowed) = schema.one_value_of.as_deref().or(only) {
             if allowed.iter().any(|one| same(one, value)) {
-                return value.clone();
+                // The number 404 and the text "404" are one word.
+                let word = Value::String(written(value).into_owned());
+                return if allowed.contains(&word) {
+                    word
+                } else {
+                    value.clone()
+                };
             }
             self.wrong_value(allowed, path);
             self.suggest_quotes(allowed, value);
@@ -484,7 +490,11 @@ impl Check {
             Value::Object(fields) => return self.fields(schema, fields, path),
             Value::Bool(_) | Value::Null => true,
         };
-        if correct { value.clone() } else { Value::Null }
+        match kind {
+            _ if !correct => Value::Null,
+            Kind::Integer => whole(value),
+            _ => value.clone(),
+        }
     }
 
     /// Whether the text has the right length and form.
@@ -503,6 +513,13 @@ impl Check {
         }
         !is_wrong
     }
+}
+
+/// A whole number without a fraction, because `3000.0` is one too.
+fn whole(value: &Value) -> Value {
+    let text = value.as_f64().map(|number| format!("{number:.0}"));
+    let number = text.and_then(|text| text.parse::<i64>().ok());
+    number.map_or_else(|| value.clone(), Value::from)
 }
 
 fn count(length: usize) -> f64 {
