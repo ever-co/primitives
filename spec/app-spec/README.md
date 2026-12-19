@@ -11,6 +11,15 @@ A repository describes its web app in one document. [schema.json](schema.json) h
 5. The kind of a need is chosen by its `type`.
 6. Blocks and lists below `spec` have at most 12 levels, `spec` being the first. If there are more, only the first block or list on level 13 is reported, in the order of the paths.
 
+## Types
+
+Both packages can give a document with types. They are written from the schema, see the [examples](vectors/read.json). After a change of the schema run `node tools/document-types.mjs --write`.
+
+1. There is no result if a value does not fit the schema, or if the document has a newer version than the package. Every other mistake does not matter.
+2. Fields that start with `x-` and other keys beside `kind`, `name`, `title`, `version` and `spec` are left out. Only the `body` of a call keeps all that it has.
+3. What the document does not say is not there. An empty list is another thing than no list.
+4. A whole number has no fraction: `3000.0` is `3000`. Where a list of words has a number, it is the word with these digits: `404` is `"404"`.
+
 ## Versions
 
 `spec.appSpecVersion` is a whole number from 1 to 1000. Without it the document has version 1.

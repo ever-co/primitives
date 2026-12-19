@@ -4,7 +4,13 @@
 use crate::document::AppDocument;
 use crate::form::check_form;
 use crate::issues::AppIssueLevel;
+use serde::{Deserialize, Deserializer};
 use serde_json::Value;
+
+/// A value that can be anything is also there when it is null.
+pub(crate) fn there<'de, D: Deserializer<'de>>(source: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(source).map(Some)
+}
 
 /// The document with its types. The notes of its author and keys for other readers are left out, so that
 /// nothing can act on them. `None` if a value has a wrong form or the version is newer than this crate:

@@ -132,7 +132,8 @@ function rust() {
       ...(name.replace(/_(.)/g, (_, letter) => letter.toUpperCase()) === field ? [] : [`rename = "${field}"`]),
       ...(required ? [] : ['skip_serializing_if = "Option::is_none"']),
     ];
-    return about(doc, '    ') + (rules.length > 0 ? `    #[serde(${rules.join(', ')})]\n` : '') +
+    const any = type.plain === 'unknown' ? '    #[serde(default, deserialize_with = "crate::read::there")]\n' : '';
+    return about(doc, '    ') + any + (rules.length > 0 ? `    #[serde(${rules.join(', ')})]\n` : '') +
       `    pub ${keywords.has(name) ? 'r#' : ''}${name}: ${written},\n`;
   };
   const struct = (name, doc, fields, more = '') => `${about(doc, '')}${derive}#[serde(rename_all = "camelCase")]\npub struct ${name} {\n` +

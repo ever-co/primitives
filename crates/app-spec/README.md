@@ -53,6 +53,28 @@ assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
 
 A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `has_description` if your product has its own sentence for some of them, so that the document needs none there.
 
+## The document with types
+
+`read_document` gives the document as an `AppDocument`, so that your code reads fields and not JSON values. The result is the same as in TypeScript.
+
+```rust
+use ever_app_spec::{AppNeedKind, AppSqlEngine, read_document};
+use serde_json::json;
+
+let document = json!({ "kind": "app", "spec": {
+    "appSpecVersion": 2,
+    "needs": [{ "name": "db", "type": "sql", "engines": ["sqlite"], "purpose": "Keeps the notes." }],
+} });
+let app = read_document(&document).expect("the document was checked");
+for need in app.spec.needs.iter().flatten() {
+    if let AppNeedKind::Sql(sql) = &need.kind {
+        assert_eq!((need.name.as_str(), &sql.engines[..]), ("db", &[AppSqlEngine::Sqlite][..]));
+    }
+}
+```
+
+The notes of the author and keys for other readers are left out, so nothing can act on them. A field that the document does not have is `None` here: the types have no defaults. There is no result if a value has a wrong form or if the document has a newer version. Other mistakes do not matter to it, so call `check_document` first.
+
 ## Targets and environments
 
 A document can say what is different on a target and in an environment. `resolve_document` puts these changes in. Those of the environment come last and win, but a setting that is a secret in the document stays one. `origins` tells where each changed value comes from, so that a page can show it.

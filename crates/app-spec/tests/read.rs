@@ -39,7 +39,7 @@ fn read(document: &Value) -> Result<Value, Failure> {
 fn examples() -> Result<(), Failure> {
     let source = include_str!("../../../spec/app-spec/vectors/read.json");
     let rows: Vec<Row> = serde_json::from_str(source)?;
-    assert_eq!(rows.len(), 19);
+    assert_eq!(rows.len(), 21);
     for row in rows {
         assert_eq!(read(&row.document)?, plain(&row.read), "{}", row.note);
     }

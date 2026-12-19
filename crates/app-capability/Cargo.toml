@@ -13,6 +13,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-ever-app-spec = { path = "../app-spec", version = "0.7.0" }
+ever-app-spec = { path = "../app-spec", version = "0.8.0" }
 serde.workspace = true
 serde_json.workspace = true

@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 #[serde(rename_all = "camelCase")]
 pub struct AppDocument {
     /// Version of the file around the app.
+    #[serde(default, deserialize_with = "crate::read::there")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version: Option<Value>,
     /// Always `app`.
@@ -1080,6 +1081,7 @@ pub struct AppHttpCall {
     /// Path of the request.
     pub path: String,
     /// Body of the request, sent as JSON.
+    #[serde(default, deserialize_with = "crate::read::there")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<Value>,
     /// Secret of `env` that is sent in `Authorization`.
@@ -1778,6 +1780,7 @@ pub struct AppSmokeHttp {
     /// Path of the request.
     pub path: String,
     /// Body of the request, sent as JSON.
+    #[serde(default, deserialize_with = "crate::read::there")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<Value>,
 }

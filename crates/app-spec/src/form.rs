@@ -452,13 +452,13 @@ impl Check {
         }
         let only = schema.only_value.as_ref().map(std::slice::from_ref);
         if let Some(allowed) = schema.one_value_of.as_deref().or(only) {
-            if allowed.iter().any(|one| same(one, value)) {
+            if let Some(found) = allowed.iter().find(|one| same(one, value)) {
                 // The number 404 and the text "404" are one word.
-                let word = Value::String(written(value).into_owned());
+                let word = Value::String(written(found).into_owned());
                 return if allowed.contains(&word) {
                     word
                 } else {
-                    value.clone()
+                    found.clone()
                 };
             }
             self.wrong_value(allowed, path);
