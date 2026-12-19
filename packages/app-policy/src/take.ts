@@ -92,15 +92,16 @@ function keyOf({ kind, canWait, app, environment, person, group, lifetime, value
 
 /** Replace each entry that waits by what it has in common with the old ones. */
 function keep<T>(next: readonly T[], old: readonly T[], waits: (entry: T) => boolean, common: (a: T, b: T) => T | undefined, covers: (a: T, b: T) => boolean): T[] {
-  const isWaiting = next.map(waits);
-  const others = next.filter((_, at) => !isWaiting[at]);
-  const added: T[] = [];
-  return next.flatMap((entry, at) => isWaiting[at] ? old.flatMap(before => {
-    const both = common(entry, before);
-    if (both === undefined || [...others, ...added].some(known => covers(known, both))) return [];
-    added.push(both);
-    return [both];
-  }) : [entry]);
+  const found = next.flatMap(entry => {
+    if (!waits(entry)) return [{ entry, isOwn: true }];
+    return old.flatMap(before => {
+      const both = common(entry, before);
+      return both === undefined ? [] : [{ entry: both, isOwn: false }];
+    });
+  });
+  // What another entry covers is left out, if the document does not say it itself. Of two that give the same the first one stays.
+  return found.filter(({ entry, isOwn }, at) => isOwn || !found.some((one, place) =>
+    place !== at && covers(one.entry, entry) && (one.isOwn || place < at || !covers(entry, one.entry)))).map(({ entry }) => entry);
 }
 
 /** The end that comes first. */

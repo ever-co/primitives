@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+While a wider document waits, the list of public routes no longer has a route that another one covers. Before, taking the same document again could add one. No request was treated differently.
+
 ## 0.2.0
 
 Say what a new document opens that was closed before, such as a public route, a new administrator or a longer session. If you want, each of these waits until somebody says yes at the gateway, while the rest of the document counts at once. The same function lays the changes made at the gateway itself over the document, so an older document does not give a removed person or a closed app back.

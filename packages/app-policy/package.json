@@ -1,6 +1,6 @@
 {
   "name": "@ever-co/app-policy",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The signed document from which a gateway decides who may open which web app",
   "license": "Apache-2.0",
   "repository": {
