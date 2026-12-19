@@ -40,6 +40,7 @@ let facts = AppFacts {
     looks_secret: Some(&|text| text.starts_with("sk_")),
     require_pinned_image: true,
     matches_pattern: None,
+    has_description: None,
 };
 let document = json!({
     "kind": "app",

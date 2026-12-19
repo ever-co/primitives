@@ -40,7 +40,7 @@ export interface Call {
   readonly name: Field<string>;
   readonly component: Field<string>;
   readonly command: Field<unknown>;
-  readonly http: Field<Readonly<Record<'path' | 'authEnv', Field<string>>>>;
+  readonly http: Field<{ readonly authEnv: Field<string> }>;
 }
 
 export interface Probe {

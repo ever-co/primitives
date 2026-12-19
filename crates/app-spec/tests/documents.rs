@@ -34,6 +34,8 @@ struct Facts {
     require_pinned_image: bool,
     /// The texts that each regular expression finds. One that is not here cannot be read.
     patterns: Option<BTreeMap<String, Vec<String>>>,
+    /// The rights that have a description, by their kind.
+    described: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -87,12 +89,21 @@ impl Row {
             Some(texts.iter().any(|one| one == text))
         };
         let matches: &dyn Fn(&str, &str) -> Option<bool> = &matches;
+        let described = |right: AppRight, name: &str| {
+            let names = facts.described.get(match right {
+                AppRight::Model => "model",
+                AppRight::Connection => "connection",
+                AppRight::Host => "host",
+            });
+            names.is_some_and(|names| names.iter().any(|one| one == name))
+        };
         let facts = AppFacts {
             repository_is_public: facts.repository_is_public,
             license_class: Some(&class),
             looks_secret: Some(&secret),
             require_pinned_image: facts.require_pinned_image,
             matches_pattern: facts.patterns.as_ref().map(|_| matches),
+            has_description: Some(&described),
         };
         check_document(document, facts)
     }
@@ -101,7 +112,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 312);
+    assert_eq!(vectors.rows.len(), 374);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = row.check(&document);
@@ -127,7 +138,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         found.extend(row.check(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 32);
+    assert_eq!(sentences.len(), 43);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {
@@ -268,6 +279,14 @@ fn codes_have_one_spelling() -> Result<(), Failure> {
     for rule in app_rules() {
         assert_eq!(json!(rule.code), rule.code.as_str());
     }
+    Ok(())
+}
+
+#[test]
+fn categories() -> Result<(), Failure> {
+    let source = include_str!("../../../spec/app-spec/categories.json");
+    let source: Vec<String> = serde_json::from_str(source)?;
+    assert_eq!(source, APP_CATEGORIES);
     Ok(())
 }
 

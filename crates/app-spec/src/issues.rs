@@ -88,6 +88,15 @@ codes! {
     PatternUnsupported = "pattern_unsupported",
     SecretBuildArg = "secret_build_arg",
     AuthEnvNotSecret = "auth_env_not_secret",
+    FormForbidsField = "form_forbids_field",
+    PublicRouteTooWide = "public_route_too_wide",
+    PublicAccessProposed = "public_access_proposed",
+    PurposeMissing = "purpose_missing",
+    SecretInDocument = "secret_in_document",
+    ReservedName = "reserved_name",
+    NeedDeclaredTwice = "need_declared_twice",
+    EnvironmentWiderAccess = "environment_wider_access",
+    CategoryUnknown = "category_unknown",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]

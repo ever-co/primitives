@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+use crate::access::AppRight;
 use crate::block::{Block, Field};
 use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
 use crate::schedule::{Schedule, judge_schedule};
@@ -8,6 +9,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 type ClassOf<'a> = &'a dyn Fn(&str) -> Option<String>;
+type HasDescription<'a> = &'a dyn Fn(AppRight, &str) -> bool;
 type MatchesPattern<'a> = &'a dyn Fn(&str, &str) -> Option<bool>;
 
 /// What only the caller can know. A rule whose fact is missing is left out.
@@ -25,6 +27,8 @@ pub struct AppFacts<'a> {
     /// cannot be read. Use an engine that always ends in good time, because the document says what it has
     /// to look for.
     pub matches_pattern: Option<MatchesPattern<'a>>,
+    /// Whether a right has a description that a person can read, so that the document needs none.
+    pub has_description: Option<HasDescription<'a>>,
 }
 
 const SECRET_WORDS: [&str; 8] = [
@@ -38,7 +42,6 @@ const SECRET_WORDS: [&str; 8] = [
     "API_KEY",
 ];
 const SOURCES: [&str; 5] = ["value", "from", "template", "generate", "prompt"];
-const RESERVED_PREFIX: &str = "EVER_WORKS_";
 
 /// What an amount is, and the least and largest one as they are written.
 type Limits = (&'static str, &'static str, &'static str);
@@ -229,8 +232,12 @@ impl<'a> Rules<'a> {
                 issue.level = AppIssueLevel::Error;
             }
         }
+        self.build_arguments(build, "build");
+    }
+
+    fn build_arguments(&mut self, build: Block<'_>, place: &str) {
         for (at, argument) in build.blocks("args") {
-            let path = format!("build/args/{at}");
+            let path = format!("{place}/args/{at}");
             self.exactly_one(["value", "fromEnv"], argument, &path);
             let name = argument.text("name").given().unwrap_or_default();
             let value = argument.text("value").given().unwrap_or_default();
@@ -319,19 +326,25 @@ impl<'a> Rules<'a> {
         }
     }
 
-    /// The names of one list. `taken` has names that other entries take without writing them.
-    fn names(&mut self, list: &str, taken: &BTreeMap<String, String>) {
-        let mut first: BTreeMap<&str, String> = BTreeMap::new();
-        for (at, entry) in self.spec.blocks(list) {
-            let Field::Given(name) = entry.text("name") else {
-                continue;
-            };
-            let path = format!("{list}/{at}/name");
-            if let Some(other) = taken.get(name).or_else(|| first.get(name)) {
-                let other = other.as_str().into();
-                self.report(Code::DuplicateName, &path, [("other", other)]);
+    /// Secrets that stand in the document itself.
+    fn written(&mut self, entry: Block<'_>, path: &str) {
+        let is_old = self.version == 1;
+        if let Field::Given(value) = entry.text("value") {
+            let is_secret = entry.flag("secret") == Field::Given(true);
+            if is_secret || !is_old && self.looks_secret(value) {
+                let code = if is_old {
+                    Code::LiteralSecretValue
+                } else {
+                    Code::SecretInDocument
+                };
+                self.report(code, &format!("{path}/value"), []);
             }
-            first.entry(name).or_insert(format!("/spec/{path}"));
+        }
+        let example = entry.block("prompt").then(|prompt| prompt.text("example"));
+        let example = example.given().unwrap_or_default();
+        if !example.is_empty() && self.looks_secret(example) {
+            let path = format!("{path}/prompt/example");
+            self.report(Code::PromptExampleSecret, &path, []);
         }
     }
 
@@ -347,28 +360,15 @@ impl<'a> Rules<'a> {
                 issue.params.insert("found", found.join(", ").into());
             }
         }
-        let name = entry.text("name").given().unwrap_or_default();
-        if name.starts_with(RESERVED_PREFIX) {
-            let params = [("prefix", RESERVED_PREFIX.into())];
-            self.report(Code::ReservedEnvName, &format!("{path}/name"), params);
-        }
-        let secret = entry.flag("secret");
-        if secret == Field::Given(true) && entry.text("value").given().is_some() {
-            self.report(Code::LiteralSecretValue, &format!("{path}/value"), []);
-        }
-        if secret == Field::Given(false) && entry.has("generate") {
+        self.written(entry, path);
+        if entry.flag("secret") == Field::Given(false) && entry.has("generate") {
             self.report(Code::GeneratedNotSecret, &format!("{path}/secret"), []);
-        }
-        let example = entry.block("prompt").then(|prompt| prompt.text("example"));
-        let example = example.given().unwrap_or_default();
-        if !example.is_empty() && self.looks_secret(example) {
-            let path = format!("{path}/prompt/example");
-            self.report(Code::PromptExampleSecret, &path, []);
         }
         let generate = entry.block("generate");
         if generate.then(|generate| generate.text("kind")) == Field::Given("keypair")
             && let Field::Given(pair) = generate.then(|generate| generate.block("keypair"))
         {
+            let name = entry.text("name").given().unwrap_or_default();
             self.keypair(name, pair, &format!("{path}/generate/keypair"));
         }
     }
@@ -436,21 +436,20 @@ impl<'a> Rules<'a> {
     }
 
     fn lists(&mut self) {
-        let nothing = BTreeMap::new();
-        for list in ["components", "jobs", "cron", "smoke", "checks"] {
-            self.names(list, &nothing);
-        }
-        let mut public = BTreeMap::new();
-        for (at, entry) in self.spec.blocks("env") {
-            let kind = entry.block("generate").then(|made| made.text("kind"));
-            if let (Field::Given("keypair"), Field::Given(name)) = (kind, entry.text("name")) {
-                let path = format!("/spec/env/{at}/name");
-                public.entry(format!("{name}_PUBLIC")).or_insert(path);
-            }
-        }
-        self.names("env", &public);
         for (at, entry) in self.spec.blocks("env") {
             self.setting(entry, &format!("env/{at}"));
+        }
+        // What an environment or a target changes is judged with the rest of the document when both are put
+        // together. Only a secret is wrong wherever it stands.
+        for (name, environment) in self.spec.members("environments") {
+            for (at, entry) in environment.blocks("env") {
+                self.written(entry, &format!("environments/{name}/env/{at}"));
+            }
+        }
+        for (name, target) in self.spec.members("targets") {
+            if let Field::Given(build) = target.block("build") {
+                self.build_arguments(build, &format!("targets/{name}/build"));
+            }
         }
         self.check_settings();
         for list in ["jobs", "cron", "smoke"] {
@@ -552,6 +551,9 @@ pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) ->
     rules.build();
     rules.origin();
     rules.primary_component();
+    rules.names();
+    rules.forms();
+    rules.access();
     rules.lists();
     rules.schedules();
     rules.buckets();

@@ -2,11 +2,15 @@
 // Copyright 2026 Ever Co. LTD
 
 import { isPublicRoutePath, routePath } from '@ever-co/app-route';
+import categories from './categories.json';
 import type { Report } from './settings.js';
 import { entries, isThere, members, type Field, type Form, type Spec } from './spec.js';
 
 /** Who may open an app, from the fewest people to everybody. */
 const levels = ['invited', 'members', 'signed-in', 'public'] as const;
+
+/** The categories in which people find an app. */
+export const appCategories: readonly string[] = Object.freeze(categories);
 
 /** Something that the app may use and that a person is asked for. */
 export type AppRight = 'model' | 'connection' | 'host';
@@ -14,8 +18,6 @@ export type AppRight = 'model' | 'connection' | 'host';
 export interface AccessFacts {
   /** Whether a right has a description that a person can read, so that the document needs none. */
   readonly hasDescription?: (right: AppRight, name: string) => boolean;
-  /** Whether the list of apps has this category. */
-  readonly isCategory?: (name: string) => boolean;
 }
 
 /** Whether a public route lets a request for this path through. */
@@ -24,20 +26,22 @@ function covers(route: string, path: string): boolean {
   return found.ok && found.kind === 'public';
 }
 
-/** The paths that only the platform calls, with their places. */
-function closedPaths({ events, mail, needs, cron, tools }: Spec): (readonly [place: string, path: string])[] {
+/**
+ * The paths that only the platform calls, with their places. The call of a schedule is none of them, because many apps
+ * have it below a public route and ask for a secret there.
+ */
+function closedPaths({ events, mail, needs, tools }: Spec): (readonly [place: string, path: string])[] {
   const found: (readonly [string, Field<string>])[] = [
     ...entries(events?.listens).map(([{ path }, at]) => [`events/listens/${at}/path`, path] as const),
     ['mail/receives/path', mail?.receives?.path],
     ...entries(needs).map(([{ consumer }, at]) => [`needs/${at}/consumer/path`, consumer?.path] as const),
-    ...entries(cron).map(([{ http }, at]) => [`cron/${at}/http/path`, http?.path] as const),
     ['tools/mcp', tools?.mcp],
   ];
   return found.flatMap(([place, path]) => path ? [[place, path] as const] : []);
 }
 
 /** Check who may open the app, and what it asks a person for. */
-export function checkAccess(spec: Spec, report: Report, { hasDescription, isCategory }: AccessFacts): void {
+export function checkAccess(spec: Spec, report: Report, { hasDescription }: AccessFacts): void {
   const { access, ai, connections, needs } = spec;
   const level = access?.default === undefined && access !== null ? 'members' : access?.default;
   if (level === 'public') report('public_access_proposed', 'access/default');
@@ -79,7 +83,7 @@ export function checkAccess(spec: Spec, report: Report, { hasDescription, isCate
     }
   }
   for (const [name, at] of entries(spec.catalog?.categories)) {
-    if (isCategory?.(name) === false) report('category_unknown', `catalog/categories/${at}`);
+    if (!appCategories.includes(name)) report('category_unknown', `catalog/categories/${at}`);
   }
 }
 
