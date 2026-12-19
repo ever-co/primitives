@@ -30,7 +30,7 @@ A document without `spec.appSpecVersion` has version 1 and keeps its meaning. A 
 Some rules need more than the document. Pass what you know in `AppFacts`, and leave out what you do not know: its rule is then silent.
 
 ```rust
-use ever_app_spec::{AppFacts, AppIssueCode, check_document};
+use ever_app_spec::{AppFacts, AppIssueCode, AppPlace, check_document};
 use serde_json::json;
 
 let class = |spdx: &str| (spdx == "AGPL-3.0-only").then(|| "amber".to_owned());
@@ -41,6 +41,7 @@ let facts = AppFacts {
     require_pinned_image: true,
     matches_pattern: None,
     has_description: None,
+    place: AppPlace::default(),
 };
 let document = json!({
     "kind": "app",
@@ -51,6 +52,32 @@ assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
 ```
 
 A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `has_description` if your product has its own sentence for some of them, so that the document needs none there.
+
+## Targets and environments
+
+A document can say what is different on a target and in an environment. `resolve_document` puts these changes in. Those of the environment come last and win. `origins` tells where each changed value comes from, so that a page can show it.
+
+```rust
+use ever_app_spec::{AppFacts, AppPlace, check_document, origin_of, resolve_document};
+use serde_json::json;
+
+let document = json!({ "kind": "app", "spec": {
+    "appSpecVersion": 2,
+    "env": [{ "name": "GREETING", "value": "Hello" }],
+    "environments": { "staging": { "env": [{ "name": "GREETING", "value": "Hello tester" }] } },
+} });
+let place = AppPlace { target: Some("node"), environment: Some("staging") };
+assert!(check_document(&document, AppFacts { place, ..AppFacts::default() }).is_empty());
+
+let there = resolve_document(&document, place);
+assert_eq!(there.document["spec"]["env"][0]["value"], "Hello tester");
+let origin = origin_of(&there.origins, "/spec/env/0/value");
+assert_eq!(origin, "/spec/environments/staging/env/0/value");
+```
+
+A document that is correct as it stands can be wrong at a place. Check it without a place when somebody edits it, and with a `place` for each place where the app runs. The issues name places of the document itself.
+
+What a person has set in your product comes after both. Your product puts it in, because only it knows these values.
 
 ## Regular expressions
 
@@ -64,7 +91,7 @@ A generated value must pass the expression too. The check tries three samples. T
 
 ## Scope
 
-This crate judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question. What a target or an environment changes is not judged yet, except for names, secrets and who may open the app.
+This crate judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question.
 
 `public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 

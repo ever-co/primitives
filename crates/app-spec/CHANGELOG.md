@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+Put the changes for a target and an environment into a document with `resolve_document`, with the origin of each changed value, and check a document for such a place. An entry of a change that the document does not have is `override_unknown_name`.
+
+To upgrade: `AppFacts` has the new field `place`. Set it to `AppPlace::default()` to have the document judged as it stands. An app with the form `static` can no longer have `events.listens`, `mail.receives`, `tools.mcp` or the `consumer` of a queue, because files answer no call.
+
 ## 0.4.0
 
 Add the rules of version 2 that need nothing but the document: what each form of an app can have, how wide a public route may be, who may open an environment, a reason for everything a person is asked for, secrets, names that are taken already, and needs that are there twice. The categories in which people find an app are data now and come with the crate.

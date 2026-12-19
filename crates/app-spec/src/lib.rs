@@ -11,6 +11,7 @@ mod generated;
 mod issues;
 mod names;
 mod reference;
+mod resolve;
 mod rules;
 mod schedule;
 mod settings;
@@ -22,4 +23,5 @@ pub use issues::{
     AppFix, AppIssue, AppIssueCode, AppIssueLevel, AppParam, AppRule, app_rules, compare_issues,
     newest_app_spec_version,
 };
+pub use resolve::{AppOrigins, AppPlace, ResolvedDocument, origin_of, resolve_document};
 pub use rules::AppFacts;

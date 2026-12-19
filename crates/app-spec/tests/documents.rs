@@ -36,6 +36,23 @@ struct Facts {
     patterns: Option<BTreeMap<String, Vec<String>>>,
     /// The rights that have a description, by their kind.
     described: BTreeMap<String, Vec<String>>,
+    #[serde(flatten)]
+    place: Place,
+}
+
+#[derive(Default, Deserialize)]
+struct Place {
+    target: Option<String>,
+    environment: Option<String>,
+}
+
+impl Place {
+    fn read(&self) -> AppPlace<'_> {
+        AppPlace {
+            target: self.target.as_deref(),
+            environment: self.environment.as_deref(),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -98,6 +115,7 @@ impl Row {
             names.is_some_and(|names| names.iter().any(|one| one == name))
         };
         let facts = AppFacts {
+            place: facts.place.read(),
             repository_is_public: facts.repository_is_public,
             license_class: Some(&class),
             looks_secret: Some(&secret),
@@ -112,7 +130,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 374);
+    assert_eq!(vectors.rows.len(), 418);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = row.check(&document);
@@ -129,6 +147,47 @@ fn documents() -> Result<(), Failure> {
     Ok(())
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Places {
+    resolved: Vec<Resolved>,
+    origins: AppOrigins,
+    places: Vec<(String, String)>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Resolved {
+    note: String,
+    document: Value,
+    place: Place,
+    resolved: Value,
+    origins: AppOrigins,
+}
+
+#[test]
+fn places() -> Result<(), Failure> {
+    let source = include_str!("../../../spec/app-spec/vectors/places.json");
+    let vectors: Places = serde_json::from_str(source)?;
+    assert_eq!(vectors.resolved.len(), 35);
+    for row in vectors.resolved {
+        let found = resolve_document(&row.document, row.place.read());
+        assert_eq!(found.document, row.resolved, "{}", row.note);
+        assert_eq!(found.origins, row.origins, "{}", row.note);
+        for (to, from) in &found.origins {
+            let to = found.document.pointer(to).ok_or("no such place")?;
+            let from = row.document.pointer(from).ok_or("no such origin")?;
+            // One unknown setting stands for settings that are no list.
+            assert!(to == from || to.is_null() && from == 1, "{}", row.note);
+        }
+    }
+    assert_eq!(vectors.places.len(), 11);
+    for (path, origin) in vectors.places {
+        assert_eq!(origin_of(&vectors.origins, &path), origin, "{path}");
+    }
+    Ok(())
+}
+
 #[test]
 fn sentences() -> Result<(), Failure> {
     let source = include_str!("../../../spec/app-spec/vectors/sentences.json");
@@ -138,7 +197,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         found.extend(row.check(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 43);
+    assert_eq!(sentences.len(), 44);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {

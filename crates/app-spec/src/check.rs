@@ -6,8 +6,10 @@ use crate::form::{Finding, app_spec_version_of, check_form, step};
 use crate::issues::{
     AppIssue, AppIssueCode, compare_issues, compare_steps, issue, newest_app_spec_version,
 };
+use crate::resolve::{AppPlace, issue_at_origin, resolve_spec};
 use crate::rules::{AppFacts, check_rules};
 use serde_json::Value;
+use std::collections::BTreeSet;
 
 const MOST_LEVELS: u32 = 12;
 const MOST_HINTS: usize = 200;
@@ -54,11 +56,36 @@ fn first_too_deep(value: &Value, path: String, level: u32) -> Option<AppIssue> {
     first.and_then(|(key, child)| first_too_deep(child, path + &key, level + 1))
 }
 
+/// Check the rules for one place, and name the places of the document itself.
+fn check_place(source: &Value, version: u32, facts: AppFacts<'_>) -> Vec<AppIssue> {
+    let (Some(block), Some(fields)) = (Block::of(source), source.as_object()) else {
+        return Vec::new();
+    };
+    if version == 1 || facts.place == AppPlace::default() {
+        return check_rules(block, block, version, facts);
+    }
+    let (spec, origins) = resolve_spec(fields, facts.place);
+    let spec = Value::Object(spec);
+    let found = Block::of(&spec).map(|spec| check_rules(spec, block, version, facts));
+    let found = found.into_iter().flatten();
+    // What is wrong in a change itself is found there and in its place.
+    let mut seen = BTreeSet::new();
+    found
+        .map(|issue| issue_at_origin(issue, &origins))
+        .filter(|issue| {
+            let params = format!("{:?}", issue.params);
+            seen.insert((issue.path.clone(), issue.code.as_str(), params))
+        })
+        .collect()
+}
+
 /// Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and
 /// changes nothing. The issues come sorted: errors first, then by place, then by code. A document that
 /// is nested too deeply gets only one issue. Only the first 200 issues name a similar field.
 ///
-/// Some rules need to know more than the document. Give what you know in `facts`.
+/// Some rules need to know more than the document. Give what you know in `facts`. The changes for a
+/// target or an environment can make a document wrong that is correct without them, so check it once for
+/// each place where the app runs.
 #[must_use]
 pub fn check_document(document: &Value, facts: AppFacts<'_>) -> Vec<AppIssue> {
     let spec = document.get("spec");
@@ -66,9 +93,9 @@ pub fn check_document(document: &Value, facts: AppFacts<'_>) -> Vec<AppIssue> {
         return vec![deep];
     }
     let (mut findings, checked) = check_form(document);
-    if let Some(spec) = checked.get("spec").and_then(Block::of) {
+    if let Some(spec) = checked.get("spec") {
         let version = app_spec_version_of(document).unwrap_or_else(newest_app_spec_version);
-        let broken = check_rules(spec, version, facts);
+        let broken = check_place(spec, version, facts);
         findings.extend(broken.into_iter().map(Finding::from));
     }
     findings.sort_by(|left, right| compare_issues(&left.issue, &right.issue));

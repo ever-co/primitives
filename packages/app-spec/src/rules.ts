@@ -247,7 +247,7 @@ export function checkRules(spec: Spec, source: Spec, version: number, facts: App
       known(needs, 'need', target.needs, path + 'needs');
       for (const [need, at] of entries(target.needs)) {
         const type = need.name && needs?.get(need.name)?.type;
-        if (type && type !== 'sql') report('unknown_field', `${path}needs/${at}/engines`, { name: 'engines' });
+        if (type && type !== 'sql' && isThere(need.engines)) report('unknown_field', `${path}needs/${at}/engines`, { name: 'engines' });
       }
     }
   }

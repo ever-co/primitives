@@ -180,16 +180,18 @@ impl<'a> Rules<'a> {
             .map(|name| (name.to_owned(), name.to_owned()))
             .into();
         self.setting_names("", spec, &mut taken);
+        // The settings of a chosen environment are in this block already, and the others do not count.
+        let mut others = (!spec.has("environments")).then(Taken::new);
         for (block, lists) in [
             ("environments", &["env", "components", "cron"][..]),
             ("targets", &["needs", "components"]),
         ] {
-            for (name, found) in spec.members(block) {
+            for (name, found) in self.source.members(block) {
                 let place = format!("{block}/{name}/");
                 for list in lists {
                     self.unique(&place, found, list, "name", &nothing);
                 }
-                self.setting_names(&place, found, &mut taken);
+                self.setting_names(&place, found, others.as_mut().unwrap_or(&mut taken));
             }
         }
         for (at, entry) in spec.blocks("components") {

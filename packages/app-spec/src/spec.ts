@@ -141,7 +141,7 @@ export interface Spec {
   readonly desktop: Field<{ readonly shortcuts: List<object> }>;
   readonly catalog: Field<{ readonly categories: List<string> }>;
   readonly targets: Field<Readonly<Record<string, Field<{
-    readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<Named>; readonly components: List<Named>;
+    readonly build: Field<Pick<Build, 'args'>>; readonly needs: List<Pick<Need, 'name' | 'engines'>>; readonly components: List<Named>;
   }>>>>;
   readonly environments: Field<Readonly<Record<string, Field<{
     readonly env: List<Setting>;

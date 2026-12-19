@@ -97,6 +97,7 @@ codes! {
     NeedDeclaredTwice = "need_declared_twice",
     EnvironmentWiderAccess = "environment_wider_access",
     CategoryUnknown = "category_unknown",
+    OverrideUnknownName = "override_unknown_name",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
