@@ -31,12 +31,15 @@ export type RouteDecision =
 
 const reserved = '/.ever/';
 
-/** Check the form of a public route. The root, everything below it and the reserved paths are never public. */
+/**
+ * Check the form of a public route. The root, everything below it and the reserved paths are never public.
+ * An empty segment and a path parameter are refused, because some servers drop them and so read another path.
+ */
 export function isPublicRoutePath(path: string): boolean {
   if (typeof path !== 'string') return false;
   const base = path.endsWith('/*') ? path.slice(0, -1) : path;
   const normal = normalizePath(base);
-  return normal.ok && normal.path === base && base !== '/' && !/\*|%2F/.test(base) &&
+  return normal.ok && normal.path === base && base !== '/' && !/\*|\/\/|;|%2F|%3B/.test(base) &&
     !(base + '/').startsWith(reserved);
 }
 

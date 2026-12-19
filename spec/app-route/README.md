@@ -30,7 +30,7 @@ A return path has the same rules for its path and may have a query. Its normal f
 5. Of several fitting routes the exact one wins, then the longest prefix, then the first in the list.
 6. Every other path is private.
 
-A public route must itself be in normal form, without an escaped slash and without another `*`. It may not be `/`, `/*` or anything at or below `/.ever`. Such a route matches nothing.
+A public route must itself be in normal form, without an escaped slash and without another `*`. It may not be `/`, `/*` or anything at or below `/.ever`. It may hold no empty segment, except after its last slash, and neither `;` nor `%3B`, because a server that drops these reads another path, such as `/admin` for `//admin`. Such a route matches nothing.
 
 ## Headers
 
@@ -41,7 +41,7 @@ A public route must itself be in normal form, without an escaped slash and witho
 3. Removed are `Forwarded`, `X-Real-IP`, all names that start with `X-Forwarded-`, and `X-Original-URL` and `X-Rewrite-URL`, from which some frameworks take another path than the one decided on.
 4. Removed are the names that the caller of the function refuses: those the app trusts from its gateway and those that steer the hosting platform.
 5. Removed are the fields named in `Connection`, then `Connection` itself, `Keep-Alive`, `Proxy-Connection`, `Proxy-Authorization` and `Transfer-Encoding`. `Upgrade` stays only for an accepted upgrade.
-6. A token of the gateway starts with `evg_`. An `Authorization` value that holds one is removed, also when it stands in another scheme or inside a basic sign-in. Only `Bearer` followed by the token alone is a form to verify. Inside a longer token the prefix has no meaning.
+6. A token of the gateway starts with `evg_`. An `Authorization` value that holds one is removed, also when it stands in another scheme or inside a basic sign-in. Only `Bearer` followed by the token alone is a form to verify. Any other form that holds one is answered with 401, like a wrong token. Inside a longer token the prefix has no meaning.
 
 ## Cookies
 

@@ -85,7 +85,7 @@ export declare function normalizeReturnPath(raw: string): string | null;
 interface PublicRoute {
   /** An exact path, or a prefix that ends in `/*`. */
   readonly path: string;
-  /** Method names in upper case. Defaults to GET and HEAD. */
+  /** Method names in upper case. GET also covers HEAD. Defaults to GET. */
   readonly methods?: readonly string[];
   /** The app checks the caller itself, so no session is looked at. */
   readonly tokenOnly?: boolean;
@@ -106,7 +106,10 @@ type RouteDecision = {
   readonly kind: 'gateway' | 'closed' | 'public' | 'private';
   readonly tokenOnly: boolean;
 };
-/** Check the form of a public route. The root, everything below it and the reserved paths are never public. */
+/**
+ * Check the form of a public route. The root, everything below it and the reserved paths are never public.
+ * An empty segment and a path parameter are refused, because some servers drop them and so read another path.
+ */
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;
@@ -198,7 +201,7 @@ export declare function normalizeReturnPath(raw: string): string | null;
 interface PublicRoute {
   /** An exact path, or a prefix that ends in `/*`. */
   readonly path: string;
-  /** Method names in upper case. Defaults to GET and HEAD. */
+  /** Method names in upper case. GET also covers HEAD. Defaults to GET. */
   readonly methods?: readonly string[];
   /** The app checks the caller itself, so no session is looked at. */
   readonly tokenOnly?: boolean;
@@ -219,7 +222,10 @@ type RouteDecision = {
   readonly kind: 'gateway' | 'closed' | 'public' | 'private';
   readonly tokenOnly: boolean;
 };
-/** Check the form of a public route. The root, everything below it and the reserved paths are never public. */
+/**
+ * Check the form of a public route. The root, everything below it and the reserved paths are never public.
+ * An empty segment and a path parameter are refused, because some servers drop them and so read another path.
+ */
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;

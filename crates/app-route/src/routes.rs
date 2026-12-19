@@ -66,13 +66,15 @@ fn prefix(route: &str) -> Option<&str> {
 }
 
 /// Check the form of a public route. The root, everything below it and the reserved paths are never
-/// public.
+/// public. An empty segment and a path parameter are refused, because some servers drop them and so
+/// read another path.
 #[must_use]
 pub fn is_public_route_path(path: &str) -> bool {
     let base = prefix(path).unwrap_or(path);
     base != "/"
-        && !base.contains('*')
-        && !base.contains("%2F")
+        && ["*", "//", ";", "%2F", "%3B"]
+            .iter()
+            .all(|part| !base.contains(part))
         && !at_or_below(base, RESERVED)
         && normalize_path(base).is_ok_and(|normal| normal == base)
 }
