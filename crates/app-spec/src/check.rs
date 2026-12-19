@@ -4,7 +4,7 @@
 use crate::block::Block;
 use crate::form::{Finding, app_spec_version_of, check_form, step};
 use crate::issues::{
-    AppIssue, AppIssueCode, compare_issues, compare_steps, issue, newest_app_spec_version,
+    AppIssue, AppIssueCode, compare_issues, compare_steps, issue_of, newest_app_spec_version,
 };
 use crate::resolve::{AppPlace, issue_at_origin, resolve_spec};
 use crate::rules::{AppFacts, check_rules};
@@ -36,7 +36,7 @@ fn first_too_deep(value: &Value, path: String, level: u32) -> Option<AppIssue> {
             ("limit", MOST_LEVELS.into()),
             ("depth", level.into()),
         ];
-        return Some(issue(AppIssueCode::OutOfRange, &path, params));
+        return Some(issue_of(AppIssueCode::OutOfRange, &path, params));
     }
     let mut children: Vec<(String, &Value)> = match value {
         Value::Object(fields) => fields

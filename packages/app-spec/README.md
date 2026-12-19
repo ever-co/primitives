@@ -72,7 +72,7 @@ A generated value must pass the expression too. The check tries three samples. T
 
 ## Scope
 
-This package judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question.
+This package judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is answered by `@ever-co/app-capability`.
 
 `public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 

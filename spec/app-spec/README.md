@@ -107,6 +107,21 @@ These rules hold in both versions, those of the next section only in version 2. 
 | `override_unknown_name` | A target or an environment changes an entry of `needs`, `components` or `cron` that the document does not have. `what` says what is missing. If the need is there and is no `sql`, its `engines` are an `unknown_field`. |
 | `category_unknown` | A category is not in [categories.json](categories.json). A warning. |
 
+[Comparing an app with a target](../app-capability/README.md) has its own codes. They are in the same table, so that a product has one list, but no check of the document alone gives them:
+
+| Code | Meaning |
+| --- | --- |
+| `target_excluded` | The document says `supported: false` for this kind of target. |
+| `form_unavailable` | The target runs no form of the app, or no container beside it. `what` says which of the two. |
+| `sql_engine_unavailable` | The target has none of the engines that the app works with. |
+| `settled_engine_unavailable` | An installed app has its data in this `engine`. The target does not offer it any more, or the app does not work with it any more. |
+| `need_unavailable` | The target does not offer a need of this `type`. `form` is there if it is only missing in this form of the app. |
+| `need_option_missing` | The target offers the need, but not this version, extension or option. |
+| `sqlite_one_copy` | More than one copy of a component would share one SQLite file. |
+| `sign_in_mode_unavailable` | The app trusts headers with the name of a person, and others can reach it without the platform. |
+| `limit_above_target` | The app asks for more than the target allows. `wanted` and `offered` are whole numbers. |
+| `service_unavailable` | The target does not send mail, or does not receive it. A warning, because the app runs without. |
+
 A public route has the form that [app-route](../app-route/README.md) describes. The call of a job or a schedule may be below a public route, because it signs in with `authEnv`.
 
 ### Places
