@@ -20,13 +20,29 @@ export type PackageReason =
   | 'not_as_stated'
   /** The archive is not written in its one form. */
   | 'archive_form'
+  /** A JSON part is not in its one form or has other fields than it must have. */
+  | 'json_form'
+  /** A value of the configuration is not allowed. */
+  | 'value_form'
+  /** Something is not there that the form of the app needs or that the configuration names. */
+  | 'part_missing'
+  /** The form of the app cannot have this part. */
+  | 'part_forbidden'
+  /** The path of a migration does not start with the name of a database. */
+  | 'migration_path'
+  /** A migration says something else about itself than the configuration, or not in its first line. */
+  | 'migration_phase'
+  /** The packages of one index belong to different apps or versions. */
+  | 'not_one_app'
+  /** An index has two packages of one form. */
+  | 'form_twice'
   | 'path_too_long'
   | 'not_ascii';
 
 export interface PackageIssue {
   readonly code: PackageCode;
   readonly reason: PackageReason;
-  /** Empty when the issue belongs to no single path. */
+  /** A path, a part of the package or a field of its configuration. Empty when the issue belongs to a whole archive. */
   readonly path: string;
 }
 

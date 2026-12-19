@@ -24,6 +24,22 @@ pub enum PackageReason {
     NotAsStated,
     /// The archive is not written in its one form.
     ArchiveForm,
+    /// A JSON part is not in its one form or has other fields than it must have.
+    JsonForm,
+    /// A value of the configuration is not allowed.
+    ValueForm,
+    /// Something is not there that the form of the app needs or that the configuration names.
+    PartMissing,
+    /// The form of the app cannot have this part.
+    PartForbidden,
+    /// The path of a migration does not start with the name of a database.
+    MigrationPath,
+    /// A migration says something else about itself than the configuration, or not in its first line.
+    MigrationPhase,
+    /// The packages of one index belong to different apps or versions.
+    NotOneApp,
+    /// An index has two packages of one form.
+    FormTwice,
     PathTooLong,
     NotAscii,
 }
@@ -40,6 +56,14 @@ impl PackageReason {
             Self::NotAFile => "not_a_file",
             Self::NotAsStated => "not_as_stated",
             Self::ArchiveForm => "archive_form",
+            Self::JsonForm => "json_form",
+            Self::ValueForm => "value_form",
+            Self::PartMissing => "part_missing",
+            Self::PartForbidden => "part_forbidden",
+            Self::MigrationPath => "migration_path",
+            Self::MigrationPhase => "migration_phase",
+            Self::NotOneApp => "not_one_app",
+            Self::FormTwice => "form_twice",
             Self::PathTooLong => "path_too_long",
             Self::NotAscii => "not_ascii",
         }
@@ -49,7 +73,8 @@ impl PackageReason {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PackageIssue {
     pub reason: PackageReason,
-    /// Empty when the issue belongs to no single path.
+    /// A path, a part of the package or a field of its configuration. Empty when the issue belongs to
+    /// a whole archive.
     pub path: String,
 }
 
