@@ -182,27 +182,28 @@ trait Narrow: Clone {
 }
 
 /// Replace each entry that waits by what it has in common with the old ones.
-fn keep<T: Narrow>(next: &[T], old: &[&T], waits: impl FnMut(&T) -> bool) -> Vec<T> {
-    let is_waiting: Vec<bool> = next.iter().map(waits).collect();
-    let others = next.iter().zip(&is_waiting);
-    let others = others.filter_map(|(entry, waits)| (!waits).then_some(entry));
-    let mut added: Vec<T> = Vec::new();
-    let mut kept = Vec::new();
-    for (entry, waits) in next.iter().zip(&is_waiting) {
-        if !waits {
-            kept.push(entry.clone());
-            continue;
-        }
-        for both in old.iter().filter_map(|before| entry.common(before)) {
-            let is_known = others.clone().any(|one| one.covers(&both))
-                || added.iter().any(|one| one.covers(&both));
-            if !is_known {
-                kept.push(both.clone());
-                added.push(both);
-            }
+fn keep<T: Narrow>(next: &[T], old: &[&T], mut waits: impl FnMut(&T) -> bool) -> Vec<T> {
+    let mut found: Vec<(T, bool)> = Vec::new();
+    for entry in next {
+        if waits(entry) {
+            let both = old.iter().filter_map(|before| entry.common(before));
+            found.extend(both.map(|both| (both, false)));
+        } else {
+            found.push((entry.clone(), true));
         }
     }
-    kept
+    // What another entry covers is left out, if the document does not say it itself. Of two that give the same
+    // the first one stays.
+    let is_needed = |at: usize, (entry, is_own): &(T, bool)| {
+        let mut others = found.iter().enumerate().filter(|(place, _)| *place != at);
+        *is_own
+            || !others.any(|(place, (one, is_own))| {
+                one.covers(entry) && (*is_own || place < at || !entry.covers(one))
+            })
+    };
+    let kept = found.iter().enumerate();
+    let kept = kept.filter(|(at, entry)| is_needed(*at, entry));
+    kept.map(|(_, (entry, _))| entry.clone()).collect()
 }
 
 /// The end that comes first.
