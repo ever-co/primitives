@@ -13,6 +13,19 @@ const next = planStockChanges(stock, [
 fromBaseUnits(availableUnits(next), 3); // '1.250'
 ```
 
+Add, take away and compare the counts themselves. The arithmetic works on the same base unit count `toBaseUnits` returns, so a reversal and a difference between two levels stay exact:
+
+```ts
+import { add, compare, negate, subtract, sum } from '@ever-co/quantity';
+
+compare(5000, 1250); // 1
+subtract(5000, [1250, 250]); // 3500
+sum([5000, 1250]); // 6250
+negate(1250); // -1250, a quantity, not yet a stock movement
+```
+
+A count outside -9,007,199,254,740,991 through 9,007,199,254,740,991 is `INVALID_QUANTITY`, and a total is refused at the step that leaves that range, not by its final total.
+
 Use one scale and unit throughout a plan. The functions return new balances and throw a `QuantityError` on failure. Handle its stable `code` field. The initial balance is unchanged even if a later action fails.
 
 Check the specific hold's owner, remaining quantity, expiry and revision in the host transaction. Persist the ledger, updated balance and replay record together. Keep backorders and oversubscribed balances on a policy that supports them. Read the [contract](../../spec/quantity/README.md) for range and precision limits.

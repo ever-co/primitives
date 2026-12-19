@@ -3,6 +3,7 @@
 
 #![doc = include_str!("../README.md")]
 
+use std::cmp::Ordering;
 use std::fmt;
 
 /// Largest unit count shared by every supported runtime.
@@ -92,6 +93,90 @@ pub fn from_base_units(units: i64, scale: i32) -> Result<String, QuantityError> 
         text.insert(text.len() - places, '.');
     }
     Ok(text)
+}
+
+/// A unit count an arithmetic operation carries. `to_base_units` hands one over
+/// and `from_base_units` takes one back; arithmetic takes and returns the same
+/// kind of count. Stock counts stay unsigned - the stock contract refuses a
+/// negative before any arithmetic runs - while arithmetic spans `-MAX_UNITS`
+/// through `MAX_UNITS`, because a reversal, a write-off and a difference between
+/// two levels are quantities the products already write.
+fn checked_count(units: i64) -> Result<i64, QuantityError> {
+    if (-MAX_UNITS..=MAX_UNITS).contains(&units) {
+        Ok(units)
+    } else {
+        Err(QuantityError::InvalidQuantity)
+    }
+}
+
+/// Whether a total of two in-range counts is one the contract can publish.
+/// Two counts of `2^53 - 1` add to `18014398509481982`, which is outside the
+/// range even though it still fits `i64`, so every fold is checked.
+fn within_range(total: i64) -> Option<i64> {
+    if (-MAX_UNITS..=MAX_UNITS).contains(&total) {
+        Some(total)
+    } else {
+        None
+    }
+}
+
+/// Add two unit counts. A total outside `-MAX_UNITS` through `MAX_UNITS` is
+/// refused with `INVALID_QUANTITY`; it is never wrapped, narrowed or rounded.
+pub fn add(left: i64, right: i64) -> Result<i64, QuantityError> {
+    let left = checked_count(left)?;
+    let right = checked_count(right)?;
+    left.checked_add(right)
+        .and_then(within_range)
+        .ok_or(QuantityError::InvalidQuantity)
+}
+
+/// Take each unit count of a list from the first one, in order. An empty list is
+/// the identity, so `subtract(total, &[])` is `total`. A result below
+/// `-MAX_UNITS` or above `MAX_UNITS` is refused with `INVALID_QUANTITY`; a
+/// negative result inside the range is an answer, not a failure, and the caller
+/// that owns a stock floor refuses it at the stock boundary.
+pub fn subtract(minuend: i64, subtrahends: &[i64]) -> Result<i64, QuantityError> {
+    let mut rest = checked_count(minuend)?;
+    for subtrahend in subtrahends {
+        rest = rest
+            .checked_sub(checked_count(*subtrahend)?)
+            .and_then(within_range)
+            .ok_or(QuantityError::InvalidQuantity)?;
+    }
+    Ok(rest)
+}
+
+/// Add a list of unit counts. `sum(&[])` is zero, the same start a fold uses.
+/// The running total is kept inside the contract at every step, so a long list
+/// never produces an intermediate wider than the result the runtime can publish.
+pub fn sum(values: &[i64]) -> Result<i64, QuantityError> {
+    let mut total: i64 = 0;
+    for value in values {
+        total = total
+            .checked_add(checked_count(*value)?)
+            .and_then(within_range)
+            .ok_or(QuantityError::InvalidQuantity)?;
+    }
+    Ok(total)
+}
+
+/// Order two unit counts: -1 when the first is smaller, 0 when they are equal,
+/// 1 when it is larger.
+pub fn compare(left: i64, right: i64) -> Result<i8, QuantityError> {
+    let left = checked_count(left)?;
+    let right = checked_count(right)?;
+    Ok(match left.cmp(&right) {
+        Ordering::Less => -1,
+        Ordering::Equal => 0,
+        Ordering::Greater => 1,
+    })
+}
+
+/// Turn a unit count into the same amount in the opposite direction. The range is
+/// symmetric, so the answer of an in-range input is always in range, and
+/// `negate(negate(value))` is `value`.
+pub fn negate(value: i64) -> Result<i64, QuantityError> {
+    Ok(-checked_count(value)?)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

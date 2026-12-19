@@ -53,6 +53,64 @@ export function fromBaseUnits(units: number, scale: number): string {
   return digits.slice(0, -scale) + '.' + digits.slice(-scale);
 }
 
+/** The answer to `compare`: -1 when the first count is smaller, 0 when equal, 1 when larger. */
+export type Ordering = -1 | 0 | 1;
+
+const MAX_UNITS = Number.MAX_SAFE_INTEGER;
+const MIN_UNITS = -Number.MAX_SAFE_INTEGER;
+
+/** A unit count arithmetic carries: the count `toBaseUnits` returns. Stock counts stay unsigned, where
+`snapshot` refuses a negative before any arithmetic runs; arithmetic spans `-MAX_UNITS` through `MAX_UNITS`
+because a reversal, a write-off and a difference between two levels are quantities the products already write. */
+function count(value: number): number {
+  if (!Number.isSafeInteger(value) || value < MIN_UNITS || value > MAX_UNITS) throw new QuantityError('INVALID_QUANTITY');
+  return value;
+}
+
+/** Two counts of `2^53 - 1` add to `18014398509481982`, which is outside the range even though a double can
+still hold it exactly, so every fold is measured on a `BigInt` and refused rather than narrowed. The value the
+function publishes is a `number`, because it is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
+function checkedTotal(total: bigint): bigint {
+  if (total > BigInt(MAX_UNITS) || total < BigInt(MIN_UNITS)) throw new QuantityError('INVALID_QUANTITY');
+  return total;
+}
+
+/** Add two unit counts. A total outside the range is refused with `INVALID_QUANTITY`, never wrapped or rounded. */
+export function add(left: number, right: number): number {
+  return Number(checkedTotal(BigInt(count(left)) + BigInt(count(right))));
+}
+
+/** Take each unit count of a list from the first one, in order. An empty list is the identity. A negative
+result inside the range is an answer, not a failure; the caller that owns a stock floor refuses it there. */
+export function subtract(minuend: number, subtrahends: readonly number[]): number {
+  if (!Array.isArray(subtrahends)) throw new QuantityError('INVALID_QUANTITY');
+  let rest = BigInt(count(minuend));
+  for (const subtrahend of subtrahends) rest = checkedTotal(rest - BigInt(count(subtrahend)));
+  return Number(rest);
+}
+
+/** Add a list of unit counts. `sum([])` is zero, the same start a fold uses. The running total stays inside
+the contract at every step, so no intermediate is wider than the published result. */
+export function sum(values: readonly number[]): number {
+  if (!Array.isArray(values)) throw new QuantityError('INVALID_QUANTITY');
+  let total = 0n;
+  for (const value of values) total = checkedTotal(total + BigInt(count(value)));
+  return Number(total);
+}
+
+/** Order two unit counts: -1 when the first is smaller, 0 when they are equal, 1 when it is larger. */
+export function compare(left: number, right: number): Ordering {
+  const first = count(left);
+  const second = count(right);
+  return first < second ? -1 : first > second ? 1 : 0;
+}
+
+/** Turn a unit count into the same amount in the opposite direction. The range is symmetric, so the answer of
+an in-range input is always in range and `negate(negate(value))` is `value`. */
+export function negate(value: number): number {
+  return Number(checkedTotal(-BigInt(count(value))));
+}
+
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;

@@ -1,7 +1,7 @@
 [package]
 name = "ever-quantity"
-version = "0.1.1"
-description = "Exact base units and checked stock changes"
+version = "0.2.0"
+description = "Exact base units, exact integer arithmetic and checked stock changes"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
