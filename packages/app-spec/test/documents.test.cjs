@@ -22,10 +22,11 @@ function changed(document, [pointer, ...value]) {
 }
 
 /** What a product would know, from the lists of an example. */
-function factsOf({ licenses, secrets, ...facts } = {}) {
+function factsOf({ licenses, patterns, secrets, ...facts } = {}) {
   return {
     ...facts,
     ...(licenses && { licenseClass: spdx => licenses[spdx] }),
+    ...(patterns && { matchesPattern: (pattern, text) => patterns[pattern]?.includes(text) }),
     ...(secrets && { looksSecret: text => secrets.includes(text) }),
   };
 }
