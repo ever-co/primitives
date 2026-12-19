@@ -14,7 +14,7 @@ workspace = true
 [dependencies]
 ryu-js.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
-ever-money = { path = "../money", version = "0.1.1" }
+ever-money = { path = "../money", version = "0.1.2" }
 ever-rules = { path = "../rules", version = "0.1.0" }
 time.workspace = true
 serde.workspace = true
