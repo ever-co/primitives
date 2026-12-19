@@ -61,7 +61,7 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const named = byName(spec.components);
   const settings = byName(spec.env);
   /** Whether the app runs as containers. A worker or static files need no components. */
-  const runsContainers = version === 1 || !isThere(spec.runtime)
+  const runsContainers = !isThere(spec.runtime)
     || !!spec.runtime && (spec.runtime.form === 'container' || !isThere(spec.runtime.form));
 
   function amount(text: Field<string>, [least, most]: readonly [string, string], what: string, path: string): number | undefined {

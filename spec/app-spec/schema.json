@@ -908,7 +908,7 @@
       "minLength": 1,
       "maxLength": 500,
       "pattern": "^(https://[^\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+|[^:]+)$",
-      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)\\.[Gg][Ii][Tt](/|$)"},
+      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)(\\.[Gg][Ii][Tt]|[Gg][Ii][Tt]~1)[ .]*(:|/|$)"},
       "x-code": "path_outside_repository"
     },
     "form": {"description": "The form in which the app runs.", "enum": ["container", "worker", "static"]},
@@ -1269,7 +1269,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 200,
-      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)\\.[Gg][Ii][Tt](/|$)"},
+      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)(\\.[Gg][Ii][Tt]|[Gg][Ii][Tt]~1)[ .]*(:|/|$)"},
       "x-code": "path_outside_repository"
     },
     "purpose": {"type": "string", "minLength": 1, "maxLength": 300},
@@ -1278,7 +1278,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 255,
-      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)\\.[Gg][Ii][Tt](/|$)"},
+      "not": {"pattern": "^/|^[A-Za-z]:|\\\\|[\\u0000-\\u001f\\u007f-\\u009f]|(^|/)\\.\\.(/|$)|(^|/)(\\.[Gg][Ii][Tt]|[Gg][Ii][Tt]~1)[ .]*(:|/|$)"},
       "x-code": "path_outside_repository"
     },
     "resources": {

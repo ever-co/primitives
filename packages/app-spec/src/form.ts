@@ -144,6 +144,15 @@ export function environmentsOf(document: unknown): (readonly [name: string, envi
     .sort(([a], [b]) => compareText(a, b));
 }
 
+/**
+ * Whether a setting of `env` is a secret. A generated value always is, so never read the field `secret` alone. If that
+ * field is not a plain `false`, the setting counts as a secret.
+ */
+export function isSecretSetting(setting: unknown): boolean {
+  if (!isObject(setting)) return false;
+  return setting['generate'] !== undefined || setting['secret'] !== undefined && setting['secret'] !== false;
+}
+
 export interface CheckedForm {
   /** What is wrong, not sorted. */
   readonly findings: Finding[];
