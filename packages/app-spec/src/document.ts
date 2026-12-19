@@ -435,7 +435,7 @@ export interface AppSqlNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -457,7 +457,7 @@ export interface AppFilesNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -475,7 +475,7 @@ export interface AppKeyValueNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -491,7 +491,7 @@ export interface AppQueueNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -511,7 +511,7 @@ export interface AppStateNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -527,7 +527,7 @@ export interface AppCacheNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -545,7 +545,7 @@ export interface AppVectorsNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -563,7 +563,7 @@ export interface AppBrowserNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -577,7 +577,7 @@ export interface AppStepsNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -593,7 +593,7 @@ export interface AppImagesNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -607,7 +607,7 @@ export interface AppOtherAppNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -625,7 +625,7 @@ export interface AppMetricsNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -639,7 +639,7 @@ export interface AppOutboundNeed {
   /** The app works without it. The person is asked. */
   readonly optional?: boolean;
   /** The person may give the address of an own one instead. */
-  readonly external?: AppSqlExternal;
+  readonly external?: AppNeedExternal;
   /** Entries of one group are asked for and switched off together. */
   readonly group?: string;
   /** What the app does with it. */
@@ -665,7 +665,7 @@ export type AppNeed =
   | AppOutboundNeed;
 
 /** The person may give the address of an own one instead. */
-export type AppSqlExternal =
+export type AppNeedExternal =
   | 'allowed';
 
 /** Engine. */

@@ -56,6 +56,10 @@ function typeOf(node, owner, field) {
   }
   if (node.oneOf) {
     return declare(name, field, shapeOf(node), doc, () => {
+      // What all of them have is named after the whole, not after the first one.
+      for (const [inner, child] of Object.entries(node.oneOf[0].properties)) {
+        if (node.oneOf.every(({ properties }) => shapeOf(properties[inner]) === shapeOf(child))) typeOf(child, name, inner);
+      }
       const parts = node.oneOf.map(part => {
         const tag = part.properties.type.const;
         return { tag, fields: fieldsOf(part, needOf(tag).replace(/Need$/, '')).filter(one => one.field !== 'type') };

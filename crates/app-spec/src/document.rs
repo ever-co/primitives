@@ -646,7 +646,7 @@ pub struct AppNeed {
     pub optional: Option<bool>,
     /// The person may give the address of an own one instead.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub external: Option<AppSqlExternal>,
+    pub external: Option<AppNeedExternal>,
     /// Entries of one group are asked for and switched off together.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
@@ -782,7 +782,7 @@ pub struct AppOutboundNeed {
 /// The person may give the address of an own one instead.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum AppSqlExternal {
+pub enum AppNeedExternal {
     Allowed,
 }
 
