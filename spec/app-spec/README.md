@@ -75,7 +75,7 @@ These rules hold in both versions, `exactly_one_of` only in version 2. They judg
 | `license_declared_mismatch` | `license.class` is `green`, and the caller knows the licence by another class, which is `class`. |
 | `keypair_format_unsupported` | `base64url-raw` is used for another type than `ed25519` or `ec-p256`. |
 | `keypair_password_invalid` | `reason` is `missing`, `itself`, `unknown_name`, `not_secret`, `not_generated`, or `other_format` for a password beside another format than `pkcs12`. |
-| `sourceOfferMissing` | The caller says that the repository is not public, `source.relation` is not `link`, and `license.sourceOfferUrl` is missing. |
+| `sourceOfferMissing` | The caller says that the repository is not public, and `license.sourceOfferUrl` is missing. With `source.relation: link` only if `license.spdx` has a licence whose id starts with `AGPL-`, in any letter case, because the linked repository is the original itself. |
 | `public_bucket_undeclared` | A bucket in `publicBuckets` is not in `buckets`. |
 | `blueprint_repo_outside_org` | The repository of the template belongs to somebody else. |
 | `exactly_one_of` | Both or none of two fields are there: `command` and `http` of a job or a schedule, `http` and `tcp` of a probe, `value` and `fromEnv` of a build argument. `found` is `both` or `neither`. |

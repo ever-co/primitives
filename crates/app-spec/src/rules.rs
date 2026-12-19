@@ -81,6 +81,15 @@ fn by_name<'a>(spec: Block<'a>, list: &str) -> BTreeMap<&'a str, Block<'a>> {
     found
 }
 
+/// Whether an SPDX expression has a licence whose id starts with `AGPL-`.
+fn names_agpl(expression: &str) -> bool {
+    let ends_id = |letter: char| !letter.is_ascii_alphanumeric() && !".-".contains(letter);
+    expression.split(ends_id).any(|id| {
+        id.get(..5)
+            .is_some_and(|start| start.eq_ignore_ascii_case("AGPL-"))
+    })
+}
+
 fn role_of(component: Block<'_>) -> Option<&str> {
     component.text("role").given()
 }
@@ -248,12 +257,18 @@ impl<'a> Rules<'a> {
         let license = self.spec.block("license");
         let offer = license.then(|license| license.text("sourceOfferUrl"));
         let is_hidden = self.facts.repository_is_public == Some(false);
-        let is_link = matches!(relation, Field::Wrong | Field::Given("link"));
-        if is_hidden && !is_link && offer.is_absent() {
+        let spdx = license.then(|license| license.text("spdx")).given();
+        // A linked repository is the original itself. It owes its source code only under a licence of this
+        // family.
+        let asks = match relation {
+            Field::Given("link") => spdx.is_some_and(names_agpl),
+            Field::Given(_) | Field::Absent => true,
+            Field::Wrong => false,
+        };
+        if is_hidden && asks && offer.is_absent() {
             self.report(Code::SourceOfferMissing, "license/sourceOfferUrl", []);
         }
         let stated = license.then(|license| license.text("class"));
-        let spdx = license.then(|license| license.text("spdx")).given();
         let class = spdx
             .zip(self.facts.license_class)
             .and_then(|(spdx, class)| class(spdx));

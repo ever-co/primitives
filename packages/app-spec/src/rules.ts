@@ -26,6 +26,8 @@ export interface AppFacts {
 const secretWords = /SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|CREDENTIAL|APIKEY|API_KEY/;
 const sources = ['value', 'from', 'template', 'generate', 'prompt'] as const;
 const reservedPrefix = 'EVER_WORKS_';
+/** A licence in an SPDX expression whose id starts with `AGPL-`. */
+const agpl = /(^|[^a-z0-9.-])agpl-/i;
 
 /** Least and largest amounts as they are written. */
 const limits = {
@@ -140,8 +142,9 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     if (upstreamPullRequests?.requireApproval === false) {
       report('upstream_pr_approval_required', 'upstreamPullRequests/requireApproval');
     }
-    const isLink = source === null || relation === null ? undefined : relation === 'link';
-    if (facts.repositoryIsPublic === false && isLink === false && license !== null && !isThere(license?.sourceOfferUrl)) {
+    // A linked repository is the original itself. It owes its source code only under a licence of this family.
+    const asks = relation === 'link' ? agpl.test(license?.spdx ?? '') : source !== null && relation !== null;
+    if (facts.repositoryIsPublic === false && asks && license !== null && !isThere(license?.sourceOfferUrl)) {
       report('sourceOfferMissing', 'license/sourceOfferUrl');
     }
     const known = license?.class === 'green' && license.spdx ? facts.licenseClass?.(license.spdx) : undefined;
