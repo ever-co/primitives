@@ -1,0 +1,522 @@
+[
+  {
+    "id": "EL01",
+    "rule": "C8",
+    "anchor": "PPS:583-591",
+    "note": "a row priced in another currency is eliminated, never converted",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "EUR", "amount": "10.00" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_ROW_CURRENCY_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL02",
+    "rule": "C8",
+    "anchor": "PPS:2143-2151",
+    "note": "a currency is matched after trimming and upper-casing",
+    "input": {
+      "request": {
+        "currency": "usd",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": " USD ", "amount": "10.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "currency": "USD", "amount": "10.000000" }
+  },
+  {
+    "id": "EL03",
+    "rule": "C9",
+    "anchor": "PPS:817-820",
+    "note": "a draft row does not compete",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "status": "DRAFT" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_NOT_ACTIVE" }]
+    }
+  },
+  {
+    "id": "EL04",
+    "rule": "C9",
+    "anchor": "PPS:817-820",
+    "note": "a retired row does not compete",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "status": "INACTIVE" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_NOT_ACTIVE" }]
+    }
+  },
+  {
+    "id": "EL05",
+    "rule": "C9",
+    "anchor": "PPS:2266",
+    "note": "a row that states no status is active",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "status": null }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL06",
+    "rule": "C12",
+    "anchor": "PPS:841-866",
+    "note": "a row naming a list that did not load is not a default price either",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L9" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_NOT_LOADED" }]
+    }
+  },
+  {
+    "id": "EL07",
+    "rule": "C12",
+    "anchor": "PPS:841-866",
+    "note": "a soft-deleted list withdraws its rows instead of making them default prices",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "OLD", "type": "SALE" }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L9" },
+          { "id": "R2", "currency": "USD", "amount": "12.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "12.000000",
+      "source": "DEFAULT_PRICE",
+      "priceListId": null,
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_NOT_LOADED" }]
+    }
+  },
+  {
+    "id": "EL08",
+    "rule": "C13",
+    "anchor": "PPS:845-852",
+    "note": "a default price is not a candidate of a dry run",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "priceListId": "L1",
+        "lists": [{ "id": "L1", "code": "DRAFT", "type": "SALE", "status": "DRAFT" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_NOT_IN_REQUESTED_LIST" }]
+    }
+  },
+  {
+    "id": "EL09",
+    "rule": "C15",
+    "anchor": "PPS:879-884",
+    "note": "a draft list is not eligible outside its own dry run",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "NEW", "type": "SALE", "status": "DRAFT" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_NOT_ACTIVE" }]
+    }
+  },
+  {
+    "id": "EL10",
+    "rule": "C15",
+    "anchor": "PPS:879-884",
+    "note": "the dry run of a draft list still prices its rows",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "priceListId": "L1",
+        "lists": [{ "id": "L1", "code": "NEW", "type": "SALE", "status": "DRAFT" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "source": "PRICE_LIST",
+      "priceListId": "L1"
+    }
+  },
+  {
+    "id": "EL11",
+    "rule": "C15",
+    "anchor": "PPS:879-884",
+    "note": "the dry run of a retired list still prices its rows",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "priceListId": "L1",
+        "lists": [{ "id": "L1", "code": "PAST", "type": "SALE", "status": "INACTIVE" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL12",
+    "rule": "C15",
+    "anchor": "PPS:2245",
+    "note": "a list that states no status is active",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "OPEN", "type": "SALE", "status": null }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL13",
+    "rule": "C16",
+    "anchor": "PPS:886-891",
+    "note": "a dry run of one list withdraws the rows of another",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "priceListId": "L1",
+        "lists": [
+          { "id": "L1", "code": "A", "type": "SALE" },
+          { "id": "L2", "code": "B", "type": "SALE" }
+        ],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L2" },
+          { "id": "R2", "currency": "USD", "amount": "11.00", "priceListId": "L1" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "11.000000",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_NOT_IN_REQUESTED_LIST" }]
+    }
+  },
+  {
+    "id": "EL14",
+    "rule": "C18",
+    "anchor": "PPS:898-901",
+    "note": "a list that states a currency prices only rows in that currency",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "EUR ONLY", "type": "SALE", "currency": "EUR" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_CURRENCY_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL15",
+    "rule": "C18",
+    "anchor": "PPS:898-901",
+    "note": "a list with no currency of its own prices rows of the request currency",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ANY", "type": "SALE", "currency": null }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL16",
+    "rule": "C19",
+    "anchor": "PPS:903-906",
+    "note": "a channel-bound list does not apply when the caller has no channel",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "SHOP", "type": "SALE", "channelId": "ch1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_CHANNEL_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL17",
+    "rule": "C19",
+    "anchor": "PPS:903-906",
+    "note": "the bound channel matches the caller's",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "channelId": "ch1",
+        "lists": [{ "id": "L1", "code": "SHOP", "type": "SALE", "channelId": "ch1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": [
+        "price-list:SHOP",
+        "channel:ch1",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "id": "EL18",
+    "rule": "C19",
+    "anchor": "PPS:908-911",
+    "note": "a region-bound list does not apply in another region",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r2",
+        "lists": [{ "id": "L1", "code": "EU", "type": "SALE", "regionId": "r1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_REGION_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL19",
+    "rule": "C19",
+    "anchor": "PPS:908-911",
+    "note": "the bound region matches the caller's",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "regionId": "r1",
+        "lists": [{ "id": "L1", "code": "EU", "type": "SALE", "regionId": "r1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": [
+        "price-list:EU",
+        "region:r1",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "id": "EL20",
+    "rule": "C19",
+    "anchor": "PPS:912-915",
+    "note": "a group-bound list does not apply to a customer outside the group",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "customerGroupIds": ["g2"],
+        "lists": [{ "id": "L1", "code": "VIP", "type": "SALE", "customerGroupId": "g1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_CUSTOMER_GROUP_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL21",
+    "rule": "C19",
+    "anchor": "PPS:912-915",
+    "note": "one of the caller's groups matches the bound one",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "customerGroupIds": ["g0", "g1"],
+        "lists": [{ "id": "L1", "code": "VIP", "type": "SALE", "customerGroupId": "g1" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": [
+        "price-list:VIP",
+        "customer-group:g1",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  },
+  {
+    "id": "EL22",
+    "rule": "C14",
+    "anchor": "PPS:868-877",
+    "note": "a list of another scope has no say over the row",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "OTHER ORG", "type": "SALE", "scope": "orgB" }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1", "scope": "orgA" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_LIST_SCOPE_MISMATCH" }]
+    }
+  },
+  {
+    "id": "EL23",
+    "rule": "C14",
+    "anchor": "PPS:868-877",
+    "note": "a row that states no scope is not contradicted by its list's",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ACME", "type": "SALE", "scope": "orgA" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL24",
+    "rule": "C14",
+    "anchor": "PPS:868-877",
+    "note": "the same scope on both sides is the row's own list",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ACME", "type": "SALE", "scope": "orgA" }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1", "scope": "orgA" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "EL25",
+    "rule": "C20",
+    "anchor": "PPS:1646-1652",
+    "note": "the host's rules can withdraw a candidate",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      },
+      "rules": { "R1": { "applies": false } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_RULES_REFUSED" }]
+    }
+  },
+  {
+    "id": "EL26",
+    "rule": "C48",
+    "anchor": "PPS:2015-2046",
+    "note": "the rules that made a row apply are named first in the trace",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "SUMMER", "type": "SALE" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      },
+      "rules": { "R1": { "applies": true, "matchedRules": ["variant-in-org-a", "sellable-channel"] } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "matchedRules": [
+        "variant-in-org-a",
+        "sellable-channel",
+        "price-list:SUMMER",
+        "tax-exclusive",
+        "context:USD@2026-06-15T12:00:00.000Z"
+      ]
+    }
+  }
+]

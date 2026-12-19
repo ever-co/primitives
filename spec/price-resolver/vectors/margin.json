@@ -1,0 +1,268 @@
+[
+  {
+    "id": "MG01",
+    "rule": "C44",
+    "anchor": "PPS:1828-1860",
+    "note": "a price below its margin floor is priced and reported, never refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "costAmount": "9",
+            "minMarginPercent": "0.25"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG02",
+    "rule": "C44",
+    "anchor": "PPS:1828-1860",
+    "note": "a price above its floor is said nothing about",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "13.00",
+            "costAmount": "9",
+            "minMarginPercent": "0.25"
+          }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "13.000000", "notices": [] }
+  },
+  {
+    "id": "MG03",
+    "rule": "C44",
+    "anchor": "PPS:1828-1830",
+    "note": "a row that states no floor is never measured",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "1.00", "costAmount": "9" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "1.000000", "notices": [] }
+  },
+  {
+    "id": "MG04",
+    "rule": "C44",
+    "anchor": "PPS:1840-1846",
+    "note": "a floor of 100 % cannot be computed, which is reported instead of failing the call",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "costAmount": "9",
+            "minMarginPercent": "1"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_UNCHECKED" }]
+    }
+  },
+  {
+    "id": "MG05",
+    "rule": "C44",
+    "anchor": "PPS:1848-1851",
+    "note": "with no cost known there is no floor, so nothing is reported",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "minMarginPercent": "0.25" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "10.000000", "notices": [] }
+  },
+  {
+    "id": "MG06",
+    "rule": "C44",
+    "anchor": "PPS:1838-1843",
+    "note": "the floor is measured against the host's cost as well as the row's own",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "minMarginPercent": "0.25" }]
+      },
+      "bases": { "R1": { "amount": "9", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG07",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "a price exactly at its floor is not below it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "12.00",
+            "costAmount": "9",
+            "minMarginPercent": "0.25"
+          }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "12.000000", "notices": [] }
+  },
+  {
+    "id": "MG08",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "the floor is cost ÷ (1 − margin), so a hair of margin lifts it above the price",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "costAmount": "10",
+            "minMarginPercent": "0.000001"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG09",
+    "rule": "C44",
+    "anchor": "PPS:1840-1846",
+    "note": "a host cost in another currency makes the floor uncomputable, which is reported and not a silent comparison",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "minMarginPercent": "0.25" }]
+      },
+      "bases": { "R1": { "amount": "9", "currency": "EUR" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_UNCHECKED" }]
+    }
+  },
+  {
+    "id": "MG10",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "the floor is measured against the amount a derived winner derived",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.5",
+            "baseSource": "COST",
+            "costAmount": "20",
+            "minMarginPercent": "0.25"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "baseAmount": "20.000000",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG11",
+    "rule": "C34",
+    "anchor": "PPS:1483-1489",
+    "note": "the defect notice and the margin notice are both reported, in the order the resolution found them",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "percent": "0.25",
+            "baseSource": "LIST",
+            "costAmount": "9",
+            "minMarginPercent": "0.25"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [
+        { "candidateId": "R1", "code": "PRICE_COMPUTE_MODE_FIELDS" },
+        { "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }
+      ]
+    }
+  }
+]

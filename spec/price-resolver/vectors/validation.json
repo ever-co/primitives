@@ -1,0 +1,364 @@
+[
+  {
+    "id": "VA01",
+    "rule": "C2",
+    "anchor": "PPS:2143-2151",
+    "note": "a two-letter currency is refused, not padded",
+    "input": {
+      "request": {
+        "currency": "US",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_CURRENCY" }
+  },
+  {
+    "id": "VA02",
+    "rule": "C2",
+    "anchor": "PPS:2143-2151",
+    "note": "a four-letter code is refused",
+    "input": {
+      "request": {
+        "currency": "USDD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_CURRENCY" }
+  },
+  {
+    "id": "VA03",
+    "rule": "C2",
+    "anchor": "PPS:2143-2151",
+    "note": "the reported currency is the normalised one",
+    "input": {
+      "request": {
+        "currency": " usd ",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "currency": "USD", "priceId": "R1", "amount": "10.000000" }
+  },
+  {
+    "id": "VA04",
+    "rule": "C2",
+    "anchor": "PPS:2143-2151",
+    "note": "a candidate in a malformed currency is refused before it is compared",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "Dollar", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_CURRENCY" }
+  },
+  {
+    "id": "VA05",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "an instant without an offset is refused: the resolution does not read a clock",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DATE" }
+  },
+  {
+    "id": "VA06",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "text that is not an instant at all is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "next Tuesday",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DATE" }
+  },
+  {
+    "id": "VA07",
+    "rule": "C3",
+    "anchor": "PPS:2125-2141",
+    "note": "the instant is canonicalised, so the answer does not depend on how the caller spelled the offset",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T14:00:00.000+02:00",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "10.00",
+            "startsAt": "2026-06-15T11:59:59.999Z",
+            "endsAt": "2026-06-15T12:00:00.001Z"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "matchedRules": ["price-window", "tax-exclusive", "context:USD@2026-06-15T12:00:00.000Z"]
+    }
+  },
+  {
+    "id": "VA08",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a quantity finer than the storage scale is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "1.1234567",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "VA09",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a quantity that is not a decimal is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "quantity": "12 items",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "VA10",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "a cost that is not a decimal is refused where it is read",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST",
+            "costAmount": "9,50"
+          }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "VA11",
+    "rule": "C7",
+    "anchor": "PPS:995-1001",
+    "note": "a candidate without an identifier is refused: the tie-break needs it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_CANDIDATE_ID_REQUIRED" }
+  },
+  {
+    "id": "VA12",
+    "rule": "C7",
+    "anchor": "PPS:995-1001",
+    "note": "two candidates with one identifier are refused instead of decided by row order",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00" },
+          { "id": "R1", "currency": "USD", "amount": "11.00" }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_DUPLICATE_CANDIDATE" }
+  },
+  {
+    "id": "VA13",
+    "rule": "C7",
+    "anchor": "PPS:910-923",
+    "note": "two lists with one identifier are refused, because the override check compares list identity",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "L1", "code": "A", "type": "SALE" },
+          { "id": "L1", "code": "B", "type": "SALE" }
+        ],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "throws": "PRICE_DUPLICATE_LIST" }
+  },
+  {
+    "id": "VA14",
+    "rule": "C7",
+    "anchor": "PPS:954-986",
+    "note": "a list without an identifier is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "code": "A", "type": "SALE" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00" }]
+      }
+    },
+    "expect": { "throws": "PRICE_REQUEST_INVALID" }
+  },
+  {
+    "id": "VA15",
+    "rule": "C7",
+    "anchor": "PPS:954-986",
+    "note": "a list that is neither a sale nor an override is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "A", "type": "STANDARD" }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "throws": "PRICE_REQUEST_INVALID" }
+  },
+  {
+    "id": "VA16",
+    "rule": "C7",
+    "anchor": "PPS:974-976",
+    "note": "a fractional priority is refused: the tie-break compares integers",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "A", "type": "SALE", "priority": 1.5 }],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.00", "priceListId": "L1" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_PRIORITY" }
+  },
+  {
+    "id": "VA17",
+    "rule": "C7",
+    "anchor": "PPS:995-1001",
+    "note": "a request that is not a plain object is refused, whatever shape it came in",
+    "input": {
+      "request": [{ "currency": "USD", "at": "2026-06-15T12:00:00.000Z", "lists": [], "candidates": [] }]
+    },
+    "expect": { "throws": "PRICE_REQUEST_INVALID" }
+  },
+  {
+    "id": "VA18",
+    "rule": "C7",
+    "anchor": "PPS:593-608",
+    "note": "candidates stated as something other than an array is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": { "R1": { "currency": "USD", "amount": "10.00" } }
+      }
+    },
+    "expect": { "throws": "PRICE_REQUEST_INVALID" }
+  },
+  {
+    "id": "VA19",
+    "rule": "C7",
+    "anchor": "PPS:593-608",
+    "note": "a candidate row that is not a plain object is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [["R1", "USD", "10.00"]]
+      }
+    },
+    "expect": { "throws": "PRICE_REQUEST_INVALID" }
+  },
+  {
+    "id": "VA20",
+    "rule": "C47",
+    "anchor": "PPS:660-668",
+    "note": "nothing surviving is an answer of its own, with every reason named",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "EUR", "amount": "10.00" },
+          { "id": "R2", "currency": "USD", "amount": "10.00", "status": "DRAFT" },
+          { "id": "R3", "currency": "USD", "amount": "10.00", "endsAt": "2026-06-15T12:00:00.000Z" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [
+        { "candidateId": "R1", "code": "PRICE_ROW_CURRENCY_MISMATCH" },
+        { "candidateId": "R2", "code": "PRICE_NOT_ACTIVE" },
+        { "candidateId": "R3", "code": "PRICE_OUT_OF_WINDOW" }
+      ]
+    }
+  },
+  {
+    "id": "VA21",
+    "rule": "C47",
+    "anchor": "PPS:593-608",
+    "note": "an empty candidate set is no price, not an error",
+    "input": {
+      "request": { "currency": "USD", "at": "2026-06-15T12:00:00.000Z", "lists": [], "candidates": [] }
+    },
+    "expect": { "kind": "NO_PRICE", "currency": "USD", "eliminated": [] }
+  },
+  {
+    "id": "VA22",
+    "rule": "C5",
+    "anchor": "PPS:2160-2187",
+    "note": "an amount in scientific notation is refused: an amount is a decimal, not a float",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "1e2" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  }
+]

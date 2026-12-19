@@ -1,0 +1,305 @@
+[
+  {
+    "id": "BA01",
+    "rule": "C26",
+    "anchor": "PPS:1093-1101",
+    "note": "a base port that has nothing for the row eliminates it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": null }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "BA02",
+    "rule": "C26",
+    "anchor": "PPS:1093-1101",
+    "note": "a host that supplies no base port at all prices nothing from a LIST base",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "BA03",
+    "rule": "C29",
+    "anchor": "PPS:1232-1250",
+    "note": "a base in another currency is refused: this primitive reads no rate",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "EUR" } }
+    },
+    "expect": { "throws": "PRICE_BASE_CURRENCY_MISMATCH" }
+  },
+  {
+    "id": "BA04",
+    "rule": "C29",
+    "anchor": "PPS:2143-2151",
+    "note": "a base stated in the row's currency with different spelling is the same currency",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": " usd " } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "7.500000", "baseAmount": "10.000000" }
+  },
+  {
+    "id": "BA05",
+    "rule": "C29",
+    "anchor": "PPS:1874-1882",
+    "note": "the row's own cost beats the host's cost",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST",
+            "costAmount": "20"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "50", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "15.000000", "baseAmount": "20.000000" }
+  },
+  {
+    "id": "BA06",
+    "rule": "C29",
+    "anchor": "PPS:1883-1894",
+    "note": "with no cost of its own the row derives from the host's cost",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "50", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "37.500000", "baseAmount": "50.000000" }
+  },
+  {
+    "id": "BA07",
+    "rule": "C29",
+    "anchor": "PPS:1883-1892",
+    "note": "a cost of zero is no cost: a cost-plus row on it is eliminated, not priced at zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "0", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "BA08",
+    "rule": "C29",
+    "anchor": "PPS:1883-1892",
+    "note": "a negative cost from the host is no cost either",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "-3", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "BA09",
+    "rule": "C29",
+    "anchor": "PPS:1874-1882",
+    "note": "a cost the row states itself is used as stated, even at zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST",
+            "costAmount": "0"
+          }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "0.000000", "baseAmount": "0.000000" }
+  },
+  {
+    "id": "BA10",
+    "rule": "C29",
+    "anchor": "PPS:2175-2187",
+    "note": "a base wider than the storage scale is refused rather than trimmed",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10.0000000", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "BA11",
+    "rule": "C29",
+    "anchor": "PPS:1253-1258",
+    "note": "a cost from the host in another currency is the same closed refusal",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "baseSource": "COST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "50", "currency": "CHF" } }
+    },
+    "expect": { "throws": "PRICE_BASE_CURRENCY_MISMATCH" }
+  },
+  {
+    "id": "BA12",
+    "rule": "C22",
+    "anchor": "PPS:1076-1081",
+    "note": "a row that states neither an amount nor a derivation is eliminated, not priced at zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD" },
+          { "id": "R2", "currency": "USD", "amount": "12.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "12.000000",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  }
+]
