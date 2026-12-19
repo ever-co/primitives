@@ -51,6 +51,7 @@ use ever_app_route::{OriginRefusal, OriginRequest, OriginRules, check_origin};
 let rules = OriginRules {
     own: "https://notes.example.com",
     peer: &|host| (host == "tasks.example.com").then_some(false),
+    granted: false,
     listed: &["https://partner.example"],
 };
 let send = |origin| {
@@ -65,5 +66,7 @@ assert_eq!(send("https://elsewhere.example"), Err(OriginRefusal::OriginRefused))
 Answer preflights with `answer_preflight` before you look for a session. Call `check_origin` for every request, before you use a cookie. Set `bearer` only when the request is decided by a bearer token alone. `check_own_page` guards the forms of the gateway itself. `readable_by` gives the fields that let an allowed page read an answer that the gateway writes. `protective_headers` gives the fields to append to an answer of the app. Append them, and never replace a field of the app by one of them.
 
 Send every answer of the app through `readable_answer`, also one to `GET` and one on a public route, because requests that only read are not refused. It takes away the fields with which an app names its readers itself, and names an origin only when `check_origin` would let it change something. An app keeps its own fields only when its document says that it answers such questions itself.
+
+Set `granted` to false only when no other app has a grant to this one. While one has, or while an origin is listed, every answer says in `Vary` that it depends on the origin, so that no cache gives the answer for one page to another.
 
 Give hosts and paths as text. A request head that is not ASCII is refused by every function.

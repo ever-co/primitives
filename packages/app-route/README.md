@@ -66,6 +66,7 @@ const grants = new Map([['tasks.example.com', true], ['other.example.com', false
 const rules: OriginRules = {
   self: 'https://notes.example.com',
   peer: host => grants.get(host),
+  granted: [...grants.values()].includes(true),
   listed: ['https://partner.example'],
 };
 
@@ -77,12 +78,14 @@ checkOrigin({
 }, rules); // { ok: false, code: 'cross_app_denied' }
 readableAnswer(
   [['Access-Control-Allow-Origin', 'https://other.example.com']], 'https://other.example.com', rules,
-); // []
+); // [['Vary', 'Origin']]
 protectiveHeaders([['Content-Type', 'text/html']]).length; // 3
 ```
 
 Answer preflights before you look for a session. Call `checkOrigin` for every request, before you use a cookie. Set `bearer` only when the request is decided by a bearer token alone. `checkOwnPage` guards the forms of the gateway itself. `readableBy` gives the fields that let an allowed page read an answer that the gateway writes. `protectiveHeaders` gives the fields to append to an answer of the app. Append them, and never replace a field of the app by one of them.
 
 Send every answer of the app through `readableAnswer`, also one to `GET` and one on a public route, because requests that only read are not refused. It takes away the fields with which an app names its readers itself, and names an origin only when `checkOrigin` would let it change something. An app keeps its own fields only when its document says that it answers such questions itself.
+
+Set `granted` to false only when no other app has a grant to this one. While one has, or while an origin is listed, every answer says in `Vary` that it depends on the origin, so that no cache gives the answer for one page to another.
 
 See the [rules and examples](https://github.com/ever-co/primitives/tree/develop/spec/app-route).
