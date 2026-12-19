@@ -1,6 +1,6 @@
 # ever-app-policy
 
-Let a gateway decide alone who may open which web app. The platform writes one document for each gateway and signs it. The gateway checks it, keeps it, and then needs nobody for an answer. The crate reads, checks and writes this document and looks up rights in it. It has no I/O, no clock and no source of random numbers, and it never panics on what it reads. The TypeScript package `@ever-co/app-policy` gives the same answer.
+Let a gateway decide alone who may open which web app. The platform writes one document for each gateway and signs it. The gateway checks it, keeps it, and then needs nobody for an answer. The crate reads, checks and writes this document, says what it opens, and looks up rights in it. It has no I/O, no clock and no source of random numbers, and it never panics on what it reads. The TypeScript package `@ever-co/app-policy` gives the same answer.
 
 ```rust
 use ever_app_policy::{PolicyCaller, PolicyExpected, SignedHead, read_policy, write_policy};
@@ -14,7 +14,7 @@ let document = json!({
     "workspace": "wks_north", "owner": "cp_main",
     "apps": [{
         "id": "app_notes", "environment": "production", "host": "notes.example.com",
-        "route": { "service": "http://notes:8080" },
+        "route": { "service": "http://notes.apps:8080" },
         "access": { "default": "members", "publicRoutes": [], "roles": ["editor"] },
         "grants": [{ "subject": "grp_editors", "role": "editor" }],
     }],
@@ -64,6 +64,47 @@ If the head has `next`, it names the key for the documents after this one, and t
 The fields of `limits` and of the `services` of an app belong to the program that uses them. Give a function `knows` that says whether you know everything in such a block. Without it a block that is not empty refuses the document.
 
 The types implement `serde`, so a program can keep a document in its own form. Deserializing alone does not check it: take a document from `read_policy`, or from `check_policy` if you trust where it comes from.
+
+## Putting a document in force
+
+`take_policy` compares a document that you read with the one that is in force:
+
+```rust
+use ever_app_policy::{LocalChange, Policy, Taken, TakeOptions, WideningKind, take_policy};
+# use ever_app_policy::PolicyDocument;
+# use serde_json::json;
+# let in_force: PolicyDocument = serde_json::from_value(json!({
+#     "protocol": 1, "gateway": "gtw_home", "version": 412,
+#     "issuedAt": "2026-12-01T12:00:00Z", "staleAfter": "PT24H", "refuseAfter": "P30D",
+#     "workspace": "wks_north", "owner": "cp_main", "groups": [], "apps": [],
+#     "people": [{ "id": "per_ada", "status": "active", "groups": ["members"] }, { "id": "per_ben", "status": "active", "groups": [] }],
+# }))?;
+# let mut received = in_force.clone();
+# received.people[0].groups.push("admins".to_owned());
+
+// Somebody removed Ben at the gateway, and the new document makes Ada an administrator.
+let takes = Some(Taken::Person { person: "per_ben".to_owned() });
+let options = TakeOptions {
+    in_force: Some(&in_force), // `document` of the last call
+    former: &[],               // every entry that earlier calls gave as `former`
+    changes: &[LocalChange { number: 1, id: "lch_4f1c".to_owned(), takes }],
+    hold: true,                // what opens more waits for a yes
+    accepted: &[],             // entries of `waiting` that somebody said yes to
+};
+let taken = take_policy(&received, &options);
+assert_eq!(taken.waiting[0].kind, WideningKind::NewAdmin);
+assert_eq!(taken.document.people[1].status, "removed");
+let policy = Policy::new(taken.document);
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+- `opened` is what the document opens now and `waiting` what it would open. Show both to the administrators. An entry has the kind, the place and the new value, so a yes counts for exactly what somebody saw. Keep the document as you received it and call `take_policy` again after a yes.
+- What waits keeps only what the old and the new document both give, and the rest of the document counts at once. So a removal never waits because something else does.
+- A new app has nothing to compare with. It starts with the default `members`, and everything that opens it further can wait. Its check paths do not wait (`can_wait` is false), because the first release is tried through them.
+- The answer has in `former` the apps that are gone or have another route now, as they were. Keep the latest one for each app, environment and route for a while, such as 30 days, and give them as `former` in later calls, the latest at the end. An app that comes back is then not new. Otherwise two documents, one without the app and one with it, could open what one document cannot.
+- An app with the route of another app, or of the same app in another environment, would show what that one shows, with its own access. That waits too (`RouteShared`), and the app is `off` until then. It also counts if the other app left the route, as long as `former` has that app.
+- Give every change that an administrator made at the gateway in `changes`, with a number that goes up and a random id. A removed person stays removed and a closed app stays off. If the document has taken the change in and still gives the person or the app back, that waits (`PersonBack`, `AppBack`), also without `hold`. After a yes keep the change, but without `takes`.
+- `local_changes_unknown` says that the document names a change that this gateway did not make, for example because its store came back from a copy. Then every change counts. Report it.
 
 ## Rights
 

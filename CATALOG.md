@@ -4,9 +4,9 @@
 | --- | --- | --- | --- |
 | [@ever-co/app-capability](packages/app-capability/README.md) | 0.1.0 | What a target offers for web apps, and whether an app can run there | @ever-co/app-spec@workspace:^ |
 | [@ever-co/app-package](packages/app-package/README.md) | 0.3.1 | Reproducible packages of web apps with strict archives and sorted JSON | None |
-| [@ever-co/app-policy](packages/app-policy/README.md) | 0.1.0 | The signed document from which a gateway decides who may open which web app | @ever-co/app-package@workspace:^, @ever-co/app-route@workspace:^ |
+| [@ever-co/app-policy](packages/app-policy/README.md) | 0.2.0 | The signed document from which a gateway decides who may open which web app | @ever-co/app-package@workspace:^, @ever-co/app-route@workspace:^ |
 | [@ever-co/app-route](packages/app-route/README.md) | 0.5.1 | Request decisions for a gateway in front of web apps | None |
-| [@ever-co/app-spec](packages/app-spec/README.md) | 0.6.0 | Format, checks and stable issues of the document that describes a web app | @ever-co/app-route@workspace:^ |
+| [@ever-co/app-spec](packages/app-spec/README.md) | 0.7.0 | Format, checks and stable issues of the document that describes a web app | @ever-co/app-route@workspace:^ |
 | [@ever-co/concurrency](packages/concurrency/README.md) | 0.1.0 | Version preconditions and conditional write outcomes with numeric entity tags | @ever-co/errors@workspace:^ |
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
@@ -31,11 +31,11 @@
 
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
-| [ever-app-capability](crates/app-capability/README.md) | 0.1.0 | What a target offers for web apps, and whether an app can run there | ever-app-spec@^0.6.0, serde@^1, serde_json@^1 |
+| [ever-app-capability](crates/app-capability/README.md) | 0.1.0 | What a target offers for web apps, and whether an app can run there | ever-app-spec@^0.7.0, serde@^1, serde_json@^1 |
 | [ever-app-package](crates/app-package/README.md) | 0.3.1 | Reproducible packages of web apps with strict archives and sorted JSON | ryu-js@^1.0.4, serde@^1, serde_json@^1, sha2@^0.11.3, unicode-normalization@=0.1.25 |
-| [ever-app-policy](crates/app-policy/README.md) | 0.1.0 | The signed document from which a gateway decides who may open which web app | ever-app-package@^0.3.1, ever-app-route@^0.5.0, serde@^1, serde_json@^1, sha2@^0.11.3 |
+| [ever-app-policy](crates/app-policy/README.md) | 0.2.0 | The signed document from which a gateway decides who may open which web app | ever-app-package@^0.3.1, ever-app-route@^0.5.1, serde@^1, serde_json@^1, sha2@^0.11.3 |
 | [ever-app-route](crates/app-route/README.md) | 0.5.1 | Request decisions for a gateway in front of web apps | None |
-| [ever-app-spec](crates/app-spec/README.md) | 0.6.0 | Format, checks and stable issues of the document that describes a web app | ever-app-route@^0.5.0, regex@^1.13.2, serde@^1, serde_json@^1 |
+| [ever-app-spec](crates/app-spec/README.md) | 0.7.0 | Format, checks and stable issues of the document that describes a web app | ever-app-route@^0.5.0, regex@^1.13.2, serde@^1, serde_json@^1, sha2@^0.11.3 |
 | [ever-concurrency](crates/concurrency/README.md) | 0.1.0 | Safe version checks and ordered conditional write predicates | ever-errors@^0.1.0 |
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |

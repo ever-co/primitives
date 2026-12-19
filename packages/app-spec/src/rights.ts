@@ -10,14 +10,14 @@ import texts from './rights.json';
 import { entries, type Field, type List, type Spec } from './spec.js';
 
 export type RightKind =
-  | 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin'
-  | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'event' | 'sends_mail' | 'receives_mail' | 'tools'
-  | 'tool_server';
+  | 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'public_files' | 'token_route' | 'foreign_origin' | 'frame_origin'
+  | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'browser' | 'event' | 'sends_mail'
+  | 'receives_mail' | 'tools' | 'tool_server';
 
 /** Something that an app asks for and a person gives. It is plain data that can be stored as JSON. */
 export interface Right {
   readonly kind: RightKind;
-  /** The level, path, origin, class, other service, ability, host or event. */
+  /** The level, path, need, bucket, origin, class, other service, ability, host or event. */
   readonly name?: string;
   /** Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the app. */
   readonly values?: readonly string[];
@@ -94,9 +94,11 @@ const compareKeys = (a: Right, b: Right): number =>
  */
 export function rightsOf(document: unknown, place: AppPlace = {}): Right[] {
   const { value } = checkForm(document);
-  const checked = isObject(value) && appSpecVersionOf(document) !== 1 ? value['spec'] : undefined;
-  const spec = (isObject(checked) ? resolveSpec(checked, place).spec : {}) as unknown as Partial<Spec>;
-  const { access, ai, connections, desktop, events, mail, needs, tools } = spec;
+  const checked = isObject(value) && isObject(value['spec']) ? value['spec'] : {};
+  // Version 1 has no other block that asks for something.
+  const isOld = appSpecVersionOf(document) === 1;
+  const spec = (isOld ? { dependencies: checked['dependencies'] } : resolveSpec(checked, place).spec) as unknown as Partial<Spec>;
+  const { access, ai, connections, dependencies, desktop, events, mail, needs, tools } = spec;
   const found: Right[] = [];
   function add(kind: RightKind, name?: string, values?: readonly string[], purpose?: Field<string>): void {
     found.push({ kind, ...(name !== undefined && { name }), ...(values && { values }), ...(purpose?.trim() && { purposes: [purpose] }) });
@@ -121,14 +123,17 @@ export function rightsOf(document: unknown, place: AppPlace = {}): Right[] {
     if (provider) add(as === 'app' ? 'app_connection' : 'connection', provider, textsOf(scopes), purpose);
   }
   for (const ability of textsOf(desktop?.abilities)) add('ability', ability);
-  for (const [{ hosts, purpose }] of entries(needs)) {
+  for (const bucket of textsOf(dependencies?.objectStorage?.publicBuckets)) add('public_files', bucket);
+  for (const [{ name, type, public: isPublic, hosts, purpose }] of entries(needs)) {
+    if (type === 'files' && isPublic && name) add('public_files', name, undefined, purpose);
+    if (type === 'browser') add('browser', undefined, undefined, purpose);
     for (const [entry] of entries(hosts)) {
       const { host, purpose: own } = typeof entry === 'string' ? { host: entry, purpose: undefined } : entry;
       if (host) add('host', host, undefined, own?.trim() ? own : purpose);
     }
   }
   for (const [{ name }] of entries(events?.listens)) if (name) add('event', name);
-  if (mail?.sends) add('sends_mail');
+  if (mail?.sends || dependencies?.smtp) add('sends_mail');
   if (mail?.receives) add('receives_mail');
   const include = tools?.include === undefined ? undefined : textsOf(tools.include);
   if (tools?.openapi && include?.length !== 0) add('tools', undefined, include);

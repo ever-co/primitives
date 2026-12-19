@@ -130,7 +130,9 @@ assert_eq!(keep_rights(Some(&given), &wanted, &asked), wanted); // after a yes t
 - Keep the rights that were given as JSON, for each app and environment. For a new app give `None`: it starts for the members of the workspace.
 - `keep_rights` gives what counts now: what was given and is still asked for, and everything that somebody said yes to. So a version that asks for more can run at once with its old rights. Use the code `rights_waiting` to say so.
 - `access` stays as it was decided, also when the document asks for fewer people. That line is a proposal.
-- `hash_rights` binds a yes to exactly what a person saw. Do not ask again for a right with the hash of one that was refused.
+- Nobody asks your gateway for the files of a public bucket. So keep a place for files closed while its line of the kind `public_files` waits.
+- Do not make a version live while its line of the kind `sign_in` waits. Until the answer the app has the mode `identity`, and a version that only knows its new way to sign in would let nobody in. Keep the running version until a person answers.
+- `hash_rights` binds a yes to exactly what a person saw. To remember a line that was refused, hash its right without the `purposes`: other words are no reason to ask again.
 - `preview_rights` takes away what a preview must not have if nobody vouches for its source, such as a pull request from a stranger. Never give such a preview data of production either.
 
 `access.default` in a document is a proposal as well. A product must not open the app to everybody because the document says so.

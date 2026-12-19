@@ -36,7 +36,7 @@ fn documents() -> Result<(), Failure> {
     }
     let source = include_str!("../../../spec/app-policy/vectors/documents.json");
     let Documents { rows } = serde_json::from_str(source)?;
-    assert_eq!(rows.len(), 295);
+    assert_eq!(rows.len(), 357);
     let example = example()?;
     for row in rows {
         let document = edited(&example, &row.change)?;

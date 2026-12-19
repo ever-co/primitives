@@ -118,7 +118,7 @@ fn backwards(rights: &[Right]) -> Vec<Right> {
 #[test]
 fn rights_of_a_document() -> Result<(), Failure> {
     let rows = vectors()?.documents;
-    assert_eq!(rows.len(), 35);
+    assert_eq!(rows.len(), 41);
     for row in rows {
         let document = json!({"apiVersion": "works.ever.co/v1", "kind": "Work", "spec": row.spec});
         let place = row.place.as_ref();
@@ -134,7 +134,7 @@ fn rights_of_a_document() -> Result<(), Failure> {
 #[test]
 fn two_lists_of_rights() -> Result<(), Failure> {
     let rows = vectors()?.lines;
-    assert_eq!(rows.len(), 84);
+    assert_eq!(rows.len(), 90);
     for row in rows {
         let (note, wanted, kept) = (&row.note, &row.wanted, &row.kept);
         let given = row.given.as_deref();
@@ -199,7 +199,7 @@ fn hashes_previews_and_sentences() -> Result<(), Failure> {
     for row in vectors.previews {
         assert_eq!(preview_rights(&row.rights), row.preview);
     }
-    assert_eq!(vectors.sentences.len(), 17);
+    assert_eq!(vectors.sentences.len(), 19);
     for row in vectors.sentences {
         assert_eq!(row.right.to_string(), row.text);
     }
@@ -228,6 +228,6 @@ fn the_table_of_rights_is_data() -> Result<(), Failure> {
     });
     let kinds = kinds.collect::<Result<Vec<_>, Failure>>()?;
     assert!(kinds.is_sorted_by(|left, right| left < right));
-    assert_eq!(kinds.len(), 19);
+    assert_eq!(kinds.len(), 21);
     Ok(())
 }

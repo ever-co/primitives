@@ -2,8 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::document::{
-    PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyMode, PolicyPerson, PolicySignIn,
-    SecondFactor,
+    LifetimeName, PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyMode, PolicyPerson,
+    PolicySignIn, SecondFactor,
 };
 use crate::time::{span_of, time_of};
 use std::collections::{HashMap, HashSet};
@@ -65,21 +65,29 @@ pub struct SignInRules {
     pub fail_closed: bool,
 }
 
+/// A lifetime as the document writes it, or its default.
+pub fn lifetime_of(sign_in: Option<&PolicySignIn>, name: LifetimeName) -> &str {
+    let lifetimes = sign_in.and_then(|sign_in| sign_in.lifetimes.as_ref());
+    let default = match name {
+        LifetimeName::Home => "P30D",
+        LifetimeName::App => "P7D",
+        LifetimeName::Admin => "PT24H",
+        LifetimeName::Fresh => "PT10M",
+    };
+    let wanted = lifetimes.and_then(|lifetimes| lifetimes.get(name));
+    wanted.map_or(default, String::as_str)
+}
+
 impl SignInRules {
     pub(crate) fn new(wanted: Option<&PolicySignIn>) -> Self {
-        let lifetimes = wanted.and_then(|wanted| wanted.lifetimes.as_ref());
-        let minutes = |text: Option<&String>, default: u64| {
-            let span = text.and_then(|text| span_of(text));
-            span.unwrap_or(default * 60_000)
-        };
+        let time = |name| span_of(lifetime_of(wanted, name)).unwrap_or_default();
+        let factor = wanted.and_then(|wanted| wanted.second_factor);
         Self {
-            home: minutes(lifetimes.and_then(|all| all.home.as_ref()), 30 * 24 * 60),
-            app: minutes(lifetimes.and_then(|all| all.app.as_ref()), 7 * 24 * 60),
-            admin: minutes(lifetimes.and_then(|all| all.admin.as_ref()), 24 * 60),
-            fresh: minutes(lifetimes.and_then(|all| all.fresh.as_ref()), 10),
-            second_factor: wanted
-                .and_then(|wanted| wanted.second_factor)
-                .unwrap_or_default(),
+            home: time(LifetimeName::Home),
+            app: time(LifetimeName::App),
+            admin: time(LifetimeName::Admin),
+            fresh: time(LifetimeName::Fresh),
+            second_factor: factor.unwrap_or_default(),
             fail_closed: wanted.and_then(|wanted| wanted.fail_closed) == Some(true),
         }
     }

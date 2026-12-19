@@ -52,8 +52,10 @@ export interface SignInRules {
   readonly failClosed: boolean;
 }
 
+export const defaultLifetimes = Object.freeze({ home: 'P30D', app: 'P7D', admin: 'PT24H', fresh: 'PT10M' });
+
 export function signInRules({ lifetimes = {}, secondFactor = 'admins', failClosed = false }: PolicySignIn = {}): SignInRules {
-  const { home = 'P30D', app = 'P7D', admin = 'PT24H', fresh = 'PT10M' } = lifetimes;
+  const { home, app, admin, fresh } = { ...defaultLifetimes, ...lifetimes };
   const [homeMs = 0, appMs = 0, adminMs = 0, freshMs = 0] = [home, app, admin, fresh].map(spanOf);
   return { home: homeMs, app: appMs, admin: adminMs, fresh: freshMs, secondFactor, failClosed };
 }
