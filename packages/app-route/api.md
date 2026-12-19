@@ -143,6 +143,12 @@ export declare function checkOrigin(request: OriginRequest, rules: OriginRules):
 export declare function checkOwnPage(method: string, origin: string | null, self: string, validFormToken: boolean): OriginDecision;
 /** The fields that let an allowed origin read an answer of the gateway itself. Empty for any other origin. */
 export declare function readableBy(origin: string | null, rules: OriginRules): HeaderField[];
+/**
+ * Give the fields of an answer of the app after the decision who may read it. Apply it to every answer, whatever
+ * the method was. An app may say `*`, but only the gateway names an origin or lets the session be used. When the
+ * app answers such questions itself, its fields stay as they are.
+ */
+export declare function readableAnswer(fields: readonly HeaderField[], origin: string | null, rules: OriginRules, answeredBy?: 'gateway' | 'app'): HeaderField[];
 /** Answer the question a browser asks before a request to another origin. It needs no session. */
 export declare function answerPreflight(request: PreflightRequest, rules: OriginRules, answeredBy?: 'gateway' | 'app'): PreflightDecision;
 type PathDecision = {
@@ -339,6 +345,12 @@ export declare function checkOrigin(request: OriginRequest, rules: OriginRules):
 export declare function checkOwnPage(method: string, origin: string | null, self: string, validFormToken: boolean): OriginDecision;
 /** The fields that let an allowed origin read an answer of the gateway itself. Empty for any other origin. */
 export declare function readableBy(origin: string | null, rules: OriginRules): HeaderField[];
+/**
+ * Give the fields of an answer of the app after the decision who may read it. Apply it to every answer, whatever
+ * the method was. An app may say `*`, but only the gateway names an origin or lets the session be used. When the
+ * app answers such questions itself, its fields stay as they are.
+ */
+export declare function readableAnswer(fields: readonly HeaderField[], origin: string | null, rules: OriginRules, answeredBy?: 'gateway' | 'app'): HeaderField[];
 /** Answer the question a browser asks before a request to another origin. It needs no session. */
 export declare function answerPreflight(request: PreflightRequest, rules: OriginRules, answeredBy?: 'gateway' | 'app'): PreflightDecision;
 type PathDecision = {
