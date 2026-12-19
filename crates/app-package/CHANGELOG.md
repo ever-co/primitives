@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+A migration whose mark has a blank before the colon, as in `-- ever : contract`, is refused as `migration_mark`. It passed as a plain comment, so the migration counted as `expand`.
+
 ## 0.3.0
 
 Add whole packages: a writer that gives the same manifest and digest for the same files, and a reader that checks every byte and every field of the configuration against the digest.

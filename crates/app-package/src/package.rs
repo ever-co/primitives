@@ -93,23 +93,24 @@ fn skip_blank(bytes: &[u8]) -> &[u8] {
     &bytes[start..]
 }
 
-/// Find the line `-- ever: contract`. It counts only as the first line and in this letter case, so
-/// anything else that starts like it is a mistake.
+/// Find the line `-- ever: contract`. It counts only as the first line, in this letter case and without
+/// a blank before the colon, so anything else that starts like it is a mistake.
 fn stated_phase(bytes: &[u8]) -> Stated {
     let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
     for (at, line) in bytes.split(|&b| b == b'\n').enumerate() {
         let comment = skip_blank(line).strip_prefix(b"--").map(skip_blank);
-        let Some((mark, word)) = comment.and_then(|text| text.split_at_checked(5)) else {
+        let Some((mark, rest)) = comment.and_then(|text| text.split_at_checked(4)) else {
             continue;
         };
-        if !mark.eq_ignore_ascii_case(b"ever:") {
+        let word = skip_blank(rest).strip_prefix(b":").map(skip_blank);
+        let (true, Some(word)) = (mark.eq_ignore_ascii_case(b"ever"), word) else {
             continue;
-        }
-        let word = skip_blank(word);
+        };
+        let is_exact = at == 0 && mark == b"ever" && rest.starts_with(b":");
         let end = word.iter().rposition(|&b| !blank(b) && b != b'\r');
         return match &word[..end.map_or(0, |end| end + 1)] {
-            b"contract" if at == 0 && mark == b"ever:" => Stated::Phase(MigrationPhase::Contract),
-            b"expand" if at == 0 && mark == b"ever:" => Stated::Phase(MigrationPhase::Expand),
+            b"contract" if is_exact => Stated::Phase(MigrationPhase::Contract),
+            b"expand" if is_exact => Stated::Phase(MigrationPhase::Expand),
             _ => Stated::Mistaken,
         };
     }

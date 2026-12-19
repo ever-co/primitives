@@ -66,13 +66,13 @@ function isSpec(bytes: Uint8Array): boolean {
 }
 
 /**
- * Find the line `-- ever: contract`. It counts only as the first line and in this letter case, so anything else that
- * starts like it is a mistake.
+ * Find the line `-- ever: contract`. It counts only as the first line, in this letter case and without a blank before
+ * the colon, so anything else that starts like it is a mistake.
  */
 function statedPhase({ bytes }: PackageFile): MigrationPhase | 'mistaken' | null {
   const start = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
   const lines = new TextDecoder('latin1').decode(bytes.subarray(start)).split('\n');
-  const at = lines.findIndex(line => /^[ \t]*--[ \t]*ever:/i.test(line));
+  const at = lines.findIndex(line => /^[ \t]*--[ \t]*ever[ \t]*:/i.test(line));
   if (at < 0) return null;
   const word = /^[ \t]*--[ \t]*ever:[ \t]*(contract|expand)[ \t\r]*$/.exec(lines[at]!)?.[1];
   return at === 0 && word ? word as MigrationPhase : 'mistaken';
