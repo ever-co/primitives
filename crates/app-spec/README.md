@@ -1,0 +1,35 @@
+# ever-app-spec
+
+Check the document with which a repository describes its web app: how the app is built, how it runs, what it needs and who may open it. The crate has no I/O. It takes the document as a YAML or JSON parser has read it, and gives a list of issues. The same document gives the same list in `@ever-co/app-spec`, on the [shared examples](https://github.com/ever-co/primitives/tree/develop/spec/app-spec).
+
+```rust
+use ever_app_spec::{AppIssueCode, check_document};
+use serde_json::json;
+
+let issues = check_document(&json!({
+    "kind": "app",
+    "spec": { "appSpecVersion": 2, "runtime": { "form": "worker" }, "componets": [] },
+}));
+assert_eq!(issues.len(), 1);
+assert_eq!(issues[0].code, AppIssueCode::UnknownField);
+assert_eq!(issues[0].path, "/spec/componets");
+assert_eq!(issues[0].to_string(), "`componets` is not known here. Did you mean `components`?");
+```
+
+An issue has a stable `code`, a `level`, a JSON Pointer as `path` and named `params`. It never repeats a value of the document, because a value may be a secret. Errors come first, then everything in the order of the paths. A document without an `Error` has the right form. `fix`, where it is there, is one change that settles the issue: write `value` at `path`.
+
+`to_string` gives an English sentence. For another language translate the messages of `app_rules` and put the `params` in.
+
+## Versions
+
+A document without `spec.appSpecVersion` has version 1 and keeps its meaning. A field of version 2 in it is the error `needs_spec_version_2`. A document with a version that this crate does not know gets `newer_version_not_effective`, and its unknown fields are only warnings, so that a person can still read it. `app_spec_version_of` gives the version that a document states.
+
+## Scope
+
+This version checks the form: names, types, limits and the shape of texts. It does not check rules between fields, for example that a command names an existing component.
+
+Limit the size of the file and the number of YAML aliases before you parse it. Only `kind`, `name`, `title` and `spec` are judged, other keys beside them belong to other readers. Fields that start with `x-` are never judged, so nothing may act on them. This also holds for a name of an environment or of a language: `x-prod` is a note of the author and no environment. Use `environments_of` instead of reading `environments` yourself.
+
+Check every path again when you open the file, after links are followed. This crate cannot see where a link leads.
+
+`APP_DOCUMENT_SCHEMA` is the JSON Schema as text, for editors. The keywords `x-since`, `x-code` and `x-unknown` are its own, other validators ignore them.
