@@ -27,7 +27,7 @@ A repository describes its web app in one document. [schema.json](schema.json) h
 | `required` | A field is missing. The path names the missing field. |
 | `invalid_type` | The value has another type. |
 | `invalid_enum` | The value is none of those that are allowed. If it is a number and the same number is allowed as a text, `fix` has the text. |
-| `out_of_range` | A number, the length of a text or of a list, or the depth is too small or too large. |
+| `out_of_range` | A number, the length of a text or of a list, or the depth is too small or too large. `depth` is there only for nesting and tells the level of the block. |
 | `pattern` | A text does not have its form. |
 | `path_outside_repository` | A path in the repository leaves it, starts with a slash, has a backslash or leads into `.git`. |
 | `unknown_field` | The block does not have this field. `closest` names the field that is written most alike. |

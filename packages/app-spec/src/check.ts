@@ -10,7 +10,8 @@ const mostLevels = 12;
 function tooDeep(value: unknown, path: string, level: number): AppIssue[] {
   if (!isObject(value) && !Array.isArray(value)) return [];
   if (level > mostLevels) {
-    return [issueOf('out_of_range', path, { what: 'depth of nesting', bound: 'at most', limit: mostLevels })];
+    const params = { what: 'depth of nesting', bound: 'at most', limit: mostLevels, depth: level };
+    return [issueOf('out_of_range', path, params)];
   }
   return Object.entries(value).flatMap(([key, child]) => tooDeep(child, path + step(key), level + 1));
 }

@@ -7,6 +7,7 @@
   { "issue": {"code": "invalid_enum", "level": "error", "path": "/spec/dependencies/redis/version", "params": {"allowed": "7", "quoted": "\"7\""}, "fix": {"path": "/spec/dependencies/redis/version", "value": "7"}}, "text": "Use one of these values: 7. This one is a text, so write it as `\"7\"`." },
   { "issue": {"code": "invalid_enum", "level": "error", "path": "/spec/runtime/form", "params": {"allowed": "container, worker, static"}}, "text": "Use one of these values: container, worker, static." },
   { "issue": {"code": "out_of_range", "level": "error", "path": "/spec/components", "params": {"what": "number of entries", "bound": "at most", "limit": 10}}, "text": "The number of entries must be at most 10." },
+  { "issue": {"code": "out_of_range", "level": "error", "path": "/spec/x-deep/a/a/a/a/a/a/a/a/a/a/a", "params": {"what": "depth of nesting", "bound": "at most", "limit": 12, "depth": 13}}, "text": "The depth of nesting must be at most 12. This block lies on level 13." },
   { "issue": {"code": "pattern", "level": "error", "path": "/spec/env/0/name", "params": {}}, "text": "The value does not have the form that is allowed here." },
   { "issue": {"code": "path_outside_repository", "level": "error", "path": "/spec/desktop/icon", "params": {}}, "text": "The path must lie in the repository: without `..`, `.git`, a backslash or a slash at the start." },
   { "issue": {"code": "unknown_field_newer_version", "level": "warning", "path": "/spec/robots", "params": {"name": "robots"}}, "text": "`robots` is not known to this reader and is ignored." },

@@ -17,6 +17,7 @@ fn too_deep(value: &Value, path: &str, level: u32, found: &mut Vec<AppIssue>) {
             ("what", "depth of nesting".into()),
             ("bound", "at most".into()),
             ("limit", MOST_LEVELS.into()),
+            ("depth", level.into()),
         ];
         found.push(issue(AppIssueCode::OutOfRange, path, params));
         return;

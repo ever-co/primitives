@@ -86,7 +86,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         found.extend(check_document(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 14);
+    assert_eq!(sentences.len(), 15);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {
