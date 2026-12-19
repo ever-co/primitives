@@ -1,13 +1,44 @@
 # @ever-co/app-package
 
-Write the files of a built web app so that the same files always give the same bytes, and read such an archive without trusting it. The package works on bytes in memory. It opens no file and no connection.
+Pack a built web app so that the same files always give the same package, named by one digest, and read such a package without trusting it. This package works on bytes in memory. It opens no file and no connection.
+
+```ts
+import { readPackage, writePackage } from '@ever-co/app-package';
+
+const bytes = (content: string) => new TextEncoder().encode(content);
+
+const written = await writePackage({
+  name: 'notes',
+  version: '1.4.0',
+  form: 'worker',
+  build: { strategy: 'app', repeatable: true },
+  spec: bytes('version: 2\nkind: app\nname: notes\n'),
+  worker: [{ path: 'index.js', bytes: bytes('export default {};\n') }],
+  assets: [{ path: 'logo.svg', bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"/>') }],
+  migrations: [{ path: 'db/0001_init.sql', bytes: bytes('CREATE TABLE note (id int);\n') }],
+});
+if (!written.ok) throw new Error(written.issues.map(issue => `${issue.path}: ${issue.reason}`).join('\n'));
+
+const read = await readPackage(written.digest, written.manifest, written.blobs);
+if (read.ok) console.log(read.config.assets?.files[0]?.type); // image/svg+xml
+```
+
+Store `manifest` and every entry of `blobs` in a registry. The digest of the manifest is the name of the package, and it is what you sign. To read a package, start with a digest that you trust. `readManifest` lists the parts with their sizes, so you can refuse a part that is too large before you fetch it. Pass the fetched parts to `readPackage` by their digest. It answers `ok` only if every byte is what the digest covers.
+
+`config` describes the app and each of its files: form, version, commit, facts of the build, sizes, digests and media types. Put no time and no name of a packer or computer into it, because the same source must give the same digest anywhere. `marks` declares the files that hold the place of a value which differs per installation. This package does not fill them.
+
+The path of a migration starts with the name of its database. A migration is `expand` unless its first line is `-- ever: contract` or you pass that phase.
+
+`writeIndex` binds the packages of one app that were built in several forms, in the order of preference. `readIndex` lists them.
+
+## Archives
 
 ```ts
 import { readArchive, writeArchive, type PackageFile } from '@ever-co/app-package';
 
-const text = (path: string, content: string): PackageFile => ({ path, bytes: new TextEncoder().encode(content) });
+const file = (path: string, content: string): PackageFile => ({ path, bytes: new TextEncoder().encode(content) });
 
-const written = writeArchive([text('main.js', 'export default 1;\n'), text('lib/a.js', '')], { code: true });
+const written = writeArchive([file('main.js', 'export default 1;\n'), file('lib/a.js', '')], { code: true });
 if (!written.ok) throw new Error(written.issues.map(issue => `${issue.path}: ${issue.reason}`).join('\n'));
 
 const read = readArchive(written.archive, { files: 2, bytes: written.archive.length }, { code: true });
