@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
-import { MoneySymbolPosition } from '../dist/index.cjs';
+import { MoneySymbolPosition, RoundingMode } from '../dist/index.cjs';
 import { Money } from '../dist/index.cjs';
 
 /**
@@ -212,5 +212,32 @@ describe('the monetary value', () => {
     expect(value.toString()).toBe('1.5 USD');
     expect(JSON.stringify(value)).toBe('{"amount":"1.5","currency":"USD","decimals":2}');
     expect(Money.of('1', 'JPY').toString()).toBe('1 JPY');
+  });
+
+  it('refuses an arithmetic result that no longer fits a monetary amount', () => {
+    const ceiling = Money.of('99999999999999', 'USD');
+    const atCarry = Money.of('99999999999999.5', 'USD', 0);
+
+    expect(refusalOf(() => ceiling.add(Money.of('1', 'USD')))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+    expect(refusalOf(() => ceiling.negate().add(Money.of('-1', 'USD')))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+    expect(refusalOf(() => ceiling.multiply(1000))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+    expect(refusalOf(() => ceiling.divide('0.0001'))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+    expect(refusalOf(() => atCarry.round(RoundingMode.UP))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+    expect(refusalOf(() => atCarry.allocate(['1', '1']))).toMatch(/^MONEY_AMOUNT_OVERFLOW/);
+
+    // Controls: the same operations one digit below the ceiling are exact, so the guard is the
+    // documented ceiling and not a smaller limit a consumer would have to route around.
+    expect(Money.of('9999999999999', 'USD').add(Money.of('1', 'USD')).amount).toBe('10000000000000');
+    expect(Money.of('9999999999999', 'USD').multiply(10).amount).toBe('99999999999990');
+    expect(Money.of('9999999999999.5', 'USD', 0).round(RoundingMode.UP).amount).toBe('10000000000000');
+    expect(
+      Money.of('9999999999999.5', 'USD', 0)
+        .allocate(['1', '1'])
+        .reduce((total, part) => total.add(part), Money.zero('USD'))
+        .amount,
+    ).toBe('10000000000000');
+
+    // The caller's own malformed input keeps the refusal that names the input.
+    expect(refusalOf(() => Money.of('100000000000000', 'USD'))).toMatch(/^MONEY_NOT_DECIMAL_STRING/);
   });
 });

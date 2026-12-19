@@ -39,6 +39,14 @@ export const STORAGE_SCALE = 6;
 export const MAX_INTEGER_DIGITS = 14;
 
 /**
+ * Whether a value carried as units at a scale needs more integer places than a monetary amount may
+ * hold. The comparison is on the value, so the ceiling reads the same at every scale.
+ */
+export function exceedsAmountWidth(units: bigint, scale: number): boolean {
+  return (units < 0n ? -units : units) >= pow10(MAX_INTEGER_DIGITS + scale);
+}
+
+/**
  * A decimal split into the integer it scales to, and the scale it is expressed at.
  */
 export interface IParsedDecimal {
