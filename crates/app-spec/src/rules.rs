@@ -61,6 +61,9 @@ struct Rules<'a> {
     components: BTreeMap<&'a str, Block<'a>>,
     /// Whether the name and the role of every component are known.
     complete: bool,
+    /// The first setting with each name.
+    settings: BTreeMap<&'a str, Block<'a>>,
+    every_setting_has_name: bool,
     /// Number of components with the role `web`.
     webs: u32,
     /// Whether the app runs as containers. A worker or static files need no components.
@@ -299,7 +302,7 @@ impl<'a> Rules<'a> {
         }
     }
 
-    fn setting(&mut self, entry: Block<'a>, path: &str, settings: &BTreeMap<&str, Block<'a>>) {
+    fn setting(&mut self, entry: Block<'a>, path: &str) {
         let found: Vec<&str> = SOURCES
             .into_iter()
             .filter(|source| entry.has(source))
@@ -333,17 +336,11 @@ impl<'a> Rules<'a> {
         if generate.then(|generate| generate.text("kind")) == Field::Given("keypair")
             && let Field::Given(pair) = generate.then(|generate| generate.block("keypair"))
         {
-            self.keypair(name, pair, &format!("{path}/generate/keypair"), settings);
+            self.keypair(name, pair, &format!("{path}/generate/keypair"));
         }
     }
 
-    fn keypair(
-        &mut self,
-        name: &str,
-        pair: Block<'a>,
-        path: &str,
-        settings: &BTreeMap<&str, Block<'a>>,
-    ) {
+    fn keypair(&mut self, name: &str, pair: Block<'a>, path: &str) {
         let (format, password) = (pair.text("format"), pair.text("passwordEnv"));
         let kind = pair.text("type").given();
         if format == Field::Given("base64url-raw")
@@ -359,9 +356,9 @@ impl<'a> Rules<'a> {
             (Field::Wrong, _) | (_, Field::Wrong) => None,
             (Field::Given("pkcs12"), Field::Absent) => Some("missing"),
             (Field::Given("pkcs12"), Field::Given(other)) if other == name => Some("itself"),
-            (Field::Given("pkcs12"), Field::Given(other)) => match settings.get(other) {
+            (Field::Given("pkcs12"), Field::Given(other)) => match self.settings.get(other) {
                 Some(password) => fault_of_password(*password),
-                None => self.knows_every_setting().then_some("unknown_name"),
+                None => self.every_setting_has_name.then_some("unknown_name"),
             },
             (_, Field::Given(_)) => Some("other_format"),
             (_, Field::Absent) => None,
@@ -371,15 +368,6 @@ impl<'a> Rules<'a> {
             let params = [("reason", reason.into())];
             self.report(Code::KeypairPasswordInvalid, &path, params);
         }
-    }
-
-    fn knows_every_setting(&self) -> bool {
-        let all = self.spec.list("env").given().unwrap_or_default();
-        let named = self.spec.blocks("env");
-        all.len()
-            == named
-                .filter_map(|(_, entry)| entry.text("name").given())
-                .count()
     }
 
     fn call(&mut self, entry: Block<'_>, path: &str, is_smoke: bool) {
@@ -428,9 +416,8 @@ impl<'a> Rules<'a> {
             }
         }
         self.names("env", &public);
-        let settings = by_name(self.spec, "env");
         for (at, entry) in self.spec.blocks("env") {
-            self.setting(entry, &format!("env/{at}"), &settings);
+            self.setting(entry, &format!("env/{at}"));
         }
         for list in ["jobs", "cron", "smoke"] {
             for (at, entry) in self.spec.blocks(list) {
@@ -505,10 +492,13 @@ fn fault_of_password(password: Block<'_>) -> Option<&'static str> {
 /// Check the rules between the fields of an app. The issues are not sorted.
 pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) -> Vec<AppIssue> {
     let listed = spec.list("components");
-    let known = |entry: &Value| {
-        Block::of(entry)
-            .is_some_and(|entry| entry.text("name").given().is_some() && role_of(entry).is_some())
+    let settings = spec.list("env").given().unwrap_or_default();
+    let has_name = |entry: &Value| {
+        let entry = Block::of(entry);
+        entry.is_some_and(|entry| entry.text("name").given().is_some())
     };
+    let known =
+        |entry: &Value| has_name(entry) && Block::of(entry).is_some_and(|e| role_of(e).is_some());
     let webs = spec.blocks("components");
     let webs = webs
         .filter(|(_, entry)| role_of(*entry) == Some("web"))
@@ -522,6 +512,8 @@ pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) ->
         components: by_name(spec, "components"),
         complete: listed != Field::Wrong && listed.given().unwrap_or_default().iter().all(known),
         webs: u32::try_from(webs).unwrap_or(u32::MAX),
+        settings: by_name(spec, "env"),
+        every_setting_has_name: settings.iter().all(has_name),
         runs_containers: matches!(form, Field::Absent | Field::Given("container")),
     };
     for (at, entry) in spec.blocks("components") {

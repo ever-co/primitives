@@ -60,6 +60,7 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
   const webs = components.filter(([{ role }]) => role === 'web');
   const named = byName(spec.components);
   const settings = byName(spec.env);
+  const everySettingHasName = (spec.env ?? []).every(setting => setting?.name);
   /** Whether the app runs as containers. A worker or static files need no components. */
   const runsContainers = !isThere(spec.runtime)
     || !!spec.runtime && (spec.runtime.form === 'container' || !isThere(spec.runtime.form));
@@ -198,7 +199,7 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     if (passwordEnv === undefined) return wrong('missing');
     if (passwordEnv === name) return wrong('itself');
     const password = settings.get(passwordEnv);
-    if (!password) return spec.env?.every(entry => entry?.name) ? wrong('unknown_name') : undefined;
+    if (!password) return everySettingHasName ? wrong('unknown_name') : undefined;
     const { secret, generate: made } = password;
     if (made === undefined) return secret === null ? undefined : wrong(secret ? 'not_generated' : 'not_secret');
     if (made?.kind && !['base64', 'hex', 'chars'].includes(made.kind)) wrong('not_generated');
