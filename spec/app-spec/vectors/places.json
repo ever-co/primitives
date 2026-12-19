@@ -120,7 +120,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -365,7 +367,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -615,7 +619,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -719,7 +725,10 @@
       },
       {
        "name": "B",
-       "value": "2"
+       "prompt": {
+        "description": "Other."
+       },
+       "secret": true
       },
       {
        "name": "C",
@@ -745,6 +754,7 @@
    "origins": {
     "/spec/env/2": "/spec/environments/staging/env/0",
     "/spec/env/1": "/spec/environments/staging/env/1",
+    "/spec/env/1/secret": "/spec/env/1/secret",
     "/spec/access/default": "/spec/environments/staging/access/default",
     "/spec/components/0/resources/memory": "/spec/environments/staging/components/0/resources/memory",
     "/spec/cron/0/enabled": "/spec/environments/staging/cron/0/enabled"
@@ -870,7 +880,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -1121,7 +1133,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -1222,7 +1236,10 @@
       },
       {
        "name": "B",
-       "value": "2"
+       "prompt": {
+        "description": "Other."
+       },
+       "secret": true
       },
       {
        "name": "C",
@@ -1254,6 +1271,7 @@
     "/spec/components/0/replicas": "/spec/targets/node/components/1/replicas",
     "/spec/env/2": "/spec/environments/staging/env/0",
     "/spec/env/1": "/spec/environments/staging/env/1",
+    "/spec/env/1/secret": "/spec/env/1/secret",
     "/spec/access/default": "/spec/environments/staging/access/default",
     "/spec/components/0/resources/memory": "/spec/environments/staging/components/0/resources/memory",
     "/spec/cron/0/enabled": "/spec/environments/staging/cron/0/enabled"
@@ -1379,7 +1397,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -1626,7 +1646,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -1874,7 +1896,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -2121,7 +2145,9 @@
         },
         {
          "name": "B",
-         "value": "2"
+         "prompt": {
+          "description": "Other."
+         }
         }
        ],
        "access": {
@@ -2735,6 +2761,368 @@
     }
    },
    "origins": {}
+  },
+  {
+   "note": "a setting that is a secret stays one",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "2"
+      },
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      },
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0",
+    "/spec/env/0/secret": "/spec/env/1/secret"
+   }
+  },
+  {
+   "note": "a setting that is made stays a secret",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "generate": {
+        "kind": "hex"
+       }
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0",
+    "/spec/env/0/secret": "/spec/env/0/generate"
+   }
+  },
+  {
+   "note": "a generated one that says it is none",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "generate": {
+        "kind": "hex"
+       },
+       "secret": false
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0",
+    "/spec/env/0/secret": "/spec/env/0/generate"
+   }
+  },
+  {
+   "note": "an environment cannot show it",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1",
+         "secret": false
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0",
+    "/spec/env/0/secret": "/spec/env/0/secret"
+   }
+  },
+  {
+   "note": "a secret in both",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1",
+         "secret": true
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0"
+   }
+  },
+  {
+   "note": "a secret only there",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1"
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1",
+         "secret": true
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": true
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0"
+   }
+  },
+  {
+   "note": "a mark of a wrong kind counts",
+   "document": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": 1
+      }
+     ],
+     "environments": {
+      "a": {
+       "env": [
+        {
+         "name": "A",
+         "value": "1"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "place": {
+    "environment": "a"
+   },
+   "resolved": {
+    "kind": "app",
+    "name": "Notes",
+    "x-own": 1,
+    "spec": {
+     "appSpecVersion": 2,
+     "env": [
+      {
+       "name": "A",
+       "value": "1",
+       "secret": 1
+      }
+     ]
+    }
+   },
+   "origins": {
+    "/spec/env/0": "/spec/environments/a/env/0",
+    "/spec/env/0/secret": "/spec/env/0/secret"
+   }
   },
   {
    "note": "a build",

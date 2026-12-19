@@ -130,7 +130,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 418);
+    assert_eq!(vectors.rows.len(), 431);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = row.check(&document);
@@ -169,16 +169,32 @@ struct Resolved {
 fn places() -> Result<(), Failure> {
     let source = include_str!("../../../spec/app-spec/vectors/places.json");
     let vectors: Places = serde_json::from_str(source)?;
-    assert_eq!(vectors.resolved.len(), 35);
+    assert_eq!(vectors.resolved.len(), 42);
     for row in vectors.resolved {
         let found = resolve_document(&row.document, row.place.read());
         assert_eq!(found.document, row.resolved, "{}", row.note);
         assert_eq!(found.origins, row.origins, "{}", row.note);
         for (to, from) in &found.origins {
-            let to = found.document.pointer(to).ok_or("no such place")?;
-            let from = row.document.pointer(from).ok_or("no such origin")?;
+            let mut value = found.document.pointer(to).cloned().ok_or("no such place")?;
+            let mut source = row
+                .document
+                .pointer(from)
+                .cloned()
+                .ok_or("no such origin")?;
+            if from.ends_with("/generate") {
+                // A setting that is generated is a secret without the word.
+                assert!(to.ends_with("/secret"), "{}", row.note);
+                source = Value::Bool(true);
+            }
+            if found.origins.contains_key(&format!("{to}/secret")) {
+                // This word comes from another place.
+                for entry in [&mut value, &mut source] {
+                    entry.as_object_mut().ok_or("no setting")?.remove("secret");
+                }
+            }
             // One unknown setting stands for settings that are no list.
-            assert!(to == from || to.is_null() && from == 1, "{}", row.note);
+            let is_same = value == source || value.is_null() && source == 1;
+            assert!(is_same, "{}", row.note);
         }
     }
     assert_eq!(vectors.places.len(), 11);
@@ -197,7 +213,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         found.extend(row.check(&row.document(&vectors)?));
     }
-    assert_eq!(sentences.len(), 44);
+    assert_eq!(sentences.len(), 45);
     for sentence in &sentences {
         let wanted = &sentence["issue"];
         let same = |issue: &&AppIssue| {

@@ -98,6 +98,7 @@ codes! {
     EnvironmentWiderAccess = "environment_wider_access",
     CategoryUnknown = "category_unknown",
     OverrideUnknownName = "override_unknown_name",
+    EnvironmentShowsSecret = "environment_shows_secret",
     TargetExcluded = "target_excluded",
     FormUnavailable = "form_unavailable",
     SqlEngineUnavailable = "sql_engine_unavailable",
@@ -106,6 +107,7 @@ codes! {
     SqliteOneCopy = "sqlite_one_copy",
     SignInModeUnavailable = "sign_in_mode_unavailable",
     LimitAboveTarget = "limit_above_target",
+    ServiceUnavailable = "service_unavailable",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]

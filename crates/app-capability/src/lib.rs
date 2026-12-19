@@ -8,6 +8,6 @@ mod report;
 
 pub use compare::{Comparison, ComparisonOptions, HowResolved, ResolvedNeed, compare_with_target};
 pub use report::{
-    Amount, CapabilityReport, OfferedAssets, OfferedDomain, OfferedNeed, OfferedPlan,
-    OfferedServices,
+    Amount, CapabilityReport, OfferedAssets, OfferedDomain, OfferedNeed, OfferedOptions,
+    OfferedPlan, OfferedServices,
 };

@@ -2,7 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::access::LEVELS;
-use crate::form::{app_spec_version_of, step};
+use crate::form::{app_spec_version_of, is_secret_setting, step};
 use crate::issues::{AppIssue, AppParam};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -48,6 +48,32 @@ fn positions_of(list: &[Value]) -> BTreeMap<String, usize> {
     found
 }
 
+/// Why a setting of the document is a secret.
+struct Secret {
+    value: Value,
+    /// Place of the field that says so.
+    from: String,
+}
+
+/// The settings that are secrets. If a name stands twice, one of them is enough.
+fn secrets_of(settings: &Value, place: &str) -> BTreeMap<String, Secret> {
+    let mut found = BTreeMap::new();
+    let settings = settings.as_array().map(Vec::as_slice).unwrap_or_default();
+    for (at, entry) in settings.iter().enumerate() {
+        if let Some(name) = entry.get("name").and_then(Value::as_str)
+            && is_secret_setting(entry)
+        {
+            let mark = entry.get("secret").filter(|mark| **mark != false);
+            let field = mark.map_or("generate", |_| "secret");
+            found.entry(name.to_owned()).or_insert_with(|| Secret {
+                value: mark.cloned().unwrap_or(Value::Bool(true)),
+                from: format!("{place}/{at}/{field}"),
+            });
+        }
+    }
+    found
+}
+
 /// The named fields of a change. Everything else has no effect.
 fn pick(changes: &Fields, names: &[&str]) -> Fields {
     let found = changes
@@ -73,7 +99,11 @@ impl Resolver {
                 let list = own
                     .entry(name.as_str())
                     .or_insert_with(|| Value::Array(Vec::new()));
-                self.merge_entries(list, &to, change, &other);
+                let secrets = match name.as_str() {
+                    "env" => secrets_of(list, &to),
+                    _ => BTreeMap::new(),
+                };
+                self.merge_entries(list, &to, change, &other, &secrets);
                 continue;
             }
             match own.get_mut(name) {
@@ -91,7 +121,14 @@ impl Resolver {
         }
     }
 
-    fn merge_entries(&mut self, own: &mut Value, place: &str, changes: &Value, from: &str) {
+    fn merge_entries(
+        &mut self,
+        own: &mut Value,
+        place: &str,
+        changes: &Value,
+        from: &str,
+        secrets: &BTreeMap<String, Secret>,
+    ) {
         let Value::Array(own) = own else {
             return;
         };
@@ -110,12 +147,21 @@ impl Resolver {
             }
             let at = name.and_then(|name| positions.get(name).copied());
             let at = at.unwrap_or(own.len());
-            match own.get_mut(at) {
-                Some(old) => *old = entry.clone(),
-                None => own.push(entry.clone()),
-            }
             let to = step(place, &at.to_string());
+            let mut entry = entry.clone();
+            // A forgotten word in an environment must not show the value.
+            if let Some(hidden) = name.and_then(|name| secrets.get(name))
+                && let Value::Object(entry) = &mut entry
+                && entry.get("secret") != Some(&Value::Bool(true))
+            {
+                entry.insert("secret".to_owned(), hidden.value.clone());
+                self.0.insert(to.clone() + "/secret", hidden.from.clone());
+            }
             self.0.insert(to, step(from, &other.to_string()));
+            match own.get_mut(at) {
+                Some(old) => *old = entry,
+                None => own.push(entry),
+            }
         }
     }
 
@@ -212,7 +258,7 @@ pub(crate) fn resolve_spec(source: &Fields, place: AppPlace<'_>) -> (Fields, App
 /// The document as it is for one place: first with the changes for the target, then with those for the
 /// environment, which have the last word. A block keeps the fields that a change does not name. In
 /// `env`, `build.args` and `build.services` an entry replaces the one with its name, or comes at the
-/// end. Only `runtime` is replaced as a whole.
+/// end. Only `runtime` is replaced as a whole. A setting that is a secret in the document stays one.
 ///
 /// Check the document first, this function does not look for mistakes. A document of version 1 has no
 /// changes and comes back as it is.

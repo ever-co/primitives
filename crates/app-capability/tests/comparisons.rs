@@ -60,7 +60,7 @@ impl Vectors {
 #[test]
 fn comparisons() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 128);
+    assert_eq!(vectors.rows.len(), 154);
     for row in &vectors.rows {
         let found = serde_json::to_value(vectors.compare(row)?)?;
         assert_eq!(found, row.result, "{}", row.note);
@@ -75,7 +75,7 @@ fn sentences() -> Result<(), Failure> {
     for row in &vectors.rows {
         issues.extend(vectors.compare(row)?.issues);
     }
-    assert_eq!(vectors.sentences.len(), 11);
+    assert_eq!(vectors.sentences.len(), 14);
     for Sentence { issue, text } in &vectors.sentences {
         let same = |found: &&AppIssue| {
             json!(found.code) == issue["code"] && json!(found.params) == issue["params"]
@@ -111,7 +111,7 @@ fn reports() -> Result<(), Failure> {
     }
     let source = include_str!("../../../spec/app-capability/vectors/reports.json");
     let Reports { valid, invalid } = serde_json::from_str(source)?;
-    assert_eq!((valid.len(), invalid.len()), (6, 85));
+    assert_eq!((valid.len(), invalid.len()), (7, 103));
     for value in valid.iter().chain(vectors()?.reports.values()) {
         let report = CapabilityReport::deserialize(value)?;
         // Fields that the crate does not know are kept.

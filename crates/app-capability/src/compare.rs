@@ -3,8 +3,8 @@
 
 use crate::report::{Amount, CapabilityReport, OfferedNeed};
 use ever_app_spec::{
-    AppIssue, AppIssueCode as Code, AppParam, AppPlace, app_spec_version_of, compare_issues,
-    issue_of, origin_of, resolve_document,
+    AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, AppPlace, app_spec_version_of,
+    compare_issues, issue_of, origin_of, resolve_document,
 };
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -42,14 +42,14 @@ pub struct ResolvedNeed {
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Comparison {
-    /// Why the app cannot run there. Without an issue it can.
+    /// What is in the way. Without an issue of the level `error` the app can run there.
     pub issues: Vec<AppIssue>,
     /// The first form of the app that the target runs.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub form: Option<String>,
     /// The needs that are settled, in the order of the document. A need with an issue is not here.
     pub needs: Vec<ResolvedNeed>,
-    /// If there are issues, the other targets without any, in the order in which they were given.
+    /// If the app cannot run there, the other targets where it can, in the order in which they were given.
     pub fits: Vec<String>,
 }
 
@@ -200,7 +200,8 @@ fn engine_of(wanted: &[&str], offered: &[String]) -> Option<String> {
 fn option_problems(need: &Block, path: &str, engine: &str, offer: &OfferedNeed) -> Vec<Problem> {
     let mut found = Vec::new();
     let missing = |field: &str| problem(Code::NeedOptionMissing, format!("{path}/{field}"), []);
-    let extensions = offer.extensions.as_deref().unwrap_or_default();
+    let extensions = offer.extensions.as_ref().and_then(|all| all.get(engine));
+    let extensions = extensions.map(Vec::as_slice).unwrap_or_default();
     for (at, extension) in list(need, "extensions").iter().enumerate() {
         if !extensions.iter().any(|name| extension == name) {
             found.push(missing(&format!("extensions/{at}")));
@@ -212,10 +213,24 @@ fn option_problems(need: &Block, path: &str, engine: &str, offer: &OfferedNeed) 
             found.push(missing("version").offered(offered.map_or(&[], std::slice::from_ref)));
         }
     }
-    if text(need, "consistency") == Some("strong") {
-        let offered = offer.consistency.as_deref().unwrap_or_default();
-        if !offered.iter().any(|name| name == "strong") {
-            found.push(missing("consistency").offered(offered));
+    // `eventual` and `false` ask for nothing, so every target has them.
+    let options = offer.options.as_ref();
+    let consistency = options.and_then(|options| options.consistency.as_deref());
+    let metric = options.and_then(|options| options.metric.as_deref());
+    for (name, offered) in [("consistency", consistency), ("metric", metric)] {
+        let offered = offered.unwrap_or_default();
+        let wanted = text(need, name).filter(|wanted| *wanted != "eventual");
+        if wanted.is_some_and(|wanted| !offered.iter().any(|name| name == wanted)) {
+            found.push(missing(name).offered(offered));
+        }
+    }
+    let dead_letter = options.and_then(|options| options.dead_letter.as_deref());
+    let public = options.and_then(|options| options.public.as_deref());
+    for (name, offered) in [("deadLetter", dead_letter), ("public", public)] {
+        let offered = offered.unwrap_or_default();
+        if need.get(name) == Some(&Value::Bool(true)) && !offered.contains(&true) {
+            let offered: Vec<String> = offered.iter().map(bool::to_string).collect();
+            found.push(missing(name).offered(&offered));
         }
     }
     for name in ["maxObjectMb", "maxRetries", "dimensions"] {
@@ -356,9 +371,9 @@ fn forms_of(spec: &Block) -> Vec<Form<'_>> {
     found
 }
 
-/// Components that the target cannot run beside the chosen form.
-fn helper_problems(spec: &Block, forms: &[Form<'_>], offered: &[String]) -> Vec<Problem> {
-    // Beside a container form the primary web component is the app itself. Everything else helps it.
+/// Components that run beside the app itself.
+fn helper_problems(spec: &Block, forms: &[Form<'_>]) -> Vec<Problem> {
+    // In the form `container` the primary web component is the app itself. Everything else helps it.
     let primary = block(spec, "domains").get("primaryComponent");
     let is_app = |component: &Block| {
         text(component, "role") == Some("web")
@@ -368,9 +383,11 @@ fn helper_problems(spec: &Block, forms: &[Form<'_>], offered: &[String]) -> Vec<
     let app = blocks(spec, "components").position(is_app);
     let app = app.filter(|_| has_container);
     let helpers = (0..list(spec, "components").len()).filter(|at| Some(*at) != app);
-    helpers
-        .map(|at| problem(Code::FormUnavailable, format!("components/{at}"), []).offered(offered))
-        .collect()
+    let to_problem = |at| {
+        let params = [("what", "container beside the app".into())];
+        problem(Code::FormUnavailable, format!("components/{at}"), params)
+    };
+    helpers.map(to_problem).collect()
 }
 
 /// Compare a document with one target.
@@ -399,6 +416,7 @@ fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -
     let plan = report.plan.as_ref();
     let offered = report.forms.as_deref().unwrap_or_default();
     let offers = |form: &str| offered.iter().any(|name| name == form);
+    let helpers = report.helpers.as_deref().unwrap_or_default();
     let mut problems = Vec::new();
 
     let forms = forms_of(spec);
@@ -406,11 +424,11 @@ fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -
     let form = chosen.and_then(|form| form.name);
     match form {
         None => {
-            problems.push(problem(Code::FormUnavailable, "runtime/form", []).offered(offered));
+            let params = [("what", "form".into())];
+            problems.push(problem(Code::FormUnavailable, "runtime/form", params).offered(offered));
         }
-        Some("container") => {}
-        Some(_) if !offers("container") => problems.extend(helper_problems(spec, &forms, offered)),
-        Some(_) => {}
+        Some(form) if helpers.iter().any(|name| name == form) => {}
+        Some(_) => problems.extend(helper_problems(spec, &forms)),
     }
     if let Some(worker) = chosen.filter(|_| form == Some("worker")) {
         let limits = block(block(worker.block, "worker"), "limits");
@@ -441,6 +459,22 @@ fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -
             [],
         ));
     }
+
+    let mail = block(spec, "mail");
+    let services = report.services.as_ref();
+    let mut needs_service =
+        |is_wanted: bool, offered: Option<bool>, path: &str, what: &'static str| {
+            if is_wanted && offered != Some(true) {
+                let params = [("what", what.into())];
+                problems.push(problem(Code::ServiceUnavailable, path, params));
+            }
+        };
+    let sends = mail.get("sends") == Some(&Value::Bool(true));
+    let receives = mail.get("receives").is_some_and(Value::is_object);
+    let can_send = services.and_then(|services| services.mail);
+    let can_get = services.and_then(|services| services.mail_in);
+    needs_service(sends, can_send, "mail/sends", "send mail");
+    needs_service(receives, can_get, "mail/receives", "get mail");
 
     let mut needs = Vec::new();
     for need in needs_of(spec) {
@@ -484,6 +518,11 @@ fn judge(source: &Value, report: &CapabilityReport, environment: Option<&str>) -
     }
 }
 
+fn is_refused(found: &Comparison) -> bool {
+    let mut issues = found.issues.iter();
+    issues.any(|issue| issue.level == AppIssueLevel::Error)
+}
+
 /// Whether an app can run on a target, and what the target does for each of its needs. Pure and without
 /// I/O: the same document and the same reports give the same answer.
 ///
@@ -496,13 +535,9 @@ pub fn compare_with_target(
     options: ComparisonOptions<'_>,
 ) -> Comparison {
     let mut found = judge(document, report, options.environment);
-    if !found.issues.is_empty() {
+    if is_refused(&found) {
         for other in options.others {
-            let fits = || {
-                judge(document, other, options.environment)
-                    .issues
-                    .is_empty()
-            };
+            let fits = || !is_refused(&judge(document, other, options.environment));
             if let Some(target) = other.target.as_ref().filter(|_| fits()) {
                 found.fits.push(target.clone());
             }

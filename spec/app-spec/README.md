@@ -101,10 +101,25 @@ These rules hold in both versions, those of the next section only in version 2. 
 | `public_access_proposed` | `access.default` is `public`. A warning, because a person has to agree first. |
 | `environment_wider_access` | An environment lets in more people than the document, which says `limit`, or `members` when it says nothing. From the fewest people to everybody: `invited`, `members`, `signed-in`, `public`. |
 | `purpose_missing` | An entry of `ai.classes`, `connections` or `needs[].hosts` has no `purpose` or one of blanks only, and the caller has no description for it. A host that is only a text has no place for a purpose, so the path is the one of the host. |
-| `secret_in_document` | A setting, also one of an environment, has a `value` and says `secret: true`, or the caller says that the value looks like a secret. |
+| `secret_in_document` | A setting has a `value` and is a secret, or the caller says that the value looks like one. A setting of an environment is also a secret when the document has one with this name that says `secret: true` or is generated. |
+| `environment_shows_secret` | A setting of an environment says `secret: false`, and it is a secret in the document. `fix` puts `true` there. |
 | `need_declared_twice` | A need does the same as an entry of `dependencies`, which is `other`: `sql` with the engine `postgres` or `any` and `postgres`, `cache` and `redis`, `files` and `objectStorage`. |
 | `override_unknown_name` | A target or an environment changes an entry of `needs`, `components` or `cron` that the document does not have. `what` says what is missing. If the need is there and is no `sql`, its `engines` are an `unknown_field`. |
 | `category_unknown` | A category is not in [categories.json](categories.json). A warning. |
+
+[Comparing an app with a target](../app-capability/README.md) has its own codes. They are in the same table, so that a product has one list, but no check of the document alone gives them:
+
+| Code | Meaning |
+| --- | --- |
+| `target_excluded` | The document says `supported: false` for this kind of target. |
+| `form_unavailable` | The target runs no form of the app, or no container beside it. `what` says which of the two. |
+| `sql_engine_unavailable` | The target has none of the engines that the app works with. |
+| `need_unavailable` | The target does not offer a need of this `type`. `form` is there if it is only missing in this form of the app. |
+| `need_option_missing` | The target offers the need, but not this version, extension or option. |
+| `sqlite_one_copy` | More than one copy of a component would share one SQLite file. |
+| `sign_in_mode_unavailable` | The app trusts headers with the name of a person, and others can reach it without the platform. |
+| `limit_above_target` | The app asks for more than the target allows. `wanted` and `offered` are whole numbers. |
+| `service_unavailable` | The target does not send mail, or does not receive it. A warning, because the app runs without. |
 
 A public route has the form that [app-route](../app-route/README.md) describes. The call of a job or a schedule may be below a public route, because it signs in with `authEnv`.
 
@@ -120,7 +135,8 @@ A public route has the form that [app-route](../app-route/README.md) describes. 
 6. Every other list is replaced as a whole.
 7. An environment can only let in fewer people. A wider value is a mistake and has no effect.
 8. If a name stands twice in a list, the first entry counts.
-9. A target or an environment that is not in the document changes nothing. Names that start with `x-` are notes. A document of version 1 has no places.
+9. A setting of `env` that is a secret in the document stays one, because one forgotten word must not show its value. If the entry of the environment does not say `secret: true`, the field comes from the document. Two entries with one name are a secret if one of them is.
+10. A target or an environment that is not in the document changes nothing. Names that start with `x-` are notes. A document of version 1 has no places.
 
 For example, a target and an environment change the same component:
 
@@ -143,7 +159,7 @@ On `node` in `staging` this is one component:
 
 `origins` has the place here and the place in the document for everything that was changed. What is not below one of its places, comes from the same place of the document. Issues always name places of the document.
 
-A document that is correct as it stands can be wrong at a place, for example when an environment brings in a setting that uses one which is not there. So a product checks it for each place where the app runs. These mistakes of a change are found for every place and without one: wrong fields, names that stand twice, entries that the document does not have, names of the platform, secrets, and wider access.
+A document that is correct as it stands can be wrong at a place, for example when an environment brings in a setting that uses one which is not there. So a product checks it for each place where the app runs. These mistakes of a change are found for every place and without one: wrong fields, names that stand twice, entries that the document does not have, names of the platform, secrets that are written down or shown, and wider access.
 
 ### Names
 

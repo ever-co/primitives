@@ -5,18 +5,21 @@ type Text = string | undefined;
 type Flag = boolean | undefined;
 type Amount = number | undefined;
 type Texts = readonly string[] | undefined;
+type Flags = readonly boolean[] | undefined;
 
 /** What a target offers for one type of need. */
 export interface OfferedNeed {
   readonly available?: Flag;
   /** Engines of a database, such as `postgres`. */
   readonly engines?: Texts;
-  /** Extensions of these engines. */
-  readonly extensions?: Texts;
+  /** The extensions of each engine. */
+  readonly extensions?: Readonly<Record<string, readonly string[]>> | undefined;
   /** The newest version of each engine. The engine of a cache is `redis`. */
   readonly versions?: Readonly<Record<string, string>> | undefined;
-  /** How soon a value that was written can be read: `eventual`, `strong`. */
-  readonly consistency?: Texts;
+  /** The values of an option that the target offers. */
+  readonly options?: {
+    readonly consistency?: Texts; readonly metric?: Texts; readonly deadLetter?: Flags; readonly public?: Flags;
+  } | undefined;
   readonly limits?: Readonly<Record<string, number>> | undefined;
   /** Whether the data stays in the region: `kept`, `preferred` or `none`. */
   readonly region?: Text;
@@ -32,6 +35,8 @@ export interface CapabilityReport {
   readonly kind: string;
   /** Forms that run there: `container`, `worker`, `static`. */
   readonly forms?: Texts;
+  /** Forms beside which the target can run more containers for the same app. */
+  readonly helpers?: Texts;
   readonly needs?: Readonly<Record<string, OfferedNeed>> | undefined;
   readonly domain?: { readonly own?: Flag; readonly wildcard?: Flag; readonly freeAddress?: Flag } | undefined;
   readonly plan?: {
@@ -49,7 +54,13 @@ export interface CapabilityReport {
   readonly regions?: Texts;
   readonly gradualStart?: Flag;
   readonly services?: {
-    readonly mail?: Flag; readonly eventRetries?: Flag; readonly websocket?: Text; readonly requestBody?: Text;
+    /** Whether an app can send mail. */
+    readonly mail?: Flag;
+    /** Whether an app can get mail. */
+    readonly mailIn?: Flag;
+    readonly eventRetries?: Flag;
+    readonly websocket?: Text;
+    readonly requestBody?: Text;
   } | undefined;
   /** Whether nobody can reach an app there without the platform. */
   readonly privateNetwork?: Flag;
@@ -67,7 +78,8 @@ export function isBlock(value: unknown): value is Block {
 const isText: Test = value => typeof value === 'string';
 const isFlag: Test = value => typeof value === 'boolean';
 const isAmount: Test = value => Number.isFinite(value) && value as number >= 0;
-const areTexts: Test = value => Array.isArray(value) && value.every(isText);
+const listOf = (test: Test): Test => value => Array.isArray(value) && value.every(test);
+const areTexts = listOf(isText);
 const recordOf = (test: Test): Test => value => isBlock(value) && Object.values(value).every(test);
 /** A block whose known fields are right. `null` stands for a field that is not there. */
 const blockWith = (fields: Readonly<Record<string, Test>>): Test => value =>
@@ -76,17 +88,19 @@ const each = (names: string, test: Test) => Object.fromEntries(names.split(' ').
 
 const isReport = blockWith({
   ...each('target checkedAt', isText),
-  ...each('forms regions', areTexts),
+  ...each('forms helpers regions', areTexts),
   ...each('gradualStart privateNetwork', isFlag),
   needs: recordOf(blockWith({
-    available: isFlag, ...each('engines extensions consistency', areTexts), versions: recordOf(isText), limits: recordOf(isAmount), region: isText,
+    available: isFlag, engines: areTexts, extensions: recordOf(areTexts), versions: recordOf(isText),
+    options: blockWith({ ...each('consistency metric', areTexts), ...each('deadLetter public', listOf(isFlag)) }),
+    limits: recordOf(isAmount), region: isText,
   })),
   domain: blockWith(each('own wildcard freeAddress', isFlag)),
   plan: blockWith({
     name: isText, ...each('workers cpuMs requestsPerDay schedules bundleBytes startMs memoryMb timerCallsPerMinute', isAmount),
   }),
   assets: blockWith(each('files fileBytes', isAmount)),
-  services: blockWith({ ...each('mail eventRetries', isFlag), ...each('websocket requestBody', isText) }),
+  services: blockWith({ ...each('mail mailIn eventRetries', isFlag), ...each('websocket requestBody', isText) }),
 });
 
 /**

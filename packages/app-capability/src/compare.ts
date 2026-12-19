@@ -22,13 +22,13 @@ export interface ResolvedNeed {
 }
 
 export interface Comparison {
-  /** Why the app cannot run there. Without an issue it can. */
+  /** What is in the way. Without an issue of the level `error` the app can run there. */
   readonly issues: readonly AppIssue[];
   /** The first form of the app that the target runs. */
   readonly form?: string;
   /** The needs that are settled, in the order of the document. A need with an issue is not here. */
   readonly needs: readonly ResolvedNeed[];
-  /** If there are issues, the other targets without any, in the order in which they were given. */
+  /** If the app cannot run there, the other targets where it can, in the order in which they were given. */
   readonly fits: readonly string[];
 }
 
@@ -48,6 +48,12 @@ const offeredTypes: ReadonlySet<unknown> = new Set([
 ]);
 /** Types that live inside a worker. */
 const workerTypes: ReadonlySet<unknown> = new Set(['state', 'steps']);
+
+/** Options with named values. `eventual` and `false` ask for nothing, so every target has them. */
+const options = [
+  ['consistency', wanted => typeof wanted === 'string' && wanted !== 'eventual'], ['metric', wanted => typeof wanted === 'string'],
+  ['deadLetter', wanted => wanted === true], ['public', wanted => wanted === true],
+] as const satisfies readonly (readonly [string, (wanted: unknown) => boolean])[];
 
 /** The needs that the short form `dependencies` stands for. */
 const short = [['postgres', 'sql'], ['redis', 'cache'], ['objectStorage', 'files']] as const;
@@ -99,8 +105,9 @@ function engineOf(wanted: unknown, offered: readonly string[]): string | undefin
 /** What an app asks of a need that the target has. */
 function optionProblems(need: Block, path: string, engine: string, offer: OfferedNeed): Problem[] {
   const found: Problem[] = [];
+  const extensions = own(offer.extensions, engine);
   for (const [at, extension] of listOf(need['extensions']).entries()) {
-    if (!offer.extensions?.some(name => name === extension)) found.push(['need_option_missing', `${path}/extensions/${at}`]);
+    if (!extensions?.some(name => name === extension)) found.push(['need_option_missing', `${path}/extensions/${at}`]);
   }
   const version = textOf(need['version']);
   if (version !== undefined) {
@@ -109,8 +116,10 @@ function optionProblems(need: Block, path: string, engine: string, offer: Offere
       found.push(['need_option_missing', path + '/version', offered === undefined ? {} : { offered }]);
     }
   }
-  if (need['consistency'] === 'strong' && !offer.consistency?.includes('strong')) {
-    found.push(['need_option_missing', path + '/consistency', offeredOf(offer.consistency)]);
+  for (const [name, isAsked] of options) {
+    const wanted = need[name];
+    const offered: readonly unknown[] = offer.options?.[name] ?? [];
+    if (isAsked(wanted) && !offered.includes(wanted)) found.push(['need_option_missing', `${path}/${name}`, offeredOf(offered.map(String))]);
   }
   for (const name of ['maxObjectMb', 'maxRetries', 'dimensions']) {
     found.push(...limitProblem(name, `${path}/${name}`, need[name], own(offer.limits, name)));
@@ -137,15 +146,15 @@ function judge(source: unknown, report: CapabilityReport, environment: string | 
     form: at === 0 && entry['form'] === undefined ? 'container' : textOf(entry['form']),
   }));
   const chosen = forms.find(({ form }) => form !== undefined && offered.includes(form));
-  if (!chosen) problems.push(['form_unavailable', 'runtime/form', offeredOf(offered)]);
+  if (!chosen) problems.push(['form_unavailable', 'runtime/form', { what: 'form', ...offeredOf(offered) }]);
 
   const components = listOf(spec['components']).map(blockOf);
-  if (chosen && chosen.form !== 'container' && !offered.includes('container')) {
-    // Beside a container form the primary web component is the app itself. Everything else helps it.
+  if (chosen && !report.helpers?.includes(chosen.form!)) {
+    // In the form `container` the primary web component is the app itself. Everything else helps it.
     const primary = blockOf(spec['domains'])['primaryComponent'];
     const app = forms.some(({ form }) => form === 'container')
       ? components.findIndex(({ name, role }) => role === 'web' && (primary === undefined || name === primary)) : -1;
-    for (const at of components.keys()) if (at !== app) problems.push(['form_unavailable', `components/${at}`, offeredOf(offered)]);
+    for (const at of components.keys()) if (at !== app) problems.push(['form_unavailable', `components/${at}`, { what: 'container beside the app' }]);
   }
   if (chosen?.form === 'worker') {
     const limits = blockOf(blockOf(chosen.entry['worker'])['limits']);
@@ -158,6 +167,9 @@ function judge(source: unknown, report: CapabilityReport, environment: string | 
   if (blockOf(blockOf(spec['access'])['signIn'])['mode'] === 'headers' && (report.privateNetwork !== true || kind === 'local')) {
     problems.push(['sign_in_mode_unavailable', 'access/signIn/mode']);
   }
+  const mail = blockOf(spec['mail']);
+  if (mail['sends'] === true && !report.services?.mail) problems.push(['service_unavailable', 'mail/sends', { what: 'send mail' }]);
+  if (isBlock(mail['receives']) && !report.services?.mailIn) problems.push(['service_unavailable', 'mail/receives', { what: 'get mail' }]);
 
   const needs: ResolvedNeed[] = [];
   function settle(need: Block, name: string, type: string, path: string, engines: unknown, engineField: string): void {
@@ -206,8 +218,9 @@ export function compareWithTarget(
   document: unknown, report: CapabilityReport, { environment, others = [] }: ComparisonOptions = {},
 ): Comparison {
   const found = judge(document, report, environment);
-  const fits = found.issues.length === 0 ? [] : others
-    .filter(other => typeof other.target === 'string' && judge(document, other, environment).issues.length === 0)
+  const isRefused = ({ issues }: Pick<Comparison, 'issues'>) => issues.some(({ level }) => level === 'error');
+  const fits = !isRefused(found) ? [] : others
+    .filter(other => typeof other.target === 'string' && !isRefused(judge(document, other, environment)))
     .map(other => other.target!);
   return { ...found, fits };
 }

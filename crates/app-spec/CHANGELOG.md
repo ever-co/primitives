@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+Add the codes with which an app is compared with what a target offers, and the new function `issue_of`, which builds an issue from a code. `check_document` itself gives none of these codes.
+
+To upgrade: if your product has its own table of codes or sentences, add the nine new ones from `target_excluded` to `service_unavailable`.
+
 ## 0.5.0
 
-Put the changes for a target and an environment into a document with `resolve_document`, with the origin of each changed value, and check a document for such a place. An entry of a change that the document does not have is `override_unknown_name`.
+Put the changes for a target and an environment into a document with `resolve_document`, with the origin of each changed value, and check a document for such a place. An entry of a change that the document does not have is `override_unknown_name`. A setting that is a secret in the document stays one in every environment, also when the entry there forgets to say so. `secret: false` there is `environment_shows_secret`, and a `value` there is `secret_in_document`.
 
 To upgrade: `AppFacts` has the new field `place`. Set it to `AppPlace::default()` to have the document judged as it stands. An app with the form `static` can no longer have `events.listens`, `mail.receives`, `tools.mcp` or the `consumer` of a queue, because files answer no call.
 

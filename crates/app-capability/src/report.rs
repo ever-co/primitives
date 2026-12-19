@@ -59,15 +59,24 @@ block! {
         available: bool,
         /// Engines of a database, such as `postgres`.
         engines: Vec<String>,
-        /// Extensions of these engines.
-        extensions: Vec<String>,
+        /// The extensions of each engine.
+        extensions: BTreeMap<String, Vec<String>>,
         /// The newest version of each engine. The engine of a cache is `redis`.
         versions: BTreeMap<String, String>,
-        /// How soon a value that was written can be read: `eventual`, `strong`.
-        consistency: Vec<String>,
+        options: OfferedOptions,
         limits: BTreeMap<String, Amount>,
         /// Whether the data stays in the region: `kept`, `preferred` or `none`.
         region: String,
+    }
+}
+
+block! {
+    /// The values of each option that the target offers.
+    OfferedOptions {
+        consistency: Vec<String>,
+        metric: Vec<String>,
+        dead_letter: Vec<bool>,
+        public: Vec<bool>,
     }
 }
 
@@ -106,7 +115,10 @@ block! {
 block! {
     /// Which services of the platform work there.
     OfferedServices {
+        /// Whether an app can send mail.
         mail: bool,
+        /// Whether an app can get mail.
+        mail_in: bool,
         event_retries: bool,
         websocket: String,
         request_body: String,
@@ -125,6 +137,9 @@ pub struct CapabilityReport {
     /// Forms that run there: `container`, `worker`, `static`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub forms: Option<Vec<String>>,
+    /// Forms beside which the target can run more containers for the same app.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub helpers: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub needs: Option<BTreeMap<String, OfferedNeed>>,
     #[serde(skip_serializing_if = "Option::is_none")]

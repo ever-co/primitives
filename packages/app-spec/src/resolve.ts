@@ -2,7 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 import { levels } from './access.js';
-import { appSpecVersionOf, isObject, step } from './form.js';
+import { appSpecVersionOf, isObject, isSecretSetting, step } from './form.js';
 import type { AppIssue } from './issues.js';
 
 /** Where an app runs. A place that the document says nothing about changes nothing. */
@@ -45,6 +45,25 @@ function positionsOf(list: readonly unknown[]): Map<string, number> {
   return found;
 }
 
+/** Why a setting of the document is a secret, with the place of the field that says so. */
+interface Secret {
+  readonly value: unknown;
+  readonly from: string;
+}
+
+/** The settings that are secrets. If a name stands twice, one of them is enough. */
+function secretsOf(settings: unknown, place: string): Map<string, Secret> {
+  const found = new Map<string, Secret>();
+  for (const [at, entry] of Array.isArray(settings) ? settings.entries() : []) {
+    const name = nameOf(entry);
+    if (name === undefined || found.has(name) || !isSecretSetting(entry)) continue;
+    const { secret } = entry as Block;
+    const isMarked = secret !== undefined && secret !== false;
+    found.set(name, { value: isMarked ? secret : true, from: `${place}/${at}/${isMarked ? 'secret' : 'generate'}` });
+  }
+  return found;
+}
+
 /** The named fields of a change. Everything else has no effect. */
 function pick(changes: unknown, names: readonly string[]): Block {
   return isObject(changes) ? Object.fromEntries(Object.entries(changes).filter(([name]) => names.includes(name))) : {};
@@ -67,7 +86,7 @@ export function resolveSpec(
       if (name.startsWith('x-')) continue;
       const [old, to, other] = [found.get(name), place + step(name), from + step(name)];
       if (listsWithNames.includes(name)) {
-        found.set(name, withEntries(found.has(name) ? old : [], to, change, other));
+        found.set(name, withEntries(found.has(name) ? old : [], to, change, other, secretsOf(name === 'env' ? old : [], to)));
       } else if (!isObject(old) || name === 'runtime') {
         // A form takes only its own block, so nothing of the other form may be left.
         found.set(name, change);
@@ -77,7 +96,9 @@ export function resolveSpec(
     return Object.fromEntries(found);
   }
 
-  function withEntries(own: unknown, place: string, changes: unknown, from: string): unknown {
+  function withEntries(
+    own: unknown, place: string, changes: unknown, from: string, secrets: ReadonlyMap<string, Secret>,
+  ): unknown {
     if (!Array.isArray(own)) return own;
     const result: unknown[] = [...own];
     if (!Array.isArray(changes)) {
@@ -92,6 +113,12 @@ export function resolveSpec(
       const at = (name === undefined ? undefined : positions.get(name)) ?? result.length;
       result[at] = entry;
       origins[`${place}/${at}`] = `${from}/${other}`;
+      // A forgotten word in an environment must not show the value.
+      const hidden = name === undefined ? undefined : secrets.get(name);
+      if (hidden && (entry as Block)['secret'] !== true) {
+        result[at] = { ...entry as Block, secret: hidden.value };
+        origins[`${place}/${at}/secret`] = hidden.from;
+      }
     }
     return result;
   }
@@ -139,7 +166,8 @@ export function resolveSpec(
 /**
  * The document as it is for one place: first with the changes for the target, then with those for the environment, which
  * have the last word. A block keeps the fields that a change does not name. In `env`, `build.args` and `build.services`
- * an entry replaces the one with its name, or comes at the end. Only `runtime` is replaced as a whole.
+ * an entry replaces the one with its name, or comes at the end. Only `runtime` is replaced as a whole. A setting that is
+ * a secret in the document stays one.
  *
  * Check the document first, this function does not look for mistakes. Nothing is changed in the given document.
  *
