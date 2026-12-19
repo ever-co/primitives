@@ -54,7 +54,7 @@ assert_eq!(issues[0].code, AppIssueCode::LicenseDeclaredMismatch);
 
 ## Scope
 
-This version checks the form of every field and the rules between the fields that came with version 1, for example that a command names an existing component. It judges the app itself and not yet what a target or an environment changes. It does not yet check references such as `${env.NAME}`, and not yet the rules between the fields that are new in version 2.
+This version checks the form of every field and the rules between the fields that came with version 1, for example that a command names an existing component. It judges the app itself and not yet what a target or an environment changes. It does not yet check references such as `{{env.NAME}}`, and not yet the rules between the fields that are new in version 2.
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
