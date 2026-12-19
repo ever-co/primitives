@@ -28,4 +28,3 @@ Each action is a pair of kind and positive unit count, where the count is an int
 Apply actions in order. Return the final balance, or the first failure without exposing a partial result. An empty plan returns a copy. The calculations assume eligible holds for a single scoped balance. The caller owns authorization, per-hold limits, concurrency, persistence, replay and expiration.
 
 The [examples](vectors/examples.json) use decimal triples of input, scale and result. `reverse` examples give a unit count, a scale and the text or error code. `actions` examples give a kind, a unit count and the code the action boundary must answer, or `ACCEPT` when the pair is a valid action; the pair is checked there, before any capacity. Stock and plan examples give the starting tuple, one action or an ordered list, and the final tuple or error code. `V10`-`V17` and `B17`-`B23` break both contracts at once and carry the code of the first stage. Both runtimes run every example.
-

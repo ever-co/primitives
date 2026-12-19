@@ -17,4 +17,3 @@ assert_eq!(from_base_units(available_units(next)?, 3)?, "1.250");
 ```
 
 `apply_stock_change` and `plan_stock_changes` accept `StockChange` values. For incoming pairs such as `("hold", 20)`, use `apply_stock_action` and `plan_stock_actions`. Both paths check the starting balance first and validate each action when its turn arrives. All counts must fit the [shared exact range](../../spec/quantity/README.md). Handle errors by their stable `QuantityError::code`. Validate hold ownership and expiry and commit ledger, revision and balance together in the host. A plan returns the first failure without exposing an intermediate balance.
-
