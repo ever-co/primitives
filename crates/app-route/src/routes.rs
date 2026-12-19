@@ -3,8 +3,6 @@
 
 use crate::path::{BadPath, escape, normalize_path};
 
-const RESERVED: &str = "/.ever";
-
 #[derive(Clone, Copy, Debug)]
 pub struct PublicRoute<'a> {
     /// An exact path, or a prefix that ends in `/*`.
@@ -55,9 +53,9 @@ pub struct RouteDecision {
     pub token_only: bool,
 }
 
-fn at_or_below(path: &str, base: &str) -> bool {
-    path.strip_prefix(base)
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+fn is_reserved(path: &[u8]) -> bool {
+    let rest = path.strip_prefix(b"/.ever");
+    rest.is_some_and(|rest| rest.is_empty() || rest.starts_with(b"/"))
 }
 
 /// The part before the star of a prefix route.
@@ -75,12 +73,12 @@ pub fn is_public_route_path(path: &str) -> bool {
         && ["*", "//", ";", "%2F", "%3B"]
             .iter()
             .all(|part| !base.contains(part))
-        && !at_or_below(base, RESERVED)
+        && !is_reserved(&lenient(base))
         && normalize_path(base).is_ok_and(|normal| normal == base)
 }
 
 /// The most lenient reading an app could give a path: every escape decoded, empty segments and path
-/// parameters dropped, letter case ignored. It only ever closes a path.
+/// parameters dropped, letter case ignored. It only ever closes or refuses a path.
 fn lenient(path: &str) -> Vec<u8> {
     let mut text = Vec::with_capacity(path.len());
     let mut rest = path.as_bytes();
@@ -117,10 +115,12 @@ pub fn route_path(
         })
     };
 
-    if escaped_slash && (wide == b"/.ever" || wide.starts_with(b"/.ever/")) {
+    let is_ours = is_reserved(path.as_bytes());
+    // In another spelling a server behind the gateway could take the path for one of the gateway.
+    if is_reserved(&wide) && (escaped_slash || !is_ours) {
         return Err(BadPath);
     }
-    if at_or_below(&path, RESERVED) {
+    if is_ours {
         return decide(path, PathKind::Gateway, false);
     }
     if rules

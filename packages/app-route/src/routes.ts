@@ -29,7 +29,7 @@ export type RouteDecision =
     readonly tokenOnly: boolean;
   };
 
-const reserved = '/.ever/';
+const isReserved = (path: string): boolean => (path + '/').startsWith('/.ever/');
 
 /**
  * Check the form of a public route. The root, everything below it and the reserved paths are never public.
@@ -40,7 +40,7 @@ export function isPublicRoutePath(path: string): boolean {
   const base = path.endsWith('/*') ? path.slice(0, -1) : path;
   const normal = normalizePath(base);
   return normal.ok && normal.path === base && base !== '/' && !/\*|\/\/|;|%2F|%3B/.test(base) &&
-    !(base + '/').startsWith(reserved);
+    !isReserved(lenient(base));
 }
 
 function covers(route: string, path: string): boolean {
@@ -49,7 +49,7 @@ function covers(route: string, path: string): boolean {
 
 /**
  * The most lenient reading an app could give a path: every escape decoded, empty segments and path parameters
- * dropped, letter case ignored. It only ever closes a path.
+ * dropped, letter case ignored. It only ever closes or refuses a path.
  */
 function lenient(path: string): string {
   return '/' + path
@@ -74,8 +74,9 @@ export function routePath(raw: string, method: string, rules: PathRules = {}): R
   const wide = lenient(path);
   const escapedSlash = path.includes('%2F');
 
-  if (escapedSlash && (wide + '/').startsWith(reserved)) return refused;
-  if ((path + '/').startsWith(reserved)) return decide('gateway');
+  // In another spelling a server behind the gateway could take the path for one of the gateway.
+  if (isReserved(wide) && (escapedSlash || !isReserved(path))) return refused;
+  if (isReserved(path)) return decide('gateway');
   if (rules.closedPaths?.some(closed => lenient(closed) === wide)) return decide('closed');
 
   let best: PublicRoute | undefined;

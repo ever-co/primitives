@@ -22,7 +22,7 @@ function classify(hostHeader: string, target: string, method: string) {
 
 `normalizePath` gives the one form of a path. Decide on that form and forward that form, together with the unchanged query. It refuses with `bad_path` whatever two programs could read differently.
 
-`routePath` answers one of four kinds. `gateway` is a path below `/.ever/`, which the gateway answers itself. `closed` is a path that only the gateway may call: answer it as if nothing were there. `public` needs no session. `private` needs one. `tokenOnly` marks a public route whose callers the app checks itself.
+`routePath` answers one of four kinds. `gateway` is a path below `/.ever/`, which the gateway answers itself. A path that only a lenient server reads as one of these, such as `//.ever/x` or `/.EVER/x`, is refused. `closed` is a path that only the gateway may call: answer it as if nothing were there. `public` needs no session. `private` needs one. `tokenOnly` marks a public route whose callers the app checks itself.
 
 A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers `/share/` and everything below it, and not `/share`. An exact path wins over a prefix and a longer prefix wins over a shorter one. A route in a form that `isPublicRoutePath` refuses matches nothing. A list that names GET also covers HEAD, and without `methods` a route is public for both.
 

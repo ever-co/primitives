@@ -85,6 +85,19 @@ interface PolicyGroup {
   /** Name of the group at the place where people sign in. */
   readonly claim?: string;
 }
+/** How people sign in at the gateway. What is left out has its default, see `SignInRules`. */
+interface PolicySignIn {
+  readonly lifetimes?: {
+    readonly home?: string;
+    readonly app?: string;
+    readonly admin?: string;
+    readonly fresh?: string;
+  };
+  readonly secondFactor?: SecondFactor;
+  readonly failClosed?: boolean;
+}
+/** Who needs a second proof beside the first one, from nobody to everybody. */
+type SecondFactor = 'off' | 'admins' | 'everyone';
 /** Everything that one gateway decides from. */
 interface PolicyDocument {
   readonly protocol: 1;
@@ -105,14 +118,14 @@ interface PolicyDocument {
   readonly apps: readonly PolicyApp[];
   readonly people: readonly PolicyPerson[];
   readonly groups: readonly PolicyGroup[];
+  readonly signIn?: PolicySignIn;
   readonly limits?: Block;
-  readonly signIn?: Block;
 }
 /** The blocks whose fields this package does not know. */
-type OpenBlock = 'limits' | 'services' | 'signIn';
+type OpenBlock = 'limits' | 'services';
 /**
- * Say whether you know every field of `limits`, `signIn` or the `services` of an app, and whether all of them are right.
- * It is asked only about a block that is not empty. Without this function these blocks have to be empty.
+ * Say whether you know every field of `limits` or of the `services` of an app, and whether all of them are right. It is
+ * asked only about a block that is not empty. Without this function these blocks have to be empty.
  */
 type KnowsBlock = (name: OpenBlock, value: Block) => boolean;
 /** The first problem of a document, or undefined if it has none. */
@@ -125,6 +138,8 @@ type PolicyCaller = {
   readonly source?: string;
   /** The address that this source states as verified. */
   readonly verifiedMail?: string;
+  /** Names of groups that this source stated this time. Give them only if you trust the source for groups. */
+  readonly statedGroups?: readonly string[];
 } | {
   readonly kind: 'agent' | 'service';
   readonly id: string;
@@ -144,13 +159,29 @@ interface PolicyRight {
 }
 /**
  * `fresh`, or `stale`: show a warning, or `expired`: nothing new is offered, such as invitations and wider rights. People
- * keep working, unless the workspace wants it otherwise.
+ * keep working, unless `signIn.failClosed` is true.
  */
 type PolicyAge = 'expired' | 'fresh' | 'stale';
+/** How people sign in, with every default. Times are in milliseconds. */
+interface SignInRules {
+  /** A session of the gateway's own pages ends after so long without use. Without a word of the document 30 days. */
+  readonly home: number;
+  /** A session of an app ends after so long without use. 7 days. */
+  readonly app: number;
+  /** An administrator signs in again after so long. 24 hours. */
+  readonly admin: number;
+  /** A dangerous action needs a sign-in that is no older. 10 minutes. */
+  readonly fresh: number;
+  /** `admins`. */
+  readonly secondFactor: SecondFactor;
+  /** Whether nobody gets in any more with an expired document. False. */
+  readonly failClosed: boolean;
+}
 /** A policy document with its lookups. It never changes: make a new one for each version and each change at the gateway. */
 export declare class Policy {
   #private;
   readonly document: PolicyDocument;
+  readonly signIn: SignInRules;
   /** Take a document that was read by this package, or checked by `checkPolicy`. */
   constructor(document: PolicyDocument);
   /** The app at a host in its normal form. */
@@ -260,7 +291,7 @@ export declare function writePolicy(document: PolicyDocument, options?: {
   next?: NextKey;
   knows?: KnowsBlock;
 }): Promise<PolicyWritten>;
-export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicyState, PolicyWritten, Problem, SignedHead, VerifySignature };
+export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, VerifySignature };
 ```
 
 ## dist/index.d.ts
@@ -348,6 +379,19 @@ interface PolicyGroup {
   /** Name of the group at the place where people sign in. */
   readonly claim?: string;
 }
+/** How people sign in at the gateway. What is left out has its default, see `SignInRules`. */
+interface PolicySignIn {
+  readonly lifetimes?: {
+    readonly home?: string;
+    readonly app?: string;
+    readonly admin?: string;
+    readonly fresh?: string;
+  };
+  readonly secondFactor?: SecondFactor;
+  readonly failClosed?: boolean;
+}
+/** Who needs a second proof beside the first one, from nobody to everybody. */
+type SecondFactor = 'off' | 'admins' | 'everyone';
 /** Everything that one gateway decides from. */
 interface PolicyDocument {
   readonly protocol: 1;
@@ -368,14 +412,14 @@ interface PolicyDocument {
   readonly apps: readonly PolicyApp[];
   readonly people: readonly PolicyPerson[];
   readonly groups: readonly PolicyGroup[];
+  readonly signIn?: PolicySignIn;
   readonly limits?: Block;
-  readonly signIn?: Block;
 }
 /** The blocks whose fields this package does not know. */
-type OpenBlock = 'limits' | 'services' | 'signIn';
+type OpenBlock = 'limits' | 'services';
 /**
- * Say whether you know every field of `limits`, `signIn` or the `services` of an app, and whether all of them are right.
- * It is asked only about a block that is not empty. Without this function these blocks have to be empty.
+ * Say whether you know every field of `limits` or of the `services` of an app, and whether all of them are right. It is
+ * asked only about a block that is not empty. Without this function these blocks have to be empty.
  */
 type KnowsBlock = (name: OpenBlock, value: Block) => boolean;
 /** The first problem of a document, or undefined if it has none. */
@@ -388,6 +432,8 @@ type PolicyCaller = {
   readonly source?: string;
   /** The address that this source states as verified. */
   readonly verifiedMail?: string;
+  /** Names of groups that this source stated this time. Give them only if you trust the source for groups. */
+  readonly statedGroups?: readonly string[];
 } | {
   readonly kind: 'agent' | 'service';
   readonly id: string;
@@ -407,13 +453,29 @@ interface PolicyRight {
 }
 /**
  * `fresh`, or `stale`: show a warning, or `expired`: nothing new is offered, such as invitations and wider rights. People
- * keep working, unless the workspace wants it otherwise.
+ * keep working, unless `signIn.failClosed` is true.
  */
 type PolicyAge = 'expired' | 'fresh' | 'stale';
+/** How people sign in, with every default. Times are in milliseconds. */
+interface SignInRules {
+  /** A session of the gateway's own pages ends after so long without use. Without a word of the document 30 days. */
+  readonly home: number;
+  /** A session of an app ends after so long without use. 7 days. */
+  readonly app: number;
+  /** An administrator signs in again after so long. 24 hours. */
+  readonly admin: number;
+  /** A dangerous action needs a sign-in that is no older. 10 minutes. */
+  readonly fresh: number;
+  /** `admins`. */
+  readonly secondFactor: SecondFactor;
+  /** Whether nobody gets in any more with an expired document. False. */
+  readonly failClosed: boolean;
+}
 /** A policy document with its lookups. It never changes: make a new one for each version and each change at the gateway. */
 export declare class Policy {
   #private;
   readonly document: PolicyDocument;
+  readonly signIn: SignInRules;
   /** Take a document that was read by this package, or checked by `checkPolicy`. */
   constructor(document: PolicyDocument);
   /** The app at a host in its normal form. */
@@ -523,5 +585,5 @@ export declare function writePolicy(document: PolicyDocument, options?: {
   next?: NextKey;
   knows?: KnowsBlock;
 }): Promise<PolicyWritten>;
-export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicyState, PolicyWritten, Problem, SignedHead, VerifySignature };
+export type { Block, HeadRead, KnowsBlock, NextKey, OpenBlock, PolicyAccess, PolicyAge, PolicyApp, PolicyCaller, PolicyDefault, PolicyDocument, PolicyExpected, PolicyGrant, PolicyGroup, PolicyHead, PolicyPerson, PolicyRead, PolicyReason, PolicyRefusal, PolicyRight, PolicySignIn, PolicyState, PolicyWritten, Problem, SecondFactor, SignInRules, SignedHead, VerifySignature };
 ```

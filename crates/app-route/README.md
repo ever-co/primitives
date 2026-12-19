@@ -17,7 +17,7 @@ assert!(route_path("/share/%2e%2e/admin", "GET", &rules).is_err());
 # example().unwrap();
 ```
 
-Take the host from the connection, never from a forwarding header of a client. Decide on the returned path and forward that path with the unchanged query. Answer a `Gateway` path yourself and a `Closed` path as if nothing were there. A `Private` path needs a session, a `Public` one does not. `token_only` marks a public route whose callers the app checks itself.
+Take the host from the connection, never from a forwarding header of a client. Decide on the returned path and forward that path with the unchanged query. Answer a `Gateway` path yourself and a `Closed` path as if nothing were there. A path that only a lenient server reads as one of the gateway, such as `//.ever/x` or `/.EVER/x`, is refused. A `Private` path needs a session, a `Public` one does not. `token_only` marks a public route whose callers the app checks itself.
 
 ## Headers, cookies and the caller
 
