@@ -593,6 +593,7 @@
             "translations": {
               "type": "object",
               "description": "The texts in other languages, by language such as `de`.",
+              "patternProperties": {"^x-": true},
               "propertyNames": {"pattern": "^([a-z]{2,3}(-[A-Za-z0-9]{2,8})*|x-.*)$"},
               "additionalProperties": {
                 "type": "object",
@@ -626,6 +627,7 @@
         "environments": {
           "type": "object",
           "description": "What is different in one environment, by its name.",
+          "patternProperties": {"^x-": true},
           "propertyNames": {"pattern": "^([a-z]([-a-z0-9]{0,30}[a-z0-9])?|x-.*)$"},
           "additionalProperties": {"$ref": "#/$defs/environment"},
           "x-since": 2

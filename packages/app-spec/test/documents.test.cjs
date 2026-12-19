@@ -84,7 +84,7 @@ test('the schema uses only what the reader understands', () => {
     expect([path, Object.keys(schema).filter(key => !known.has(key))]).toEqual([path, []]);
     for (const pattern of [schema.pattern, schema.not?.pattern, schema.propertyNames?.pattern]) if (pattern) new RegExp(pattern, 'u');
     for (const code of [schema['x-code'], schema['x-unknown']]) if (code) expect(codes).toContain(code);
-    if (schema.properties && schema.additionalProperties === false) expect(schema.patternProperties).toEqual({ '^x-': true });
+    if (schema.additionalProperties !== undefined) expect(schema.patternProperties).toEqual({ '^x-': true });
     if (schema.$ref) expect(appDocumentSchema.$defs).toHaveProperty(schema.$ref.slice('#/$defs/'.length));
     for (const [name, child] of Object.entries({ ...schema.properties, ...schema.$defs })) visit(child, path + '/' + name);
     for (const child of [...(schema.oneOf ?? []), ...(schema.anyOf ?? [])]) {
