@@ -234,9 +234,17 @@ export function checkRules(spec: Spec, source: Spec, version: number, facts: App
         if (name && own && !own.has(name)) report('override_unknown_name', `${path}/${at}/name`, { what });
       }
     }
+    const secrets = new Set(entries(source.env).filter(([entry]) => entry.secret || isThere(entry.generate)).map(([entry]) => entry.name));
     for (const [name, environment] of members(source.environments)) {
       const path = `environments/${name}/`;
-      for (const [entry, at] of entries(environment.env)) written(entry, `${path}env/${at}`);
+      for (const [entry, at] of entries(environment.env)) {
+        const isSecret = !!entry.name && secrets.has(entry.name);
+        const place = `${path}env/${at}`;
+        written(isSecret ? { ...entry, secret: true } : entry, place);
+        if (isSecret && entry.secret === false) {
+          report('environment_shows_secret', place + '/secret', {}, { fix: { path: `/spec/${place}/secret`, value: true } });
+        }
+      }
       known(parts, 'component', environment.components, path + 'components');
       known(schedules, 'schedule', environment.cron, path + 'cron');
     }

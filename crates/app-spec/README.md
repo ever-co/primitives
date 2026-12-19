@@ -55,7 +55,7 @@ A person is asked before an app may use a model, a connection to another service
 
 ## Targets and environments
 
-A document can say what is different on a target and in an environment. `resolve_document` puts these changes in. Those of the environment come last and win. `origins` tells where each changed value comes from, so that a page can show it.
+A document can say what is different on a target and in an environment. `resolve_document` puts these changes in. Those of the environment come last and win, but a setting that is a secret in the document stays one. `origins` tells where each changed value comes from, so that a page can show it.
 
 ```rust
 use ever_app_spec::{AppFacts, AppPlace, check_document, origin_of, resolve_document};

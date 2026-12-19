@@ -15,7 +15,16 @@ test.each(resolved)('$note', ({ document, place, resolved: result, origins }) =>
   expect(document).toEqual(before);
   for (const [to, from] of Object.entries(found.origins)) {
     // One unknown setting stands for settings that are no list.
-    if (Array.isArray(read(document, from)) || read(result, to) !== null) expect(read(result, to)).toEqual(read(document, from));
+    const value = structuredClone(read(result, to));
+    const source = structuredClone(read(document, from));
+    if (to + '/secret' in origins) {
+      // This word comes from another place.
+      delete value.secret;
+      delete source.secret;
+    }
+    // A setting that is generated is a secret without the word.
+    if (from.endsWith('/generate')) expect([to.slice(-7), value]).toEqual(['/secret', true]);
+    else if (Array.isArray(source) || value !== null) expect(value).toEqual(source);
   }
   if (document?.spec?.appSpecVersion > 1) expect(resolveDocument(result, place)).toEqual({ document: result, origins: {} });
 });

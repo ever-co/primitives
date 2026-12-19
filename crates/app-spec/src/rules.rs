@@ -3,7 +3,7 @@
 
 use crate::access::AppRight;
 use crate::block::{Block, Field};
-use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
+use crate::issues::{AppFix, AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
 use crate::resolve::AppPlace;
 use crate::schedule::{Schedule, judge_schedule};
 use serde_json::Value;
@@ -335,10 +335,10 @@ impl<'a> Rules<'a> {
     }
 
     /// Secrets that stand in the document itself.
-    fn written(&mut self, entry: Block<'_>, path: &str) {
+    fn written(&mut self, entry: Block<'_>, is_secret: bool, path: &str) {
         let is_old = self.version == 1;
         if let Field::Given(value) = entry.text("value") {
-            let is_secret = entry.flag("secret") == Field::Given(true);
+            let is_secret = is_secret || entry.flag("secret") == Field::Given(true);
             if is_secret || !is_old && self.looks_secret(value) {
                 let code = if is_old {
                     Code::LiteralSecretValue
@@ -368,7 +368,7 @@ impl<'a> Rules<'a> {
                 issue.params.insert("found", found.join(", ").into());
             }
         }
-        self.written(entry, path);
+        self.written(entry, false, path);
         if entry.flag("secret") == Field::Given(false) && entry.has("generate") {
             self.report(Code::GeneratedNotSecret, &format!("{path}/secret"), []);
         }
@@ -466,10 +466,28 @@ impl<'a> Rules<'a> {
         let source = self.source;
         let names_of = |list| every_has_name(source, list).then(|| by_name(source, list));
         let [needs, parts, schedules] = ["needs", "components", "cron"].map(names_of);
+        let secrets = source.blocks("env").filter(|(_, entry)| {
+            entry.flag("secret") == Field::Given(true) || entry.has("generate")
+        });
+        let secrets: BTreeSet<&str> = secrets
+            .filter_map(|(_, entry)| entry.text("name").given())
+            .collect();
         for (name, environment) in source.members("environments") {
             let path = format!("environments/{name}");
             for (at, entry) in environment.blocks("env") {
-                self.written(entry, &format!("{path}/env/{at}"));
+                let name = entry.text("name").given();
+                let is_secret = name.is_some_and(|name| secrets.contains(name));
+                self.written(entry, is_secret, &format!("{path}/env/{at}"));
+                if is_secret && entry.flag("secret") == Field::Given(false) {
+                    let place = format!("{path}/env/{at}/secret");
+                    self.report(Code::EnvironmentShowsSecret, &place, []);
+                    if let Some(issue) = self.issues.last_mut() {
+                        issue.fix = Some(AppFix {
+                            path: issue.path.clone(),
+                            value: true.into(),
+                        });
+                    }
+                }
             }
             let place = format!("{path}/components");
             self.known(parts.as_ref(), "component", environment, &place);

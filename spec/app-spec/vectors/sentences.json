@@ -42,5 +42,6 @@
   { "issue": {"code": "need_declared_twice", "level": "error", "path": "/spec/needs/2", "params": {"other": "/spec/dependencies/redis"}}, "text": "The app has this need already because of `/spec/dependencies/redis`. Keep one of the two." },
   { "issue": {"code": "environment_wider_access", "level": "error", "path": "/spec/environments/public/access/default", "params": {"limit": "members"}}, "text": "An environment can only let in fewer people than the document, which says `members`." },
   { "issue": {"code": "category_unknown", "level": "warning", "path": "/spec/catalog/categories/0", "params": {}}, "text": "The list of apps does not have this category, so nobody finds the app there." },
-  { "issue": {"code": "override_unknown_name", "level": "error", "path": "/spec/targets/node/needs/1/name", "params": {"what": "need"}}, "text": "The app has no need with this name, so nothing is changed." }
+  { "issue": {"code": "override_unknown_name", "level": "error", "path": "/spec/targets/node/needs/1/name", "params": {"what": "need"}}, "text": "The app has no need with this name, so nothing is changed." },
+  { "issue": {"code": "environment_shows_secret", "level": "error", "path": "/spec/environments/staging/env/0/secret", "params": {}, "fix": {"path": "/spec/environments/staging/env/0/secret", "value": true}}, "text": "This setting is a secret in the document, so it is one in every environment." }
 ]
