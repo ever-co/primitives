@@ -179,6 +179,118 @@ pub fn negate(value: i64) -> Result<i64, QuantityError> {
     Ok(-checked_count(value)?)
 }
 
+/// Whether a number of lots, or a ratio denominator, is one an operation can use:
+/// a unit count above zero. The published code set names no refusal of its own for
+/// a divisor the operation cannot use, so dividing into zero parts is
+/// `INVALID_QUANTITY`; the draft records that as a decision rather than inventing a
+/// seventh code.
+fn checked_divisor(parts: i64) -> Result<i64, QuantityError> {
+    let parts = checked_count(parts)?;
+    if parts > 0 {
+        Ok(parts)
+    } else {
+        Err(QuantityError::InvalidQuantity)
+    }
+}
+
+/// Whether a product measured on `i128` is a count the contract can publish. A
+/// ratio product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which fits
+/// `i128` (its largest value is `170141183460469231731687303715884105727`), so the
+/// intermediate never wraps and only the published range is left to check.
+fn within_product(total: i128) -> Option<i64> {
+    let max = i128::from(MAX_UNITS);
+    if (-max..=max).contains(&total) {
+        Some(total as i64)
+    } else {
+        None
+    }
+}
+
+/// Scale a unit count by the exact ratio `numerator / denominator`, and answer only
+/// when the division is exact. A ratio that leaves a remainder is a result the given
+/// precision cannot state, so it is refused with `INVALID_QUANTITY` rather than
+/// rounded: the kit does not pick a rounding direction, because the caller is the one
+/// that knows the scale and the direction it wants. A product or a quotient outside
+/// `-MAX_UNITS` through `MAX_UNITS` is the same refusal.
+pub fn multiply_ratio(value: i64, numerator: i64, denominator: i64) -> Result<i64, QuantityError> {
+    let value = i128::from(checked_count(value)?);
+    let numerator = i128::from(checked_count(numerator)?);
+    let denominator = i128::from(checked_divisor(denominator)?);
+    let product = value * numerator;
+    if product % denominator != 0 {
+        return Err(QuantityError::InvalidQuantity);
+    }
+    within_product(product / denominator).ok_or(QuantityError::InvalidQuantity)
+}
+
+/// Split a unit count into `parts` lots: the quotient to every lot, and the remainder
+/// carried by the leading lots in list order. The answer is exactly `parts` counts,
+/// their sum is `total`, and no two lots differ by more than one unit. `parts` above
+/// `total` is an answer with empty lots, not a refusal; zero parts has no answer and
+/// is `INVALID_QUANTITY`. `|each| <= |total| / parts` with a remainder below `parts`,
+/// so no lot leaves the range the input sits in.
+pub fn divide_units(total: i64, parts: i64) -> Result<Vec<i64>, QuantityError> {
+    let total = checked_count(total)?;
+    let parts = checked_divisor(parts)?;
+    let each = total.div_euclid(parts);
+    let rest = total.rem_euclid(parts);
+    Ok((0..parts)
+        .map(|index| if index < rest { each + 1 } else { each })
+        .collect())
+}
+
+/// Share a unit count across one lot per weight, in proportion to the weights and
+/// exactly: every lot gets the floor of its share, and the leftover units - always
+/// fewer than the number of lots - go to the lots with the largest remainders, ranked
+/// remainder first, then the larger weight, then the earlier lot - the same ranking the
+/// money kit publishes for `Money::allocate`. The answer sums to `total` and no lot
+/// differs from its exact share by a whole unit. An empty list, an all-zero list of
+/// weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`;
+/// a weight of zero is a lot that gets nothing and never borrows a unit.
+pub fn allocate(total: i64, weights: &[i64]) -> Result<Vec<i64>, QuantityError> {
+    if weights.is_empty() {
+        return Err(QuantityError::InvalidQuantity);
+    }
+    let total = i128::from(checked_count(total)?);
+    let max = i128::from(MAX_UNITS);
+    let mut weight_total: i128 = 0;
+    for weight in weights {
+        if *weight < 0 {
+            return Err(QuantityError::InvalidQuantity);
+        }
+        weight_total += i128::from(checked_count(*weight)?);
+        if weight_total > max {
+            return Err(QuantityError::InvalidQuantity);
+        }
+    }
+    if weight_total == 0 {
+        return Err(QuantityError::InvalidQuantity);
+    }
+    let shares = weights
+        .iter()
+        .map(|weight| {
+            let scaled = total * i128::from(*weight);
+            let floor = scaled.div_euclid(weight_total);
+            (floor, scaled - floor * weight_total)
+        })
+        .collect::<Vec<_>>();
+    let leftover = usize::try_from(total - shares.iter().map(|(floor, _)| *floor).sum::<i128>())
+        .map_err(|_| QuantityError::InvalidQuantity)?;
+    let mut order: Vec<usize> = (0..shares.len()).collect();
+    order.sort_by(|a, b| {
+        shares[*b]
+            .1
+            .cmp(&shares[*a].1)
+            .then(weights[*b].cmp(&weights[*a]))
+            .then(a.cmp(b))
+    });
+    let mut answer: Vec<i64> = shares.iter().map(|(floor, _)| *floor as i64).collect();
+    for &index in &order[..leftover] {
+        answer[index] += 1;
+    }
+    Ok(answer)
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct StockBalance {
     pub on_hand: i64,

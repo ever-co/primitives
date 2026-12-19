@@ -27,6 +27,12 @@ export declare function compare(left: number, right: number): Ordering;
 /** Turn a unit count into the same amount in the opposite direction. The range is symmetric, so the answer of
 an in-range input is always in range and `negate(negate(value))` is `value`. */
 export declare function negate(value: number): number;
+/** Scale a unit count by the exact ratio `numerator / denominator`, answering only when the division is exact. A ratio that leaves a remainder is a result the given precision cannot state, so it is refused with `INVALID_QUANTITY` rather than rounded, and the rounding stays with the caller. The product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which a `number` cannot hold exactly and a `BigInt` can, so the ratio is measured on `BigInt` and the published count is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
+export declare function multiplyRatio(value: number, numerator: number, denominator: number): number;
+/** Split a unit count into `parts` lots: the quotient to every lot, the remainder carried by the leading lots in list order. The answer is exactly `parts` counts, their sum is `total`, and no two lots differ by more than one unit. `parts` above `total` is an answer with empty lots, not a refusal; zero parts is `INVALID_QUANTITY`. */
+export declare function divideUnits(total: number, parts: number): number[];
+/** Share a unit count across one lot per weight, in proportion to the weights and exactly: every lot gets the floor of its share, and the leftover units - always fewer than the number of lots - go to the lots with the largest remainders, ranked remainder first, then the larger weight, then the earlier lot - the same ranking the money kit publishes for `Money.allocate`. The answer sums to `total` and no lot differs from its exact share by a whole unit. An empty list, an all-zero list of weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`; a weight of zero is a lot that gets nothing and never borrows a unit. */
+export declare function allocate(total: number, weights: readonly number[]): number[];
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;
@@ -71,6 +77,12 @@ export declare function compare(left: number, right: number): Ordering;
 /** Turn a unit count into the same amount in the opposite direction. The range is symmetric, so the answer of
 an in-range input is always in range and `negate(negate(value))` is `value`. */
 export declare function negate(value: number): number;
+/** Scale a unit count by the exact ratio `numerator / denominator`, answering only when the division is exact. A ratio that leaves a remainder is a result the given precision cannot state, so it is refused with `INVALID_QUANTITY` rather than rounded, and the rounding stays with the caller. The product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which a `number` cannot hold exactly and a `BigInt` can, so the ratio is measured on `BigInt` and the published count is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
+export declare function multiplyRatio(value: number, numerator: number, denominator: number): number;
+/** Split a unit count into `parts` lots: the quotient to every lot, the remainder carried by the leading lots in list order. The answer is exactly `parts` counts, their sum is `total`, and no two lots differ by more than one unit. `parts` above `total` is an answer with empty lots, not a refusal; zero parts is `INVALID_QUANTITY`. */
+export declare function divideUnits(total: number, parts: number): number[];
+/** Share a unit count across one lot per weight, in proportion to the weights and exactly: every lot gets the floor of its share, and the leftover units - always fewer than the number of lots - go to the lots with the largest remainders, ranked remainder first, then the larger weight, then the earlier lot - the same ranking the money kit publishes for `Money.allocate`. The answer sums to `total` and no lot differs from its exact share by a whole unit. An empty list, an all-zero list of weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`; a weight of zero is a lot that gets nothing and never borrows a unit. */
+export declare function allocate(total: number, weights: readonly number[]): number[];
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;

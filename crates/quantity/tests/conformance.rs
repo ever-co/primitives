@@ -3,8 +3,9 @@
 
 use ever_quantity::StockChange::{Consume, Hold, Release};
 use ever_quantity::{
-    MAX_UNITS, QuantityError, StockBalance, StockChange, add, apply_stock_change, available_units,
-    compare, from_base_units, negate, plan_stock_changes, subtract, sum, to_base_units,
+    MAX_UNITS, QuantityError, StockBalance, StockChange, add, allocate, apply_stock_change,
+    available_units, compare, divide_units, from_base_units, multiply_ratio, negate,
+    plan_stock_changes, subtract, sum, to_base_units,
 };
 use serde_json::{Value, json};
 
@@ -359,6 +360,9 @@ fn shared_arithmetic_examples() -> Result<(), Box<dyn std::error::Error>> {
         ("subtract", 19),
         ("sum", 18),
         ("compare", 16),
+        ("multiplyRatio", 27),
+        ("divideUnits", 20),
+        ("allocate", 23),
         ("negate", 10),
     ] {
         assert_eq!(family(name)?.len(), want, "{name} row count");
@@ -385,6 +389,28 @@ fn shared_arithmetic_examples() -> Result<(), Box<dyn std::error::Error>> {
     }
     for row in family("negate")? {
         let actual = answer(negate(scalar(row, "value")?).map(|value| json!(value)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("multiplyRatio")? {
+        let actual = answer(
+            multiply_ratio(
+                scalar(row, "value")?,
+                scalar(row, "numerator")?,
+                scalar(row, "denominator")?,
+            )
+            .map(|value| json!(value)),
+        );
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("divideUnits")? {
+        let actual = answer(
+            divide_units(scalar(row, "total")?, scalar(row, "parts")?).map(|lots| json!(lots)),
+        );
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("allocate")? {
+        let actual =
+            answer(allocate(scalar(row, "total")?, &list(row, "weights")?).map(|lots| json!(lots)));
         assert_eq!(actual, row["expected"], "{row}");
     }
     Ok(())
@@ -429,6 +455,74 @@ fn arithmetic_is_exact_and_conserves_units() -> Result<(), QuantityError> {
 }
 
 #[test]
+fn a_ratio_and_a_split_answer_in_exact_units() -> Result<(), QuantityError> {
+    // A product wider than a count is measured on i128; only the quotient is published.
+    assert_eq!(multiply_ratio(MAX_UNITS, MAX_UNITS, MAX_UNITS)?, MAX_UNITS);
+    assert_eq!(multiply_ratio(MAX_UNITS, 2, 2)?, MAX_UNITS);
+    assert_eq!(
+        multiply_ratio(MAX_UNITS, MAX_UNITS, 1),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(
+        multiply_ratio(MAX_UNITS, 1, 2),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(multiply_ratio(0, MAX_UNITS, 3)?, 0);
+
+    let mut checked = 0;
+    for value in -9i64..=9 {
+        for parts in 1i64..=9 {
+            let lots = divide_units(value, parts)?;
+            assert_eq!(lots.len(), parts as usize, "{value} split {parts}");
+            assert_eq!(lots.iter().sum::<i64>(), value, "{value} split {parts}");
+            let spread = lots.iter().max().unwrap_or(&0) - lots.iter().min().unwrap_or(&0);
+            assert_eq!(
+                spread,
+                if value % parts == 0 { 0 } else { 1 },
+                "{value} split {parts}"
+            );
+            checked += 3;
+        }
+        for weights in [
+            &[1i64][..],
+            &[1, 1],
+            &[1, 2, 3],
+            &[3, 1],
+            &[0, 1],
+            &[5, 5, 1],
+        ] {
+            let weight_total = weights.iter().sum::<i64>();
+            let lots = allocate(value, weights)?;
+            assert_eq!(lots.len(), weights.len());
+            assert_eq!(
+                lots.iter().sum::<i64>(),
+                value,
+                "{value} shared {weights:?}"
+            );
+            for (lot, weight) in lots.iter().zip(weights) {
+                if *weight == 0 {
+                    assert_eq!(*lot, 0, "{value} shared {weights:?}");
+                }
+                // a lot never differs from the floor of its exact share by a whole unit
+                let floor = (value * *weight).div_euclid(weight_total);
+                assert!(
+                    (0..=1).contains(&(lot - floor)),
+                    "{value} shared {weights:?} lot {lot}"
+                );
+            }
+            checked += 3;
+        }
+        assert_eq!(divide_units(value, 1)?, vec![value]);
+        assert_eq!(allocate(value, &[1])?, vec![value]);
+        assert_eq!(multiply_ratio(value, 2, 2)?, value);
+        assert_eq!(multiply_ratio(value, 1, 1)?, value);
+        checked += 3;
+    }
+    assert_eq!(checked, 19 * (27 + 18 + 3));
+    Ok(())
+}
+
+#[test]
 fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
     for wide in [MAX_UNITS + 1, -(MAX_UNITS + 1), i64::MIN, i64::MAX] {
         assert_eq!(add(wide, 0), Err(QuantityError::InvalidQuantity), "{wide}");
@@ -459,6 +553,21 @@ fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
             "{wide}"
         );
         assert_eq!(negate(wide), Err(QuantityError::InvalidQuantity), "{wide}");
+        assert_eq!(
+            multiply_ratio(wide, 1, 1),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            divide_units(wide, 1),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            allocate(wide, &[1]),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
     }
     assert_eq!(add(MAX_UNITS, 1), Err(QuantityError::InvalidQuantity));
     assert_eq!(add(MAX_UNITS, -1), Ok(MAX_UNITS - 1));
@@ -474,6 +583,29 @@ fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
     assert_eq!(sum(&[MAX_UNITS, -1, 1]), Ok(MAX_UNITS));
     assert_eq!(
         subtract(0, &[1, MAX_UNITS]),
+        Err(QuantityError::InvalidQuantity)
+    );
+    // A ratio that does not divide, and a divisor the operation cannot use.
+    assert_eq!(multiply_ratio(1, 1, 2), Err(QuantityError::InvalidQuantity));
+    assert_eq!(multiply_ratio(1, 1, 0), Err(QuantityError::InvalidQuantity));
+    assert_eq!(
+        multiply_ratio(1, 1, -1),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(
+        multiply_ratio(MAX_UNITS, 2, 1),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(divide_units(5, 0), Err(QuantityError::InvalidQuantity));
+    assert_eq!(
+        divide_units(MAX_UNITS + 1, 1),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(allocate(5, &[]), Err(QuantityError::InvalidQuantity));
+    assert_eq!(allocate(5, &[0, 0]), Err(QuantityError::InvalidQuantity));
+    assert_eq!(allocate(5, &[-1]), Err(QuantityError::InvalidQuantity));
+    assert_eq!(
+        allocate(5, &[MAX_UNITS, MAX_UNITS]),
         Err(QuantityError::InvalidQuantity)
     );
 }
