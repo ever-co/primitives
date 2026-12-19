@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Add the fields of a request that may reach an app, the separation of cookies, and the address of the caller. A public route that lists GET now also covers HEAD.
+
 ## 0.1.0
 
 Initial release. One normal form for hosts and paths, refusal of ambiguous forms, and the decision between
