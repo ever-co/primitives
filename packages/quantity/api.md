@@ -12,6 +12,21 @@ export declare class QuantityError extends DomainError<QuantityErrorCode> {
 export declare function toBaseUnits(value: string, scale: number): number;
 /** Format unsigned base units with exactly the requested number of decimal places. */
 export declare function fromBaseUnits(units: number, scale: number): string;
+/** The answer to `compare`: -1 when the first count is smaller, 0 when equal, 1 when larger. */
+export type Ordering = -1 | 0 | 1;
+/** Add two unit counts. A total outside the range is refused with `INVALID_QUANTITY`, never wrapped or rounded. */
+export declare function add(left: number, right: number): number;
+/** Take each unit count of a list from the first one, in order. An empty list is the identity. A negative
+result inside the range is an answer, not a failure; the caller that owns a stock floor refuses it there. */
+export declare function subtract(minuend: number, subtrahends: readonly number[]): number;
+/** Add a list of unit counts. `sum([])` is zero, the same start a fold uses. The running total stays inside
+the contract at every step, so no intermediate is wider than the published result. */
+export declare function sum(values: readonly number[]): number;
+/** Order two unit counts: -1 when the first is smaller, 0 when they are equal, 1 when it is larger. */
+export declare function compare(left: number, right: number): Ordering;
+/** Turn a unit count into the same amount in the opposite direction. The range is symmetric, so the answer of
+an in-range input is always in range and `negate(negate(value))` is `value`. */
+export declare function negate(value: number): number;
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;
@@ -41,6 +56,21 @@ export declare class QuantityError extends DomainError<QuantityErrorCode> {
 export declare function toBaseUnits(value: string, scale: number): number;
 /** Format unsigned base units with exactly the requested number of decimal places. */
 export declare function fromBaseUnits(units: number, scale: number): string;
+/** The answer to `compare`: -1 when the first count is smaller, 0 when equal, 1 when larger. */
+export type Ordering = -1 | 0 | 1;
+/** Add two unit counts. A total outside the range is refused with `INVALID_QUANTITY`, never wrapped or rounded. */
+export declare function add(left: number, right: number): number;
+/** Take each unit count of a list from the first one, in order. An empty list is the identity. A negative
+result inside the range is an answer, not a failure; the caller that owns a stock floor refuses it there. */
+export declare function subtract(minuend: number, subtrahends: readonly number[]): number;
+/** Add a list of unit counts. `sum([])` is zero, the same start a fold uses. The running total stays inside
+the contract at every step, so no intermediate is wider than the published result. */
+export declare function sum(values: readonly number[]): number;
+/** Order two unit counts: -1 when the first is smaller, 0 when they are equal, 1 when it is larger. */
+export declare function compare(left: number, right: number): Ordering;
+/** Turn a unit count into the same amount in the opposite direction. The range is symmetric, so the answer of
+an in-range input is always in range and `negate(negate(value))` is `value`. */
+export declare function negate(value: number): number;
 export interface StockBalance {
   readonly onHand: number;
   readonly held: number;

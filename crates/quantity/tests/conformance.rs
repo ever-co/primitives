@@ -3,8 +3,8 @@
 
 use ever_quantity::StockChange::{Consume, Hold, Release};
 use ever_quantity::{
-    MAX_UNITS, QuantityError, StockBalance, StockChange, apply_stock_change, available_units,
-    from_base_units, plan_stock_changes, to_base_units,
+    MAX_UNITS, QuantityError, StockBalance, StockChange, add, apply_stock_change, available_units,
+    compare, from_base_units, negate, plan_stock_changes, subtract, sum, to_base_units,
 };
 use serde_json::{Value, json};
 
@@ -324,5 +324,182 @@ fn conserve_stock_and_reverse_transfers() -> Result<(), QuantityError> {
         }
     }
     assert_eq!(checked, 9438);
+    Ok(())
+}
+
+/// One row's answer from this twin, a refusal reported by its code.
+fn answer(result: Result<Value, QuantityError>) -> Value {
+    result.unwrap_or_else(|error| json!(error.code()))
+}
+
+fn scalar(row: &Value, key: &str) -> Result<i64, QuantityError> {
+    row[key].as_i64().ok_or(QuantityError::InvalidQuantity)
+}
+
+fn list(row: &Value, key: &str) -> Result<Vec<i64>, QuantityError> {
+    row[key]
+        .as_array()
+        .ok_or(QuantityError::InvalidQuantity)?
+        .iter()
+        .map(|value| value.as_i64().ok_or(QuantityError::InvalidQuantity))
+        .collect()
+}
+
+#[test]
+fn shared_arithmetic_examples() -> Result<(), Box<dyn std::error::Error>> {
+    let examples: Value = serde_json::from_str(CASES)?;
+    let family = |name: &str| -> Result<&Vec<Value>, Box<dyn std::error::Error>> {
+        examples[name]
+            .as_array()
+            .ok_or_else(|| format!("the {name} family is missing").into())
+    };
+
+    for (name, want) in [
+        ("add", 18usize),
+        ("subtract", 19),
+        ("sum", 18),
+        ("compare", 16),
+        ("negate", 10),
+    ] {
+        assert_eq!(family(name)?.len(), want, "{name} row count");
+    }
+
+    for row in family("add")? {
+        let actual =
+            answer(add(scalar(row, "left")?, scalar(row, "right")?).map(|total| json!(total)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("subtract")? {
+        let actual =
+            answer(subtract(scalar(row, "from")?, &list(row, "take")?).map(|rest| json!(rest)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("sum")? {
+        let actual = answer(sum(&list(row, "values")?).map(|total| json!(total)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("compare")? {
+        let actual =
+            answer(compare(scalar(row, "left")?, scalar(row, "right")?).map(|order| json!(order)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    for row in family("negate")? {
+        let actual = answer(negate(scalar(row, "value")?).map(|value| json!(value)));
+        assert_eq!(actual, row["expected"], "{row}");
+    }
+    Ok(())
+}
+
+#[test]
+fn arithmetic_is_exact_and_conserves_units() -> Result<(), QuantityError> {
+    let mut checked = 0;
+    for left in -9i64..=9 {
+        for right in -9i64..=9 {
+            let total = add(left, right)?;
+            assert_eq!(total, left + right);
+            assert_eq!(subtract(total, &[right])?, left);
+            assert_eq!(sum(&[left, right])?, total);
+            assert_eq!(compare(left, right)?, -compare(right, left)?);
+            assert_eq!(negate(negate(left)?)?, left);
+            assert_eq!(subtract(0, &[right])?, negate(right)?);
+            checked += 6;
+        }
+    }
+    for values in [
+        &[][..],
+        &[1][..],
+        &[1, 2, 3],
+        &[1, -1],
+        &[5, 5, -5, -5],
+        &[1, 2, 3, 4, 5],
+    ] {
+        let taken = values.iter().sum::<i64>();
+        assert_eq!(sum(values)?, taken);
+        assert_eq!(subtract(100, values)?, 100 - taken);
+        checked += 2;
+    }
+    for value in [-MAX_UNITS, -1, 0, 1, MAX_UNITS] {
+        assert_eq!(negate(negate(value)?)?, value);
+        assert_eq!(add(value, negate(value)?)?, 0);
+        assert_eq!(compare(value, value)?, 0);
+        checked += 3;
+    }
+    assert_eq!(checked, 2193);
+    Ok(())
+}
+
+#[test]
+fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
+    for wide in [MAX_UNITS + 1, -(MAX_UNITS + 1), i64::MIN, i64::MAX] {
+        assert_eq!(add(wide, 0), Err(QuantityError::InvalidQuantity), "{wide}");
+        assert_eq!(add(0, wide), Err(QuantityError::InvalidQuantity), "{wide}");
+        assert_eq!(
+            subtract(wide, &[]),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            subtract(0, &[wide]),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            sum(&[0, wide]),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            compare(wide, 0),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(
+            compare(0, wide),
+            Err(QuantityError::InvalidQuantity),
+            "{wide}"
+        );
+        assert_eq!(negate(wide), Err(QuantityError::InvalidQuantity), "{wide}");
+    }
+    assert_eq!(add(MAX_UNITS, 1), Err(QuantityError::InvalidQuantity));
+    assert_eq!(add(MAX_UNITS, -1), Ok(MAX_UNITS - 1));
+    assert_eq!(negate(MAX_UNITS), Ok(-MAX_UNITS));
+    assert_eq!(sum(&[]), Ok(0));
+    assert_eq!(subtract(MAX_UNITS, &[]), Ok(MAX_UNITS));
+    // A fold that would cross the ceiling is refused at the step that crosses
+    // it. A later value that would have brought it back does not rescue it.
+    assert_eq!(
+        sum(&[MAX_UNITS, 1, -1]),
+        Err(QuantityError::InvalidQuantity)
+    );
+    assert_eq!(sum(&[MAX_UNITS, -1, 1]), Ok(MAX_UNITS));
+    assert_eq!(
+        subtract(0, &[1, MAX_UNITS]),
+        Err(QuantityError::InvalidQuantity)
+    );
+}
+
+#[test]
+fn a_negative_arithmetic_result_reenters_the_stock_boundary_as_a_refusal()
+-> Result<(), QuantityError> {
+    let balance = StockBalance {
+        on_hand: 10,
+        held: 0,
+        protected: 0,
+    };
+    let reversal = subtract(0, &[4])?;
+    assert_eq!(reversal, -4);
+    assert_eq!(
+        apply_stock_change(balance, ("hold", reversal)),
+        Err(QuantityError::InvalidQuantity)
+    );
+    let movement = add(3, 1)?;
+    assert_eq!(
+        apply_stock_change(balance, ("hold", movement)),
+        Ok(StockBalance {
+            on_hand: 10,
+            held: 4,
+            protected: 0,
+        })
+    );
     Ok(())
 }
