@@ -1,6 +1,6 @@
 [package]
 name = "ever-app-package"
-version = "0.3.0"
+version = "0.3.1"
 description = "Reproducible packages of web apps with strict archives and sorted JSON"
 edition.workspace = true
 rust-version.workspace = true

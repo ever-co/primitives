@@ -43,7 +43,7 @@ The media type of a static file follows from the ending of its path, as listed i
 
 The path starts with the name of a database and a slash. Migrations are in the order of the bytes of their paths.
 
-A migration is `contract` if it takes something away that the release before may still use, otherwise `expand`. It says so in its first line, `-- ever: contract`, or the packer is told. A mistake must not pass as `expand`, so a line that starts with `-- ever:` in any letter case is refused unless it is the first line, in lower case, and has nothing but one of these two words after the colon. Blanks do not matter.
+A migration is `contract` if it takes something away that the release before may still use, otherwise `expand`. It says so in its first line, `-- ever: contract`, or the packer is told. A mistake must not pass as `expand`, so a line that starts with `-- ever:` in any letter case is refused unless it is the first line, in lower case, has no blank before the colon and nothing but one of these two words after it. Other blanks do not matter.
 
 ### Index
 
