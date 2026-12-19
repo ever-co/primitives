@@ -24,8 +24,35 @@ function classify(hostHeader: string, target: string, method: string) {
 
 `routePath` answers one of four kinds. `gateway` is a path below `/.ever/`, which the gateway answers itself. `closed` is a path that only the gateway may call: answer it as if nothing were there. `public` needs no session. `private` needs one. `tokenOnly` marks a public route whose callers the app checks itself.
 
-A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers `/share/` and everything below it, and not `/share`. An exact path wins over a prefix and a longer prefix wins over a shorter one. A route in a form that `isPublicRoutePath` refuses matches nothing. Without `methods` a route is public for GET and HEAD.
+A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers `/share/` and everything below it, and not `/share`. An exact path wins over a prefix and a longer prefix wins over a shorter one. A route in a form that `isPublicRoutePath` refuses matches nothing. A list that names GET also covers HEAD, and without `methods` a route is public for both.
 
 `normalizeReturnPath` checks the place to return to after a sign-in, so that a link cannot lead to another host.
+
+## Headers, cookies and the caller
+
+```ts
+import {
+  callerAddress, filterRequestHeaders, filterSetCookie, readAuthorization, splitCookies, type HeaderField,
+} from '@ever-co/app-route';
+
+function forward(fields: HeaderField[], cookies: string[], peer: string, forwardedFor: string[], publicRoute: boolean) {
+  const session = splitCookies(cookies);
+  if (!session.ok) return session.code;
+  const caller = callerAddress(peer, forwardedFor, { ranges: ['10.0.0.0/8'] });
+  const kept = filterRequestHeaders(fields, { refusedNames: ['Remote-User'], publicRoute })
+    .filter(([name]) => name.toLowerCase() !== 'cookie');
+  if (session.forward !== null) kept.push(['Cookie', session.forward]);
+  if (caller !== null) kept.push(['X-Forwarded-For', caller]);
+  return { session: session.app, kept };
+}
+```
+
+`filterRequestHeaders` drops every field that an app could take for a word of its gateway, the fields of one connection and those named in `Connection`. Name the fields the app trusts and those that steer your hosting platform in `refusedNames`. Set `publicRoute` on a public route, so that no field names another method than the one you decided on. Read the address of the caller and the authorization first, and add the fields of the gateway last. For an accepted upgrade write a new `Connection: Upgrade`.
+
+`readAuthorization` finds tokens of the gateway, which start with `evg_`. Verify the given token. Answer 401 when the owner is the gateway and the token is null.
+
+`splitCookies` takes the cookies of the gateway out of the request and refuses a doubled one with `bad_cookie`. Pass each `Set-Cookie` of an answer through `filterSetCookie`.
+
+`callerAddress` believes a forwarding header only from an entry that you name. Check its ranges with `isAddressRange` when they are configured. Use `localSocket` only when nothing but the entry can open the socket.
 
 See the [rules and examples](https://github.com/ever-co/primitives/tree/develop/spec/app-route).
