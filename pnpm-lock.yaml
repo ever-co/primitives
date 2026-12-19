@@ -213,6 +213,15 @@ importers:
 
   packages/app-package: {}
 
+  packages/app-policy:
+    dependencies:
+      '@ever-co/app-package':
+        specifier: workspace:^
+        version: link:../app-package
+      '@ever-co/app-route':
+        specifier: workspace:^
+        version: link:../app-route
+
   packages/app-route: {}
 
   packages/app-spec:
