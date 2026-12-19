@@ -288,8 +288,10 @@ impl Narrow for PolicyRoute {
         })
     }
 
+    /// A path that is never public covers nothing.
     fn covers(&self, other: &Self) -> bool {
-        self.is_token_only() == other.is_token_only()
+        is_public_route_path(&self.path)
+            && self.is_token_only() == other.is_token_only()
             && self.covers_path(other)
             && other.methods().iter().all(|method| self.allows(method))
     }

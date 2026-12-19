@@ -144,8 +144,9 @@ function commonRoute(route: PublicRoute, old: PublicRoute): PublicRoute | undefi
   return narrow && methods.length > 0 ? { path: narrow.path, methods, ...(old.tokenOnly === true && { tokenOnly: true }) } : undefined;
 }
 
+/** A path that is never public covers nothing. */
 const coversRoute = (old: PublicRoute, route: PublicRoute): boolean =>
-  isSameKind(old, route) && coversPath(old, route) && methodsOf(route).every(method => allows(old, method));
+  isPublicRoutePath(old.path) && isSameKind(old, route) && coversPath(old, route) && methodsOf(route).every(method => allows(old, method));
 
 function takeRoutes(next: readonly PublicRoute[], old: readonly PublicRoute[], waits: Waits): PublicRoute[] {
   // Any other path matches nothing, so it opens nothing and covers nothing.
