@@ -182,10 +182,33 @@ struct Pair {
 }
 
 #[test]
+fn only_characters_of_one_version_of_unicode_may_stand_in_a_path() -> Result<(), Failure> {
+    let table = include_str!("../../../spec/app-package/characters.json");
+    assert_eq!(include_str!("../src/characters.json"), table);
+    let table: Value = serde_json::from_str(table)?;
+    let mut at = 0;
+    let runs = table["runs"].as_array().ok_or("no runs")?;
+    for (index, length) in runs.iter().enumerate() {
+        let length = u32::try_from(length.as_u64().ok_or("no number")?)?;
+        for character in [at, at + length - 1].into_iter().filter_map(char::from_u32) {
+            if !character.is_ascii() {
+                let path = character.to_string();
+                let files = [PackageFile::new(&path, b"")];
+                let accepted = write_archive(&files, ArchiveRules::default()).is_ok();
+                assert_eq!(accepted, index % 2 == 0, "{character:?}");
+            }
+        }
+        at += length;
+    }
+    assert_eq!(at, 0x11_0000);
+    Ok(())
+}
+
+#[test]
 fn paths() -> Result<(), Failure> {
     let rows: Paths =
         serde_json::from_str(include_str!("../../../spec/app-package/vectors/paths.json"))?;
-    assert_eq!((rows.single.len(), rows.pairs.len()), (72, 24));
+    assert_eq!((rows.single.len(), rows.pairs.len()), (89, 24));
     for row in rows.single {
         match write_archive(&[PackageFile::new(&row.path, b"")], ArchiveRules::default()) {
             Ok(archive) => {

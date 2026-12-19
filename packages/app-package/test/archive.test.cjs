@@ -2,6 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { readArchive, readSortedJson, writeArchive, writeSortedJson } = require('../dist/index.cjs');
 const { read, written } = require('../../../spec/app-package/vectors/archives.json');
 const { pairs, single } = require('../../../spec/app-package/vectors/paths.json');
@@ -77,6 +79,32 @@ test('values that JSON does not have', () => {
   expect(decode({ a: undefined, b: 1 })).toBe('{"b":1}');
   for (const value of [undefined, NaN, Infinity, 1n, () => 1, Symbol('a'), new Date(0), new Map(), [undefined], new Array(1),
     '\ud83d', { '\ud83d': 1 }]) expect(decode(value)).toBeNull();
+});
+
+test('only characters of the one version of Unicode may stand in a path', () => {
+  const read = file => readFileSync(join(__dirname, file), 'utf8');
+  const table = read('../../../spec/app-package/characters.json');
+  expect(read('../src/characters.json')).toBe(table);
+  const { unicode, runs } = JSON.parse(table);
+  const accepts = code => writeArchive([{ path: String.fromCodePoint(code), bytes: new Uint8Array() }]).ok;
+  let at = 0;
+  runs.forEach((length, index) => {
+    const outside = code => code < 0x80 || (code >= 0xd800 && code < 0xe000);
+    for (const code of [at, at + length - 1]) if (!outside(code)) expect([code, accepts(code)]).toEqual([code, index % 2 === 0]);
+    at += length;
+  });
+  expect(at).toBe(0x110000);
+  // Where the runtime has the same version, its own table is a second opinion.
+  if (unicode !== process.versions.unicode + '.0') return;
+  let code = 0;
+  const other = runs.flatMap((length, index) => {
+    const wrong = [];
+    for (const end = code + length; code < end; code++) {
+      if (/^[\p{Cn}\p{Cs}]$/u.test(String.fromCodePoint(code)) !== (index % 2 === 1)) wrong.push(code);
+    }
+    return wrong;
+  });
+  expect(other).toEqual([]);
 });
 
 test('a path with half of a character is refused', () => {

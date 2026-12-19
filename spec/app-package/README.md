@@ -25,12 +25,14 @@ A reader refuses everything that is not exactly in this form. It is told how man
 | --- | --- |
 | `path_absolute` | It starts with `/`. |
 | `path_outside` | It has a segment `..`. |
-| `path_form` | It is empty, has an empty segment or a segment that ends with a dot or a space, or it has a backslash, a control character or one of `< > : " \| ? *`. |
+| `path_form` | It is empty, has an empty segment or a segment that ends with a dot or a space, or it has a backslash, a control character, one of `< > : " \| ? *`, or a character without a meaning in Unicode 17. |
 | `path_reserved` | A segment is the name of a device on some system, in any letter case and with any ending: `con`, `prn`, `aux`, `nul`, `conin$`, `conout$`, and `com` or `lpt` with one digit from 1 to 9 or one of `¹ ² ³`. |
 | `path_too_long` | It has more than 255 bytes or cannot be split. |
 | `path_twice` | Another path is the same, differs only in letter case or Unicode form, or lies below it as if it were a folder. |
 
-They are checked in this order. For the last one, both paths are brought to the composed form, then to lower case, to upper case and to lower case again, and composed again. With lower case as the last step the answer for a letter does not change when a later version of Unicode gives it a capital. A letter that the runtime does not know yet is compared as it is.
+They are checked in this order. For the last one, both paths are brought to the composed form, then to lower case, to upper case and to lower case again, and composed again. With lower case as the last step the answer for a letter does not change when a later version of Unicode gives it a capital.
+
+Only Unicode 17 counts, whatever version a runtime knows. [characters.json](characters.json) holds its characters with a meaning, taken from the Unicode Character Database: lengths of runs from U+0000 on, where runs with and without a meaning take turns and the first one has a meaning. Surrogates count as characters without one.
 
 A path of at most 100 bytes stands whole in the name. A longer one is split at its last `/` that leaves at most 155 bytes before it and between 1 and 100 bytes after it.
 

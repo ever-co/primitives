@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+use crate::characters::is_assigned;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use unicode_normalization::UnicodeNormalization;
@@ -121,6 +122,7 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
     } else if path.split('/').any(|segment| segment == "..") {
         Some(PackageReason::PathOutside)
     } else if path.contains(spoiled)
+        || !is_assigned(path)
         || path
             .split('/')
             .any(|segment| segment.is_empty() || segment.ends_with(['.', ' ']))
@@ -137,6 +139,7 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
 
 /// Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
 /// The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+/// Paths with a character that is newer than the one version that counts are refused before.
 fn folded(path: &str) -> String {
     let normal: String = path.nfc().collect();
     let lower = normal.to_lowercase().to_uppercase().to_lowercase();

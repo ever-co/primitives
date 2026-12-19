@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+import { isAssigned } from './characters.js';
+
 export type PackageCode = 'package_unsafe' | 'path_too_long' | 'not_ascii';
 
 export type PackageReason =
@@ -54,14 +56,15 @@ export function pathReason(path: string): PackageReason | null {
   if (path.startsWith('/')) return 'path_absolute';
   const segments = path.split('/');
   if (segments.includes('..')) return 'path_outside';
-  if (spoiled.test(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
+  if (spoiled.test(path) || !isAssigned(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
   if (segments.some(segment => device.test(segment))) return 'path_reserved';
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 
 /**
  * Two paths with the same key are one file on a system that ignores letter case or the Unicode form.
- * The last step is lowercase, because a later Unicode version may give an old letter its first capital.
+ * The last step is lowercase, because a later Unicode version may give an old letter its first capital. Paths
+ * with a character that is newer than the one version that counts are refused before.
  */
 function folded(path: string): string {
   return path.normalize('NFC').toLowerCase().toUpperCase().toLowerCase().normalize('NFC');
