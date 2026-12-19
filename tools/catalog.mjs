@@ -18,6 +18,17 @@ function collectRuntimeDeps(pkg) {
       name + '@' + version + suffix)).sort().join(', ') || 'None';
 }
 
+
+// Kits that deliberately ship no TypeScript package here. A twin is added by deleting the entry and
+// shipping packages/<name> with spec/<name>/vectors/*.json, the way @ever-co/advisory-lock replays
+// spec/advisory-lock/vectors/keys.json. Each entry names the published TypeScript authority instead.
+const rustOnly = new Map([
+  ['ever-lease', 'the crate owns no table, no driver and no lock statement (spec/lease/README.md), and the NestJS half a worker needs is @ever-co/advisory-lock'],
+  ['ever-mutation-budget', 'the TypeScript runner that spends budgets is @ever-co/nestjs-migrations in ever-co/modules'],
+  ['ever-migration-ownership', 'the TypeScript half of a migration plan and its applied history is @ever-co/nestjs-migrations in ever-co/modules'],
+]);
+const rustOnlyNote = 'No TypeScript twin here, deliberately.';
+
 function generateCatalogContent(packages) {
   const sortedPackages = [...packages].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
@@ -51,8 +62,16 @@ function generateCatalogContent(packages) {
     assert.match(crate.name, /^ever-[a-z][a-z0-9-]*$/);
     for (const file of ['README.md', 'CHANGELOG.md', 'src/lib.rs']) assert(existsSync(join(dir, file)), file);
     const twin = sortedPackages.find(pkg => pkg.name === '@ever-co/' + name);
-    assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
-    assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
+    const rustOnlyReason = rustOnly.get(crate.name);
+    if (rustOnlyReason) {
+      const contract = 'spec/' + name + '/README.md';
+      assert(twin === undefined, crate.name + ' is listed as Rust-only yet packages/' + name + ' exists; delete the entry to publish a twin');
+      assert(read(contract).includes(rustOnlyNote),
+        contract + ' must state "' + rustOnlyNote + '" beside its reason: ' + rustOnlyReason);
+    } else {
+      assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
+      assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
+    }
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
       const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
       const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
@@ -68,7 +87,8 @@ function generateCatalogContent(packages) {
       const archive = crate.name === 'ever-app-package' && ['serde_json', 'ryu-js', 'sha2', 'unicode-normalization'].includes(dep.name);
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);
       const rules = ['ever-rules', 'ever-formula', 'ever-query'].includes(crate.name) && ['serde_json', 'ryu-js', 'time'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || document || urlParser || retry || calendar || grammar || rules || archive) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const keyRegistry = crate.name === 'ever-advisory-lock' && dep.name === 'serde_json';
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || document || urlParser || retry || calendar || grammar || rules || archive || keyRegistry) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +

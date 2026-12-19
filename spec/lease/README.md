@@ -30,4 +30,11 @@ Details carry only finite numbers: the expiry and the check instant. A denial co
 
 The crate owns no table and no driver. `LeaseHost` takes the advisory lock and `LeaseSession` reads, claims and releases the lease row for one key. The product chooses the table, keeps the row, and releases the advisory lock or retires its connection on every exit, including cancellation. One scheduled occurrence is one member name, so two workers racing on the same slot derive the same key and a late worker derives the next slot, never the one it missed.
 
+## TypeScript twin
+
+No TypeScript twin here, deliberately. The crate owns no table, no driver and no lock statement, the product implements
+`LeaseHost` and `LeaseSession` on its own connection, and the part a NestJS worker must agree on with the Rust side — the
+key derived from `spec/advisory-lock/registry.json` — is already published as `@ever-co/advisory-lock`. No published
+vectors either, because there is no second implementation to replay them against yet.
+
 Codes: `LEASE_HOLDER_INVALID`, `LEASE_TERM_INVALID`, `LEASE_INSTANT_INVALID`, `LEASE_FENCE_INVALID`, `LEASE_RESOURCE_MISMATCH`, `LEASE_JOB_UNREGISTERED`, `LEASE_HOST_FAILED`, `LEASE_VALID`, `LEASE_SUPERSEDED`, `LEASE_EXPIRED`, `LEASE_HOLDER_MISMATCH`.
