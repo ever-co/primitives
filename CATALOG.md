@@ -2,7 +2,7 @@
 
 | Package | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
-| [@ever-co/app-package](packages/app-package/README.md) | 0.2.0 | Reproducible packages of web apps with strict archives and sorted JSON | None |
+| [@ever-co/app-package](packages/app-package/README.md) | 0.3.0 | Reproducible packages of web apps with strict archives and sorted JSON | None |
 | [@ever-co/app-route](packages/app-route/README.md) | 0.5.0 | Request decisions for a gateway in front of web apps | None |
 | [@ever-co/concurrency](packages/concurrency/README.md) | 0.1.0 | Version preconditions and conditional write outcomes with numeric entity tags | @ever-co/errors@workspace:^ |
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
@@ -28,7 +28,7 @@
 
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
-| [ever-app-package](crates/app-package/README.md) | 0.2.0 | Reproducible packages of web apps with strict archives and sorted JSON | ryu-js@^1.0.4, serde@^1, serde_json@^1, sha2@^0.11.3, unicode-normalization@=0.1.25 |
+| [ever-app-package](crates/app-package/README.md) | 0.3.0 | Reproducible packages of web apps with strict archives and sorted JSON | ryu-js@^1.0.4, serde@^1, serde_json@^1, sha2@^0.11.3, unicode-normalization@=0.1.25 |
 | [ever-app-route](crates/app-route/README.md) | 0.5.0 | Request decisions for a gateway in front of web apps | None |
 | [ever-concurrency](crates/concurrency/README.md) | 0.1.0 | Safe version checks and ordered conditional write predicates | ever-errors@^0.1.0 |
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
