@@ -1,0 +1,182 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Ever Co. LTD
+
+import { compareText, issueOf, newestAppSpecVersion, type AppIssue, type AppIssueCode } from './issues.js';
+import source from './schema.json';
+
+type Primitive = string | number | boolean;
+
+/** The part of JSON Schema that the schema of this package uses. A test keeps it to that. */
+interface Schema {
+  readonly $ref?: string;
+  readonly type?: 'object' | 'array' | 'string' | 'integer' | 'number' | 'boolean';
+  readonly enum?: readonly Primitive[];
+  readonly const?: Primitive;
+  readonly properties?: Readonly<Record<string, Schema>>;
+  readonly required?: readonly string[];
+  readonly additionalProperties?: false | Schema;
+  readonly propertyNames?: { readonly pattern: string };
+  readonly items?: Schema;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+  readonly minLength?: number;
+  readonly maxLength?: number;
+  readonly minimum?: number;
+  readonly maximum?: number;
+  readonly pattern?: string;
+  readonly not?: { readonly pattern: string };
+  /** One schema for each kind of need. The `type` decides. */
+  readonly oneOf?: readonly Schema[];
+  /** Schemas of different types. */
+  readonly anyOf?: readonly Schema[];
+  /** The version of the format that brought this field. */
+  readonly 'x-since'?: number;
+  /** Code of an issue for a text of the wrong form, and for an unknown field. */
+  readonly 'x-code'?: AppIssueCode;
+  readonly 'x-unknown'?: AppIssueCode;
+}
+
+/** The JSON Schema of the document, for editors and for other checks. */
+export const appDocumentSchema: Readonly<Record<string, unknown>> = source;
+
+const root = source as unknown as Schema & { readonly $defs: Readonly<Record<string, Schema>> };
+const patterns = new Map<string, RegExp>();
+const names = {
+  object: 'a block with fields', array: 'a list', string: 'a text', integer: 'a whole number', number: 'a number',
+  boolean: '`true` or `false`',
+} as const;
+
+function matches(pattern: string, text: string): boolean {
+  let compiled = patterns.get(pattern);
+  if (!compiled) patterns.set(pattern, compiled = new RegExp(pattern, 'u'));
+  return compiled.test(text);
+}
+
+export const isObject = (value: unknown): value is Record<string, unknown> =>
+  Object.prototype.toString.call(value) === '[object Object]';
+
+function hasType(type: Schema['type'], value: unknown): boolean {
+  if (type === 'object') return isObject(value);
+  if (type === 'array') return Array.isArray(value);
+  if (type === 'integer') return Number.isInteger(value);
+  if (type === 'number') return Number.isFinite(value);
+  return typeof value === type;
+}
+
+/** Write one step of a JSON Pointer. */
+export const step = (key: string | number): string => '/' + String(key).replaceAll('~', '~0').replaceAll('/', '~1');
+
+function distance(a: readonly string[], b: readonly string[]): number {
+  let row = Array.from({ length: b.length + 1 }, (_, at) => at);
+  for (const [i, letter] of a.entries()) {
+    const next = [i + 1];
+    for (let j = 1; j <= b.length; j++) {
+      next.push(Math.min(next[j - 1]! + 1, row[j]! + 1, row[j - 1]! + (letter === b[j - 1] ? 0 : 1)));
+    }
+    row = next;
+  }
+  return row[b.length]!;
+}
+
+/** The known name that is written most alike, without letter case. At most a third of it may differ. */
+function closest(name: string, known: readonly string[]): string | undefined {
+  const letters = (text: string) => [...text.replace(/[A-Z]/g, letter => letter.toLowerCase())];
+  const given = letters(name);
+  let best: string | undefined;
+  let least = Infinity;
+  for (const candidate of [...known].sort(compareText)) {
+    const most = Math.ceil(candidate.length / 3);
+    if (Math.abs(candidate.length - given.length) > most) continue;
+    const found = distance(given, letters(candidate));
+    if (found <= most && found < least) [best, least] = [candidate, found];
+  }
+  return best;
+}
+
+/** The version that a document states. Undefined when the statement is no version. */
+export function appSpecVersionOf(document: unknown): number | undefined {
+  const spec = isObject(document) ? document['spec'] : undefined;
+  const version = isObject(spec) ? spec['appSpecVersion'] : undefined;
+  if (version === undefined) return 1;
+  return Number.isInteger(version) && version as number >= 1 ? version as number : undefined;
+}
+
+/** Compare a document with the schema. The issues are not sorted. */
+export function checkForm(document: unknown): AppIssue[] {
+  const issues: AppIssue[] = [];
+  const version = appSpecVersionOf(document) ?? newestAppSpecVersion;
+  const report = (...issue: Parameters<typeof issueOf>) => void issues.push(issueOf(...issue));
+
+  function range(path: string, what: string, value: number, least = -Infinity, most = Infinity): void {
+    if (value < least) report('out_of_range', path, { what, bound: 'at least', limit: least });
+    if (value > most) report('out_of_range', path, { what, bound: 'at most', limit: most });
+  }
+
+  function unknown(schema: Schema, key: string, path: string): void {
+    const known = Object.keys(schema.properties ?? {});
+    if (version > newestAppSpecVersion) return report('unknown_field_newer_version', path, { name: key });
+    if (schema['x-unknown']) return report(schema['x-unknown'], path, { name: key, allowed: known.sort(compareText).join(', ') });
+    const alike = closest(key, known);
+    report('unknown_field', path, { name: key, ...(alike !== undefined && { closest: alike }) });
+  }
+
+  function fields(schema: Schema, value: Record<string, unknown>, path: string): void {
+    for (const name of schema.required ?? []) {
+      if (!Object.hasOwn(value, name)) report('required', path + step(name), { name });
+    }
+    for (const [key, child] of Object.entries(value)) {
+      const place = path + step(key);
+      const own = schema.properties && Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
+      if (own && (own['x-since'] ?? 1) > version) {
+        report('needs_spec_version_2', place, { name: key }, { path: '/spec/appSpecVersion', value: 2 });
+      } else if (own) visit(own, child, place);
+      else if (key.startsWith('x-') || schema.additionalProperties === undefined) continue;
+      else if (schema.additionalProperties === false) unknown(schema, key, place);
+      else if (schema.propertyNames && !matches(schema.propertyNames.pattern, key)) report('pattern', place);
+      else visit(schema.additionalProperties, child, place);
+    }
+  }
+
+  function visit(schema: Schema, value: unknown, path: string): void {
+    if (schema.$ref) return visit(root.$defs[schema.$ref.slice('#/$defs/'.length)]!, value, path);
+    if (schema.anyOf) {
+      const fitting = schema.anyOf.find(one => hasType(one.type, value));
+      if (fitting) return visit(fitting, value, path);
+      return report('invalid_type', path, { expected: schema.anyOf.map(one => names[one.type!]).join(' or ') });
+    }
+    if (schema.oneOf) {
+      if (!isObject(value)) return report('invalid_type', path, { expected: names.object });
+      if (!Object.hasOwn(value, 'type')) return report('required', path + '/type', { name: 'type' });
+      const kinds = schema.oneOf.map(one => one.properties!['type']!.const);
+      const chosen = schema.oneOf[kinds.indexOf(value['type'] as Primitive)];
+      return chosen ? visit(chosen, value, path) : report('invalid_enum', path + '/type', { allowed: kinds.join(', ') });
+    }
+    const allowed = schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
+    if (allowed) {
+      if (!allowed.includes(value as Primitive)) {
+        report('invalid_enum', path, { allowed: [...new Set(allowed.map(String))].join(', ') });
+      }
+      return;
+    }
+    if (!schema.type) return;
+    if (!hasType(schema.type, value)) return report('invalid_type', path, { expected: names[schema.type] });
+    if (typeof value === 'number') range(path, 'number', value, schema.minimum, schema.maximum);
+    else if (typeof value === 'string') {
+      const length = [...value].length;
+      range(path, 'number of characters', length, schema.minLength, schema.maxLength);
+      if (length < (schema.minLength ?? 0) || length > (schema.maxLength ?? Infinity)) return;
+      if (schema.pattern && !matches(schema.pattern, value) || schema.not && matches(schema.not.pattern, value)) {
+        report(schema['x-code'] ?? 'pattern', path);
+      }
+    } else if (Array.isArray(value)) {
+      range(path, 'number of entries', value.length, schema.minItems, schema.maxItems);
+      for (const [at, entry] of value.entries()) visit(schema.items!, entry, path + step(at));
+    } else if (isObject(value)) fields(schema, value, path);
+  }
+
+  visit(root, document, '');
+  if (version > newestAppSpecVersion) {
+    report('newer_version_not_effective', '/spec/appSpecVersion', { version, newest: newestAppSpecVersion });
+  }
+  return issues;
+}

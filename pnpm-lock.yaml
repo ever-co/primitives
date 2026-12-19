@@ -213,6 +213,8 @@ importers:
 
   packages/app-route: {}
 
+  packages/app-spec: {}
+
   packages/concurrency:
     dependencies:
       '@ever-co/errors':

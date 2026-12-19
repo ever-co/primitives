@@ -1,0 +1,16 @@
+{
+  "newest": 2,
+  "codes": [
+    { "code": "required", "level": "error", "parameters": ["name"], "message": "`{name}` is missing." },
+    { "code": "invalid_type", "level": "error", "parameters": ["expected"], "message": "This must be {expected}." },
+    { "code": "invalid_enum", "level": "error", "parameters": ["allowed"], "message": "Use one of these values: {allowed}." },
+    { "code": "out_of_range", "level": "error", "parameters": ["what", "bound", "limit"], "message": "The {what} must be {bound} {limit}." },
+    { "code": "pattern", "level": "error", "parameters": [], "message": "The value does not have the form that is allowed here." },
+    { "code": "path_outside_repository", "level": "error", "parameters": [], "message": "The path must lie in the repository: without `..`, `.git`, a backslash or a slash at the start." },
+    { "code": "unknown_field", "level": "error", "parameters": ["name"], "message": "`{name}` is not known here.", "hint": "Did you mean `{closest}`?" },
+    { "code": "unknown_field_newer_version", "level": "warning", "parameters": ["name"], "message": "`{name}` is not known to this reader and is ignored." },
+    { "code": "override_not_allowed", "level": "error", "parameters": ["name", "allowed"], "message": "`{name}` cannot be changed here. What can be changed: {allowed}." },
+    { "code": "needs_spec_version_2", "rule": "V2-01", "level": "error", "parameters": ["name"], "message": "`{name}` belongs to version 2 of the format. Write `appSpecVersion: 2`." },
+    { "code": "newer_version_not_effective", "level": "error", "parameters": ["version", "newest"], "message": "The document has version {version}. This reader knows version {newest}, so the document cannot come into force by itself." }
+  ]
+}
