@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+List the rights that a document asks for, such as public routes, models, connections and hosts, and compare them with those that a person gave. Each line says whether it is new or wider, so that a person is asked only for that, and a version that asks for more can run with its old rights until then. Two new codes say so: `rights_waiting` and `preview_rights_withheld`.
+
+To upgrade: if your product has its own table of codes or sentences, add these two. `check_document` gives none of them.
+
 ## 0.6.0
 
 Add the codes with which an app is compared with what a target offers, and the new function `issue_of`, which builds an issue from a code. `check_document` itself gives none of these codes.

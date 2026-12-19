@@ -65,6 +65,9 @@ export function describeRight({ kind, name = '', values }: Right): string {
   return sentence.replace(/\{(name|values)\}/g, (_, what) => what === 'name' ? name : listed);
 }
 
+/** A right without any value is nothing. Only a connection is the account then. */
+const isSomething = ({ kind, values }: Right): boolean => values?.length !== 0 || textOf.get(kind)?.none !== undefined;
+
 /** One entry for each kind and name, in one order. */
 function arranged(rights: readonly Right[]): Right[] {
   const found = new Map<string, Right>();
@@ -79,7 +82,7 @@ function arranged(rights: readonly Right[]): Right[] {
       ...(said.length > 0 && { purposes: said }),
     });
   }
-  return [...found.values()].sort(compareKeys);
+  return [...found.values()].filter(isSomething).sort(compareKeys);
 }
 
 const compareKeys = (a: Right, b: Right): number =>
@@ -150,9 +153,8 @@ function common(right: Right, other: Right): Right | undefined {
   if (!narrow) return undefined;
   const { kind, name } = narrow;
   const values = right.values && other.values ? right.values.filter(value => other.values?.includes(value)) : right.values ?? other.values;
-  // Only a connection is something without any value.
-  if (values?.length === 0 && !textOf.get(kind)?.none) return undefined;
-  return { kind, ...(name !== undefined && { name }), ...(values && { values }), ...(right.purposes && { purposes: right.purposes }) };
+  const both = { kind, ...(name !== undefined && { name }), ...(values && { values }), ...(right.purposes && { purposes: right.purposes }) };
+  return isSomething(both) ? both : undefined;
 }
 
 function isCovered(right: Right, rights: readonly Right[]): boolean {
@@ -195,10 +197,11 @@ export function compareRights(given: readonly Right[] | undefined, wanted: reado
  * if the document asks for fewer people now.
  */
 export function keepRights(given: readonly Right[] | undefined, wanted: readonly Right[], accepted: readonly Right[] = []): Right[] {
-  const old = oldRights(given);
-  const decided = given?.find(isAccess);
-  const kept = arranged(wanted).flatMap(right => {
-    if (accepted.some(one => isSame(one, right, ({ kind, name, values, purposes }) => [kind, name, values, purposes]))) return [right];
+  const next = arranged(wanted);
+  const agreed = next.filter(right => accepted.some(one => isSame(one, right, ({ kind, name, values, purposes }) => [kind, name, values, purposes])));
+  const old = arranged([...oldRights(given), ...agreed]);
+  const decided = agreed.find(isAccess) ?? given?.find(isAccess);
+  const kept = next.flatMap(right => {
     if (isAccess(right) && decided) return [decided];
     return isCovered(right, old) ? [right] : old.flatMap(one => common(right, one) ?? []);
   });

@@ -3,8 +3,8 @@
 
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
-const { compareRights, describeRight, hashRights, keepRights, previewRights, rightsOf } = require('../dist/index.cjs');
-const { documents, lines, hashes, previews, sentences } = require('../../../spec/app-spec/vectors/rights.json');
+const { compareRights, describeIssue, describeRight, hashRights, issueOf, keepRights, previewRights, rightsOf } = require('../dist/index.cjs');
+const { documents, lines, answers, hashes, previews, sentences, issues } = require('../../../spec/app-spec/vectors/rights.json');
 
 const rightsIn = list => list.map(({ right }) => right);
 const needsPerson = list => rightsIn(list.filter(({ change }) => change === 'added' || change === 'wider'));
@@ -33,6 +33,12 @@ test.each(lines)('two lists of rights: $note', ({ given, wanted, lines: expected
   expect(keepRights(given, wanted, asked.map(right => ({ ...right, purposes: ['other words'] })))).toEqual(kept);
 });
 
+test.each(answers)('a yes to some lines: $note', ({ given, wanted, accepted, kept }) => {
+  expect(keepRights(given, wanted, accepted)).toEqual(kept);
+  expect(keepRights(kept, wanted, accepted)).toEqual(kept);
+  expect(keepRights(kept, wanted)).toEqual(kept);
+});
+
 test.each(hashes)('the hash of rights: $note', async ({ rights, hash }) => {
   expect(await hashRights(rights)).toBe(hash);
   expect(await hashRights([...rights].reverse())).toBe(hash);
@@ -44,6 +50,12 @@ test.each(previews)('a preview that nobody vouches for', ({ rights, preview }) =
 
 test.each(sentences)('sentence: $text', ({ right, text }) => {
   expect(describeRight(right)).toBe(text);
+});
+
+test.each(issues)('what a product says: $issue.code', ({ issue, text }) => {
+  const found = issueOf(issue.code, '/spec');
+  expect(found).toEqual(issue);
+  expect(describeIssue(found)).toBe(text);
 });
 
 test('the table of rights is data', () => {

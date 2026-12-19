@@ -2,8 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 use ever_app_spec::{
-    AppPlace, Right, RightChange, RightLine, compare_rights, hash_rights, keep_rights,
-    preview_rights, rights_of,
+    AppIssueCode, AppPlace, Right, RightChange, RightLine, compare_rights, hash_rights, issue_of,
+    keep_rights, preview_rights, rights_of,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -48,6 +48,16 @@ struct Lines {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Answer {
+    note: String,
+    given: Option<Vec<Right>>,
+    wanted: Vec<Right>,
+    accepted: Vec<Right>,
+    kept: Vec<Right>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Hash {
     note: String,
     rights: Vec<Right>,
@@ -70,12 +80,21 @@ struct Sentence {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Issue {
+    issue: Value,
+    text: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Vectors {
     documents: Vec<Document>,
     lines: Vec<Lines>,
+    answers: Vec<Answer>,
     hashes: Vec<Hash>,
     previews: Vec<Preview>,
     sentences: Vec<Sentence>,
+    issues: Vec<Issue>,
 }
 
 fn vectors() -> Result<Vectors, Failure> {
@@ -99,7 +118,7 @@ fn backwards(rights: &[Right]) -> Vec<Right> {
 #[test]
 fn rights_of_a_document() -> Result<(), Failure> {
     let rows = vectors()?.documents;
-    assert_eq!(rows.len(), 34);
+    assert_eq!(rows.len(), 35);
     for row in rows {
         let document = json!({"apiVersion": "works.ever.co/v1", "kind": "Work", "spec": row.spec});
         let place = row.place.as_ref();
@@ -154,6 +173,21 @@ fn two_lists_of_rights() -> Result<(), Failure> {
 }
 
 #[test]
+fn a_yes_to_some_lines() -> Result<(), Failure> {
+    let rows = vectors()?.answers;
+    assert_eq!(rows.len(), 7);
+    for row in rows {
+        let (wanted, kept) = (&row.wanted, &row.kept);
+        let later = keep_rights(row.given.as_deref(), wanted, &row.accepted);
+        assert_eq!(later, *kept, "{}", row.note);
+        let again = keep_rights(Some(kept), wanted, &row.accepted);
+        assert_eq!(again, *kept, "{}", row.note);
+        assert_eq!(keep_rights(Some(kept), wanted, &[]), *kept);
+    }
+    Ok(())
+}
+
+#[test]
 fn hashes_previews_and_sentences() -> Result<(), Failure> {
     let vectors = vectors()?;
     assert_eq!(vectors.hashes.len(), 5);
@@ -168,6 +202,16 @@ fn hashes_previews_and_sentences() -> Result<(), Failure> {
     assert_eq!(vectors.sentences.len(), 17);
     for row in vectors.sentences {
         assert_eq!(row.right.to_string(), row.text);
+    }
+    let codes = [
+        AppIssueCode::RightsWaiting,
+        AppIssueCode::PreviewRightsWithheld,
+    ];
+    assert_eq!(vectors.issues.len(), codes.len());
+    for (row, code) in vectors.issues.into_iter().zip(codes) {
+        let issue = issue_of(code, "/spec", []);
+        assert_eq!(serde_json::to_value(&issue)?, row.issue);
+        assert_eq!(issue.to_string(), row.text);
     }
     Ok(())
 }

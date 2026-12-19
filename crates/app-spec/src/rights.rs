@@ -188,14 +188,19 @@ impl Right {
             }
             (None, values) => values.clone(),
         };
-        // Only a connection is something without any value.
-        let is_empty = values.as_ref().is_some_and(Vec::is_empty);
-        (!is_empty || text_of(self.kind).none.is_some()).then(|| Self {
+        let both = Self {
             kind: self.kind,
             name: narrow.name.clone(),
             values,
             purposes: self.purposes.clone(),
-        })
+        };
+        both.is_something().then_some(both)
+    }
+
+    /// A right without any value is nothing. Only a connection is the account then.
+    fn is_something(&self) -> bool {
+        let is_empty = self.values.as_ref().is_some_and(Vec::is_empty);
+        !is_empty || text_of(self.kind).none.is_some()
     }
 
     fn is_covered_by(&self, rights: &[Self]) -> bool {
@@ -237,7 +242,7 @@ fn arranged(rights: impl IntoIterator<Item = Right>) -> Vec<Right> {
             }
         }
     }
-    found.into_values().collect()
+    found.into_values().filter(Right::is_something).collect()
 }
 
 fn texts_of(list: Field<&[Value]>) -> Vec<String> {
@@ -472,13 +477,14 @@ pub fn compare_rights(given: Option<&[Right]>, wanted: &[Right]) -> Vec<RightLin
 /// it was decided, also if the document asks for fewer people now.
 #[must_use]
 pub fn keep_rights(given: Option<&[Right]>, wanted: &[Right], accepted: &[Right]) -> Vec<Right> {
-    let old = old_rights(given);
-    let decided = given.into_iter().flatten().find(|right| is_access(right));
+    let next = arranged(wanted.iter().cloned());
+    let agreed = next.iter().filter(|right| accepted.contains(right));
+    let old = arranged([old_rights(given), agreed.clone().cloned().collect()].concat());
+    let given = given.into_iter().flatten();
+    let decided = agreed.chain(given).find(|right| is_access(right));
     let mut kept = Vec::new();
-    for right in arranged(wanted.iter().cloned()) {
-        if accepted.contains(&right) {
-            kept.push(right);
-        } else if let Some(decided) = decided.filter(|_| is_access(&right)) {
+    for right in next.iter().cloned() {
+        if let Some(decided) = decided.filter(|_| is_access(&right)) {
             kept.push(decided.clone());
         } else if right.is_covered_by(&old) {
             kept.push(right);

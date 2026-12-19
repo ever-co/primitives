@@ -109,6 +109,8 @@ codes! {
     SignInModeUnavailable = "sign_in_mode_unavailable",
     LimitAboveTarget = "limit_above_target",
     ServiceUnavailable = "service_unavailable",
+    RightsWaiting = "rights_waiting",
+    PreviewRightsWithheld = "preview_rights_withheld",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
