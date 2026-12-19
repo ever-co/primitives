@@ -4,7 +4,7 @@
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -38,12 +38,25 @@ export declare const appRules: readonly AppRule[];
 export declare function describeIssue(issue: AppIssue): string;
 /** Errors first, then by place, then by code. Entries of a list follow their position. */
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
+/** What only the caller can know. A rule whose fact is missing is left out. */
+interface AppFacts {
+  /** Whether everybody can read the repository with the app's source code. */
+  readonly repositoryIsPublic?: boolean;
+  /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
+  readonly licenseClass?: (spdx: string) => string | undefined;
+  /** Whether a text looks like a real secret. */
+  readonly looksSecret?: (text: string) => boolean;
+  /** Whether an image without a digest is an error instead of a warning. */
+  readonly requirePinnedImage?: boolean;
+}
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
  * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
  * one issue. Only the first 200 issues name a similar field.
+ *
+ * Some rules need to know more than the document. Give what you know in `facts`.
  */
-export declare function checkDocument(document: unknown): AppIssue[];
+export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
@@ -53,14 +66,19 @@ export declare function appSpecVersionOf(document: unknown): number | undefined;
  * the author. Nobody has checked it and nothing may act on it, so it is left out. Check the document first.
  */
 export declare function environmentsOf(document: unknown): (readonly [name: string, environment: Record<string, unknown>])[];
-export type { AppIssue, AppIssueCode, AppIssueLevel, AppRule };
+/**
+ * Whether a setting of `env` is a secret. A generated value always is, so never read the field `secret` alone. If that
+ * field is not a plain `false`, the setting counts as a secret.
+ */
+export declare function isSecretSetting(setting: unknown): boolean;
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRule };
 ```
 
 ## dist/index.d.ts
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -94,12 +112,25 @@ export declare const appRules: readonly AppRule[];
 export declare function describeIssue(issue: AppIssue): string;
 /** Errors first, then by place, then by code. Entries of a list follow their position. */
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
+/** What only the caller can know. A rule whose fact is missing is left out. */
+interface AppFacts {
+  /** Whether everybody can read the repository with the app's source code. */
+  readonly repositoryIsPublic?: boolean;
+  /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
+  readonly licenseClass?: (spdx: string) => string | undefined;
+  /** Whether a text looks like a real secret. */
+  readonly looksSecret?: (text: string) => boolean;
+  /** Whether an image without a digest is an error instead of a warning. */
+  readonly requirePinnedImage?: boolean;
+}
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
  * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
  * one issue. Only the first 200 issues name a similar field.
+ *
+ * Some rules need to know more than the document. Give what you know in `facts`.
  */
-export declare function checkDocument(document: unknown): AppIssue[];
+export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
@@ -109,5 +140,10 @@ export declare function appSpecVersionOf(document: unknown): number | undefined;
  * the author. Nobody has checked it and nothing may act on it, so it is left out. Check the document first.
  */
 export declare function environmentsOf(document: unknown): (readonly [name: string, environment: Record<string, unknown>])[];
-export type { AppIssue, AppIssueCode, AppIssueLevel, AppRule };
+/**
+ * Whether a setting of `env` is a secret. A generated value always is, so never read the field `secret` alone. If that
+ * field is not a plain `false`, the setting counts as a secret.
+ */
+export declare function isSecretSetting(setting: unknown): boolean;
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRule };
 ```
