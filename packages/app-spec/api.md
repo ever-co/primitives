@@ -103,11 +103,11 @@ interface AppFacts extends AccessFacts, AppPlace {
  * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
-type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
+type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'public_files' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'browser' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
 /** Something that an app asks for and a person gives. It is plain data that can be stored as JSON. */
 interface Right {
   readonly kind: RightKind;
-  /** The level, path, origin, class, other service, ability, host or event. */
+  /** The level, path, need, bucket, origin, class, other service, ability, host or event. */
   readonly name?: string;
   /** Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the app. */
   readonly values?: readonly string[];
@@ -273,11 +273,11 @@ interface AppFacts extends AccessFacts, AppPlace {
  * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
-type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
+type RightKind = 'access' | 'admins_may_open' | 'sign_in' | 'public_route' | 'public_files' | 'token_route' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'model' | 'connection' | 'app_connection' | 'ability' | 'host' | 'browser' | 'event' | 'sends_mail' | 'receives_mail' | 'tools' | 'tool_server';
 /** Something that an app asks for and a person gives. It is plain data that can be stored as JSON. */
 interface Right {
   readonly kind: RightKind;
-  /** The level, path, origin, class, other service, ability, host or event. */
+  /** The level, path, need, bucket, origin, class, other service, ability, host or event. */
   readonly name?: string;
   /** Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the app. */
   readonly values?: readonly string[];

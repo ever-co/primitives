@@ -91,6 +91,7 @@ export interface Need {
   readonly type: Field<string>;
   readonly engines: List<string>;
   readonly purpose: Field<string>;
+  readonly public: Field<boolean>;
   readonly consumer: Field<{ readonly path: Field<string> }>;
   readonly hosts: List<string | Readonly<Record<'host' | 'purpose', Field<string>>>>;
 }

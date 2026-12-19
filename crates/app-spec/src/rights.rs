@@ -23,6 +23,7 @@ pub enum RightKind {
     AdminsMayOpen,
     SignIn,
     PublicRoute,
+    PublicFiles,
     TokenRoute,
     ForeignOrigin,
     FrameOrigin,
@@ -33,6 +34,7 @@ pub enum RightKind {
     AppConnection,
     Ability,
     Host,
+    Browser,
     Event,
     SendsMail,
     ReceivesMail,
@@ -44,7 +46,7 @@ pub enum RightKind {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Right {
     pub kind: RightKind,
-    /// The level, path, origin, class, other service, ability, host or event.
+    /// The level, path, need, bucket, origin, class, other service, ability, host or event.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Methods of a route, scopes of a connection, or names of tools. Tools without it are all tools of the
@@ -264,13 +266,18 @@ impl Asked {
         self.0.push(Right::new(kind, name));
     }
 
+    /// Add a right with a reason.
+    fn because(&mut self, kind: RightKind, name: Option<&str>, purpose: Option<&str>) {
+        self.0.push(Right {
+            purposes: purpose.map(str::to_owned).into_iter().collect(),
+            ..Right::new(kind, name)
+        });
+    }
+
     /// Add a right with a reason, if its name is correct.
     fn explained(&mut self, kind: RightKind, name: Field<&str>, purpose: Option<&str>) {
         if let Field::Given(name) = name {
-            self.0.push(Right {
-                purposes: purpose.map(str::to_owned).into_iter().collect(),
-                ..Right::new(kind, Some(name))
-            });
+            self.because(kind, Some(name), purpose);
         }
     }
 
@@ -348,6 +355,13 @@ impl Asked {
             self.add(RightKind::Ability, Some(&ability));
         }
         for (_, need) in spec.blocks("needs") {
+            match need.text("type").given() {
+                Some("files") if need.flag("public").given() == Some(true) => {
+                    self.explained(RightKind::PublicFiles, need.text("name"), purpose_of(need));
+                }
+                Some("browser") => self.because(RightKind::Browser, None, purpose_of(need)),
+                _ => {}
+            }
             for entry in need.list("hosts").given().unwrap_or_default() {
                 let (host, own) = match (entry.as_str(), Block::of(entry)) {
                     (Some(host), _) => (Field::Given(host), None),
@@ -356,6 +370,20 @@ impl Asked {
                 };
                 self.explained(RightKind::Host, host, own.or(purpose_of(need)));
             }
+        }
+    }
+
+    /// What documents of version 1 can ask for too.
+    fn services(&mut self, spec: Block<'_>) {
+        let Field::Given(services) = spec.block("dependencies") else {
+            return;
+        };
+        let storage = services.block("objectStorage");
+        for bucket in texts_of(storage.then(|storage| storage.list("publicBuckets"))) {
+            self.add(RightKind::PublicFiles, Some(&bucket));
+        }
+        if services.block("smtp").given().is_some() {
+            self.add(RightKind::SendsMail, None);
         }
     }
 
@@ -396,14 +424,16 @@ impl Asked {
 /// is there once.
 #[must_use]
 pub fn rights_of(document: &Value, place: AppPlace<'_>) -> Vec<Right> {
-    let checked = match app_spec_version_of(document) {
-        Some(1) => Value::Null,
-        _ => check_form(document).1,
-    };
+    let checked = check_form(document).1;
     let spec = checked.get("spec").and_then(Value::as_object);
     let spec = spec.map(|spec| Value::Object(resolve_spec(spec, place).0));
     let spec = spec.as_ref().and_then(Block::of);
     let mut asked = Asked(Vec::new());
+    if let Some(spec) = spec {
+        asked.services(spec);
+    }
+    // Version 1 has no other block that asks for something.
+    let spec = spec.filter(|_| app_spec_version_of(document) != Some(1));
     asked.access(spec.and_then(|spec| spec.block("access").given()));
     if let Some(spec) = spec {
         asked.outside(spec);

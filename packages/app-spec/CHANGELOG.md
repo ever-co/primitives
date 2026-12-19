@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-List the rights that a document asks for, such as public routes, models, connections and hosts, and compare them with those that a person gave. Each line says whether it is new or wider, so that a person is asked only for that, and a version that asks for more can run with its old rights until then. Two new codes say so: `rights_waiting` and `preview_rights_withheld`.
+List the rights that a document asks for, such as public routes and files, models, connections and hosts, and compare them with those that a person gave. Each line says whether it is new or wider, so that a person is asked only for that, and a version that asks for more can run with its old rights until then. Two new codes say so: `rights_waiting` and `preview_rights_withheld`.
 
 To upgrade: if your product has its own table of codes or sentences, add these two. `checkDocument` gives none of them.
 
