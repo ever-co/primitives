@@ -27,8 +27,8 @@ function covers(route: string, path: string): boolean {
 }
 
 /**
- * The paths that only the platform calls, with their places. The call of a schedule is none of them, because many apps
- * have it below a public route and ask for a secret there.
+ * The paths that only the platform calls, with their places. The call of a schedule is none of them. It signs in with a
+ * secret, so an app that opens all of `/api/*` for tokens can have it there.
  */
 function closedPaths({ events, mail, needs, tools }: Spec): (readonly [place: string, path: string])[] {
   const found: (readonly [string, Field<string>])[] = [

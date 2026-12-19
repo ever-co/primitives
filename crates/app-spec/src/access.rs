@@ -52,8 +52,8 @@ fn covers(route: &str, path: &str) -> bool {
     route_path(path, "GET", &rules).is_ok_and(|found| found.kind == PathKind::Public)
 }
 
-/// The paths that only the platform calls, with their places. The call of a schedule is none of them,
-/// because many apps have it below a public route and ask for a secret there.
+/// The paths that only the platform calls, with their places. The call of a schedule is none of them. It
+/// signs in with a secret, so an app that opens all of `/api/*` for tokens can have it there.
 fn closed_paths<'a>(spec: Block<'a>) -> Vec<(String, &'a str)> {
     let mut found = Vec::new();
     let mut add = |place: String, path: Field<&'a str>| {
