@@ -3,7 +3,8 @@
 
 use crate::access::AppRight;
 use crate::block::{Block, Field};
-use crate::issues::{AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
+use crate::issues::{AppFix, AppIssue, AppIssueCode as Code, AppIssueLevel, AppParam, issue};
+use crate::resolve::AppPlace;
 use crate::schedule::{Schedule, judge_schedule};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,6 +16,8 @@ type MatchesPattern<'a> = &'a dyn Fn(&str, &str) -> Option<bool>;
 /// What only the caller can know. A rule whose fact is missing is left out.
 #[derive(Clone, Copy, Default)]
 pub struct AppFacts<'a> {
+    /// Judge the document as it is for a target or an environment. Without both it is judged as it stands.
+    pub place: AppPlace<'a>,
     /// Whether everybody can read the repository with the app's source code.
     pub repository_is_public: Option<bool>,
     /// Class of a licence by its SPDX expression, such as `green`. `None` when it is not known.
@@ -61,7 +64,10 @@ fn amount_of(text: &str) -> Option<f64> {
 }
 
 pub(crate) struct Rules<'a> {
+    /// The document, with the changes for one place in it if there is one.
     pub spec: Block<'a>,
+    /// What the author has written.
+    pub source: Block<'a>,
     pub version: u32,
     pub facts: AppFacts<'a>,
     pub issues: Vec<AppIssue>,
@@ -91,7 +97,9 @@ pub(crate) fn every_has_name(spec: Block<'_>, list: &str) -> bool {
 }
 
 /// The first block with each name.
-pub(crate) fn by_name<'a>(spec: Block<'a>, list: &str) -> BTreeMap<&'a str, Block<'a>> {
+type Named<'a> = BTreeMap<&'a str, Block<'a>>;
+
+pub(crate) fn by_name<'a>(spec: Block<'a>, list: &str) -> Named<'a> {
     let mut found = BTreeMap::new();
     for (_, entry) in spec.blocks(list) {
         if let Some(name) = entry.text("name").given() {
@@ -327,10 +335,10 @@ impl<'a> Rules<'a> {
     }
 
     /// Secrets that stand in the document itself.
-    fn written(&mut self, entry: Block<'_>, path: &str) {
+    fn written(&mut self, entry: Block<'_>, is_secret: bool, path: &str) {
         let is_old = self.version == 1;
         if let Field::Given(value) = entry.text("value") {
-            let is_secret = entry.flag("secret") == Field::Given(true);
+            let is_secret = is_secret || entry.flag("secret") == Field::Given(true);
             if is_secret || !is_old && self.looks_secret(value) {
                 let code = if is_old {
                     Code::LiteralSecretValue
@@ -360,7 +368,7 @@ impl<'a> Rules<'a> {
                 issue.params.insert("found", found.join(", ").into());
             }
         }
-        self.written(entry, path);
+        self.written(entry, false, path);
         if entry.flag("secret") == Field::Given(false) && entry.has("generate") {
             self.report(Code::GeneratedNotSecret, &format!("{path}/secret"), []);
         }
@@ -435,21 +443,83 @@ impl<'a> Rules<'a> {
         }
     }
 
+    /// Entries of a change whose names the document does not have.
+    fn known(&mut self, own: Option<&Named<'a>>, what: &'static str, block: Block<'a>, path: &str) {
+        let list = path.rsplit('/').next().unwrap_or_default();
+        for (at, entry) in block.blocks(list) {
+            if let (Field::Given(name), Some(own)) = (entry.text("name"), own)
+                && !own.contains_key(name)
+            {
+                let params = [("what", what.into())];
+                self.report(
+                    Code::OverrideUnknownName,
+                    &format!("{path}/{at}/name"),
+                    params,
+                );
+            }
+        }
+    }
+
+    /// What is wrong in the changes themselves, wherever the app runs.
+    fn overrides(&mut self) {
+        self.widths();
+        let source = self.source;
+        let names_of = |list| every_has_name(source, list).then(|| by_name(source, list));
+        let [needs, parts, schedules] = ["needs", "components", "cron"].map(names_of);
+        let secrets = source.blocks("env").filter(|(_, entry)| {
+            entry.flag("secret") == Field::Given(true) || entry.has("generate")
+        });
+        let secrets: BTreeSet<&str> = secrets
+            .filter_map(|(_, entry)| entry.text("name").given())
+            .collect();
+        for (name, environment) in source.members("environments") {
+            let path = format!("environments/{name}");
+            for (at, entry) in environment.blocks("env") {
+                let name = entry.text("name").given();
+                let is_secret = name.is_some_and(|name| secrets.contains(name));
+                self.written(entry, is_secret, &format!("{path}/env/{at}"));
+                if is_secret && entry.flag("secret") == Field::Given(false) {
+                    let place = format!("{path}/env/{at}/secret");
+                    self.report(Code::EnvironmentShowsSecret, &place, []);
+                    if let Some(issue) = self.issues.last_mut() {
+                        issue.fix = Some(AppFix {
+                            path: issue.path.clone(),
+                            value: true.into(),
+                        });
+                    }
+                }
+            }
+            let place = format!("{path}/components");
+            self.known(parts.as_ref(), "component", environment, &place);
+            let place = format!("{path}/cron");
+            self.known(schedules.as_ref(), "schedule", environment, &place);
+        }
+        for (name, target) in source.members("targets") {
+            let path = format!("targets/{name}");
+            if let Field::Given(build) = target.block("build") {
+                self.build_arguments(build, &format!("{path}/build"));
+            }
+            let place = format!("{path}/components");
+            self.known(parts.as_ref(), "component", target, &place);
+            let place = format!("{path}/needs");
+            self.known(needs.as_ref(), "need", target, &place);
+            for (at, change) in target.blocks("needs") {
+                let name = change.text("name").given();
+                let need = name
+                    .zip(needs.as_ref())
+                    .and_then(|(name, all)| all.get(name));
+                let kind = need.and_then(|need| need.text("type").given());
+                if kind.is_some_and(|kind| kind != "sql") && change.has("engines") {
+                    let params = [("name", "engines".into())];
+                    self.report(Code::UnknownField, &format!("{place}/{at}/engines"), params);
+                }
+            }
+        }
+    }
+
     fn lists(&mut self) {
         for (at, entry) in self.spec.blocks("env") {
             self.setting(entry, &format!("env/{at}"));
-        }
-        // What an environment or a target changes is judged with the rest of the document when both are put
-        // together. Only a secret is wrong wherever it stands.
-        for (name, environment) in self.spec.members("environments") {
-            for (at, entry) in environment.blocks("env") {
-                self.written(entry, &format!("environments/{name}/env/{at}"));
-            }
-        }
-        for (name, target) in self.spec.members("targets") {
-            if let Field::Given(build) = target.block("build") {
-                self.build_arguments(build, &format!("targets/{name}/build"));
-            }
         }
         self.check_settings();
         for list in ["jobs", "cron", "smoke"] {
@@ -522,8 +592,14 @@ fn fault_of_password(password: Block<'_>) -> Option<&'static str> {
     }
 }
 
-/// Check the rules between the fields of an app. The issues are not sorted.
-pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) -> Vec<AppIssue> {
+/// Check the rules between the fields of an app. `spec` may have the changes for one place in it,
+/// `source` is what the author has written. The issues are not sorted.
+pub(crate) fn check_rules<'a>(
+    spec: Block<'a>,
+    source: Block<'a>,
+    version: u32,
+    facts: AppFacts<'a>,
+) -> Vec<AppIssue> {
     let every_has_role = spec
         .blocks("components")
         .all(|(_, entry)| role_of(entry).is_some());
@@ -534,6 +610,7 @@ pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) ->
     let form = spec.block("runtime").then(|runtime| runtime.text("form"));
     let mut rules = Rules {
         spec,
+        source,
         version,
         facts,
         issues: Vec::new(),
@@ -545,6 +622,7 @@ pub(crate) fn check_rules(spec: Block<'_>, version: u32, facts: AppFacts<'_>) ->
         form,
         runs_containers: matches!(form, Field::Absent | Field::Given("container")),
     };
+    rules.overrides();
     for (at, entry) in spec.blocks("components") {
         rules.component(entry, &format!("components/{at}"));
     }

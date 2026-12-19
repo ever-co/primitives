@@ -8,7 +8,7 @@ use crate::schedule::is_blank;
 use ever_app_route::{PathKind, PathRules, PublicRoute, is_public_route_path, route_path};
 
 /// Who may open an app, from the fewest people to everybody.
-const LEVELS: [&str; 4] = ["invited", "members", "signed-in", "public"];
+pub(crate) const LEVELS: [&str; 4] = ["invited", "members", "signed-in", "public"];
 
 /// The categories in which people find an app.
 pub const APP_CATEGORIES: [&str; 15] = [
@@ -84,19 +84,15 @@ fn closed_paths<'a>(spec: Block<'a>) -> Vec<(String, &'a str)> {
 }
 
 impl<'a> Rules<'a> {
-    /// Check who may open the app, and what it asks a person for.
-    pub(crate) fn access(&mut self) {
-        let spec = self.spec;
-        let access = spec.block("access");
+    /// An environment may let in fewer people than the document, and not more.
+    pub(crate) fn widths(&mut self) {
+        let access = self.source.block("access");
         let level = match access.then(|access| access.text("default")) {
             Field::Absent => Some("members"),
             level => level.given(),
         };
-        if level == Some("public") {
-            self.report(Code::PublicAccessProposed, "access/default", []);
-        }
         let width = |level: &str| LEVELS.iter().position(|one| *one == level);
-        for (name, environment) in spec.members("environments") {
+        for (name, environment) in self.source.members("environments") {
             let access = environment.block("access");
             let other = access.then(|access| access.text("default")).given();
             if let (Some(level), Some(other)) = (level, other)
@@ -106,6 +102,15 @@ impl<'a> Rules<'a> {
                 let params = [("limit", level.into())];
                 self.report(Code::EnvironmentWiderAccess, &path, params);
             }
+        }
+    }
+
+    /// Check who may open the app, and what it asks a person for.
+    pub(crate) fn access(&mut self) {
+        let spec = self.spec;
+        let access = spec.block("access");
+        if access.then(|access| access.text("default")) == Field::Given("public") {
+            self.report(Code::PublicAccessProposed, "access/default", []);
         }
         if let Field::Given(sign_in) = access.then(|access| access.block("signIn")) {
             let mode = sign_in.text("mode").given();
@@ -210,7 +215,22 @@ impl<'a> Rules<'a> {
             self.own_block(other, &format!("runtime/alternatives/{at}/"));
         }
         match runtime.text("form") {
-            Field::Given("static") => self.forbid("static", self.spec, "", &["jobs", "cron"]),
+            Field::Given("static") => {
+                // Files answer no call.
+                self.forbid("static", self.spec, "", &["jobs", "cron"]);
+                for (block, name) in [
+                    ("events", "listens"),
+                    ("mail", "receives"),
+                    ("tools", "mcp"),
+                ] {
+                    if let Field::Given(found) = self.spec.block(block) {
+                        self.forbid("static", found, &format!("{block}/"), &[name]);
+                    }
+                }
+                for (at, need) in self.spec.blocks("needs") {
+                    self.forbid("static", need, &format!("needs/{at}/"), &["consumer"]);
+                }
+            }
             Field::Given("worker") => {
                 for (list, names) in [
                     ("components", &["volumes", "runAsUser"][..]),

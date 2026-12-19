@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-import { checkAccess, checkForms, type AccessFacts } from './access.js';
+import { checkAccess, checkForms, checkWidths, type AccessFacts } from './access.js';
 import { issueOf, type AppIssue } from './issues.js';
 import { checkNames } from './names.js';
+import type { AppPlace } from './resolve.js';
 import { judgeSchedule } from './schedule.js';
 import { checkSettings, type Report } from './settings.js';
 import {
-  byName, entries, everyHasName, isThere, members, type Call, type Component, type Field, type Probe, type Setting, type Spec,
+  byName, entries, everyHasName, isThere, members, type Call, type Component, type Field, type List, type Named, type Probe,
+  type Setting, type Spec,
 } from './spec.js';
 
-/** What only the caller can know. A rule whose fact is missing is left out. */
-export interface AppFacts extends AccessFacts {
+/**
+ * What only the caller can know. A rule whose fact is missing is left out. With a `target` or an `environment` the
+ * document is judged as it is there, and without both as it stands.
+ */
+export interface AppFacts extends AccessFacts, AppPlace {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -44,8 +49,11 @@ function amountOf(text: string): number {
   return Number(text.endsWith('Mi') ? text.slice(0, -2) : text);
 }
 
-/** Check the rules between the fields of an app. The issues are not sorted. */
-export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIssue[] {
+/**
+ * Check the rules between the fields of an app. `spec` may have the changes for one place in it, `source` is what the
+ * author has written. The issues are not sorted.
+ */
+export function checkRules(spec: Spec, source: Spec, version: number, facts: AppFacts): AppIssue[] {
   const issues: AppIssue[] = [];
   const report: Report = (code, path, params, more) =>
     void issues.push(issueOf(code, '/spec/' + path, params, more?.fix, more?.level));
@@ -216,20 +224,51 @@ export function checkRules(spec: Spec, version: number, facts: AppFacts): AppIss
     }
   }
 
+  /** What is wrong in the changes themselves, wherever the app runs. */
+  function overrides(): void {
+    checkWidths(source, report);
+    const namesOf = <T extends Named>(list: List<T>) => everyHasName(list) ? byName(list) : undefined;
+    const [needs, parts, schedules] = [namesOf(source.needs), namesOf(source.components), namesOf(source.cron)];
+    function known(own: ReadonlyMap<string, Named> | undefined, what: string, changes: List<Named>, path: string): void {
+      for (const [{ name }, at] of entries(changes)) {
+        if (name && own && !own.has(name)) report('override_unknown_name', `${path}/${at}/name`, { what });
+      }
+    }
+    const secrets = new Set(entries(source.env).filter(([entry]) => entry.secret || isThere(entry.generate)).map(([entry]) => entry.name));
+    for (const [name, environment] of members(source.environments)) {
+      const path = `environments/${name}/`;
+      for (const [entry, at] of entries(environment.env)) {
+        const isSecret = !!entry.name && secrets.has(entry.name);
+        const place = `${path}env/${at}`;
+        written(isSecret ? { ...entry, secret: true } : entry, place);
+        if (isSecret && entry.secret === false) {
+          report('environment_shows_secret', place + '/secret', {}, { fix: { path: `/spec/${place}/secret`, value: true } });
+        }
+      }
+      known(parts, 'component', environment.components, path + 'components');
+      known(schedules, 'schedule', environment.cron, path + 'cron');
+    }
+    for (const [name, target] of members(source.targets)) {
+      const path = `targets/${name}/`;
+      buildArguments(target.build?.args, path + 'build/args');
+      known(parts, 'component', target.components, path + 'components');
+      known(needs, 'need', target.needs, path + 'needs');
+      for (const [need, at] of entries(target.needs)) {
+        const type = need.name && needs?.get(need.name)?.type;
+        if (type && type !== 'sql' && isThere(need.engines)) report('unknown_field', `${path}needs/${at}/engines`, { name: 'engines' });
+      }
+    }
+  }
+
+  overrides();
   for (const [entry, at] of components) component(entry, `components/${at}`);
   build();
   origin();
   primaryComponent();
-  checkNames(spec, version, report);
+  checkNames(spec, source, version, report);
   checkForms(spec, report);
   checkAccess(spec, report, facts);
   for (const [entry, at] of entries(spec.env)) setting(entry, `env/${at}`);
-  // What an environment or a target changes is judged with the rest of the document when both are put together. Only a
-  // secret is wrong wherever it stands.
-  for (const [name, { env }] of members(spec.environments)) {
-    for (const [entry, at] of entries(env)) written(entry, `environments/${name}/env/${at}`);
-  }
-  for (const [name, { build }] of members(spec.targets)) buildArguments(build?.args, `targets/${name}/build/args`);
   const hasAddress = webs.length > 0 || !complete || !runsContainers;
   checkSettings(spec, version, { components: named, complete, form, hasAddress }, report, facts.matchesPattern);
   for (const list of ['jobs', 'cron', 'smoke'] as const) {

@@ -62,6 +62,8 @@
     { "code": "reserved_name", "rule": "V2-09", "level": "error", "parameters": ["other"], "message": "This name, or one that the app gets because of it, already belongs to `{other}`.", "hint": "It is the one that ends with `{ending}`." },
     { "code": "need_declared_twice", "level": "error", "parameters": ["other"], "message": "The app has this need already because of `{other}`. Keep one of the two." },
     { "code": "environment_wider_access", "level": "error", "parameters": ["limit"], "message": "An environment can only let in fewer people than the document, which says `{limit}`." },
-    { "code": "category_unknown", "level": "warning", "parameters": [], "message": "The list of apps does not have this category, so nobody finds the app there." }
+    { "code": "category_unknown", "level": "warning", "parameters": [], "message": "The list of apps does not have this category, so nobody finds the app there." },
+    { "code": "override_unknown_name", "level": "error", "parameters": ["what"], "message": "The app has no {what} with this name, so nothing is changed." },
+    { "code": "environment_shows_secret", "level": "error", "parameters": [], "message": "This setting is a secret in the document, so it is one in every environment." }
   ]
 }

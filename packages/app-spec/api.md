@@ -4,7 +4,7 @@
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -46,8 +46,38 @@ interface AccessFacts {
   /** Whether a right has a description that a person can read, so that the document needs none. */
   readonly hasDescription?: (right: AppRight, name: string) => boolean;
 }
-/** What only the caller can know. A rule whose fact is missing is left out. */
-interface AppFacts extends AccessFacts {
+/** Where an app runs. A place that the document says nothing about changes nothing. */
+interface AppPlace {
+  /** Kind of the target, such as `node`. */
+  readonly target?: string;
+  /** Name of the environment, such as `staging`. */
+  readonly environment?: string;
+}
+/** Places in a resolved document that come from another place of the original, as JSON Pointers. */
+type AppOrigins = Readonly<Record<string, string>>;
+interface ResolvedDocument {
+  /** The document with all changes in it, and without the blocks `targets` and `environments`. */
+  readonly document: unknown;
+  readonly origins: AppOrigins;
+}
+/**
+ * The document as it is for one place: first with the changes for the target, then with those for the environment, which
+ * have the last word. A block keeps the fields that a change does not name. In `env`, `build.args` and `build.services`
+ * an entry replaces the one with its name, or comes at the end. Only `runtime` is replaced as a whole. A setting that is
+ * a secret in the document stays one.
+ *
+ * Check the document first, this function does not look for mistakes. Nothing is changed in the given document.
+ *
+ * A document of version 1 has no changes and comes back as it is.
+ */
+export declare function resolveDocument(document: unknown, place: AppPlace): ResolvedDocument;
+/** The place in the original document for a place in the resolved one. */
+export declare function originOf(origins: AppOrigins, path: string): string;
+/**
+ * What only the caller can know. A rule whose fact is missing is left out. With a `target` or an `environment` the
+ * document is judged as it is there, and without both as it stands.
+ */
+interface AppFacts extends AccessFacts, AppPlace {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -67,7 +97,8 @@ interface AppFacts extends AccessFacts {
  * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
  * one issue. Only the first 200 issues name a similar field.
  *
- * Some rules need to know more than the document. Give what you know in `facts`.
+ * Some rules need to know more than the document. Give what you know in `facts`. The changes for a target or an
+ * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
@@ -84,14 +115,14 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRight, AppRule };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument };
 ```
 
 ## dist/index.d.ts
 
 ```ts
 type AppIssueLevel = 'error' | 'warning' | 'info';
-type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown';
+type AppIssueCode = 'required' | 'invalid_type' | 'invalid_enum' | 'out_of_range' | 'pattern' | 'path_outside_repository' | 'unknown_field' | 'unknown_field_newer_version' | 'override_not_allowed' | 'needs_spec_version_2' | 'newer_version_not_effective' | 'web_component_needs_port' | 'worker_port_forbidden' | 'worker_probe_without_port' | 'strategy_requires_components' | 'components_require_strategy' | 'primary_component_invalid' | 'duplicate_name' | 'env_source_count' | 'literal_secret_value' | 'generated_not_secret' | 'literal_secret_in_build_args' | 'prompt_example_secret' | 'upstream_pr_approval_required' | 'upstream_forbidden_for_link' | 'upstream_sync_requires_upstream' | 'upstream_prs_require_fork' | 'component_ref_unknown' | 'http_job_requires_web_component' | 'limit_below_request' | 'volume_replicas' | 'image_not_pinned' | 'advisory_check' | 'schedule_too_frequent' | 'cron_invalid' | 'reserved_env_name' | 'license_declared_mismatch' | 'keypair_format_unsupported' | 'keypair_password_invalid' | 'sourceOfferMissing' | 'public_bucket_undeclared' | 'blueprint_repo_outside_org' | 'exactly_one_of' | 'reference_syntax' | 'reference_unresolved' | 'secret_reference_not_secret' | 'phase_mismatch' | 'template_cycle' | 'template_too_deep' | 'generate_validate_conflict' | 'pattern_unsupported' | 'secret_build_arg' | 'auth_env_not_secret' | 'form_forbids_field' | 'public_route_too_wide' | 'public_access_proposed' | 'purpose_missing' | 'secret_in_document' | 'reserved_name' | 'need_declared_twice' | 'environment_wider_access' | 'category_unknown' | 'override_unknown_name' | 'environment_shows_secret';
 /** One thing to know about a document. It never repeats a value of the document. */
 interface AppIssue {
   readonly code: AppIssueCode;
@@ -133,8 +164,38 @@ interface AccessFacts {
   /** Whether a right has a description that a person can read, so that the document needs none. */
   readonly hasDescription?: (right: AppRight, name: string) => boolean;
 }
-/** What only the caller can know. A rule whose fact is missing is left out. */
-interface AppFacts extends AccessFacts {
+/** Where an app runs. A place that the document says nothing about changes nothing. */
+interface AppPlace {
+  /** Kind of the target, such as `node`. */
+  readonly target?: string;
+  /** Name of the environment, such as `staging`. */
+  readonly environment?: string;
+}
+/** Places in a resolved document that come from another place of the original, as JSON Pointers. */
+type AppOrigins = Readonly<Record<string, string>>;
+interface ResolvedDocument {
+  /** The document with all changes in it, and without the blocks `targets` and `environments`. */
+  readonly document: unknown;
+  readonly origins: AppOrigins;
+}
+/**
+ * The document as it is for one place: first with the changes for the target, then with those for the environment, which
+ * have the last word. A block keeps the fields that a change does not name. In `env`, `build.args` and `build.services`
+ * an entry replaces the one with its name, or comes at the end. Only `runtime` is replaced as a whole. A setting that is
+ * a secret in the document stays one.
+ *
+ * Check the document first, this function does not look for mistakes. Nothing is changed in the given document.
+ *
+ * A document of version 1 has no changes and comes back as it is.
+ */
+export declare function resolveDocument(document: unknown, place: AppPlace): ResolvedDocument;
+/** The place in the original document for a place in the resolved one. */
+export declare function originOf(origins: AppOrigins, path: string): string;
+/**
+ * What only the caller can know. A rule whose fact is missing is left out. With a `target` or an `environment` the
+ * document is judged as it is there, and without both as it stands.
+ */
+interface AppFacts extends AccessFacts, AppPlace {
   /** Whether everybody can read the repository with the app's source code. */
   readonly repositoryIsPublic?: boolean;
   /** Class of a licence by its SPDX expression, such as `green`. Undefined when it is not known. */
@@ -154,7 +215,8 @@ interface AppFacts extends AccessFacts {
  * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
  * one issue. Only the first 200 issues name a similar field.
  *
- * Some rules need to know more than the document. Give what you know in `facts`.
+ * Some rules need to know more than the document. Give what you know in `facts`. The changes for a target or an
+ * environment can make a document wrong that is correct without them, so check it once for each place where the app runs.
  */
 export declare function checkDocument(document: unknown, facts?: AppFacts): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
@@ -171,5 +233,5 @@ export declare function environmentsOf(document: unknown): (readonly [name: stri
  * field is not a plain `false`, the setting counts as a secret.
  */
 export declare function isSecretSetting(setting: unknown): boolean;
-export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppRight, AppRule };
+export type { AppFacts, AppIssue, AppIssueCode, AppIssueLevel, AppOrigins, AppPlace, AppRight, AppRule, ResolvedDocument };
 ```

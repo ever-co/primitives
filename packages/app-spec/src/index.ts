@@ -4,6 +4,7 @@
 export { checkDocument } from './check.js';
 export { appCategories, type AppRight } from './access.js';
 export type { AppFacts } from './rules.js';
+export { originOf, resolveDocument, type AppOrigins, type AppPlace, type ResolvedDocument } from './resolve.js';
 export { appDocumentSchema, appSpecVersionOf, environmentsOf, isSecretSetting } from './form.js';
 export {
   appRules, compareIssues, describeIssue, newestAppSpecVersion, type AppIssue, type AppIssueCode, type AppIssueLevel,

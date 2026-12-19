@@ -7,7 +7,7 @@ import type { Report } from './settings.js';
 import { entries, isThere, members, type Field, type Form, type Spec } from './spec.js';
 
 /** Who may open an app, from the fewest people to everybody. */
-const levels = ['invited', 'members', 'signed-in', 'public'] as const;
+export const levels = ['invited', 'members', 'signed-in', 'public'] as const;
 
 /** The categories in which people find an app. */
 export const appCategories: readonly string[] = Object.freeze(categories);
@@ -40,17 +40,21 @@ function closedPaths({ events, mail, needs, tools }: Spec): (readonly [place: st
   return found.flatMap(([place, path]) => path ? [[place, path] as const] : []);
 }
 
-/** Check who may open the app, and what it asks a person for. */
-export function checkAccess(spec: Spec, report: Report, { hasDescription }: AccessFacts): void {
-  const { access, ai, connections, needs } = spec;
+/** An environment may let in fewer people than the document, and not more. */
+export function checkWidths({ access, environments }: Spec, report: Report): void {
   const level = access?.default === undefined && access !== null ? 'members' : access?.default;
-  if (level === 'public') report('public_access_proposed', 'access/default');
-  for (const [name, environment] of members(spec.environments)) {
+  for (const [name, environment] of members(environments)) {
     const other = environment.access?.default;
     if (level && other && levels.indexOf(other) > levels.indexOf(level)) {
       report('environment_wider_access', `environments/${name}/access/default`, { limit: level });
     }
   }
+}
+
+/** Check who may open the app, and what it asks a person for. */
+export function checkAccess(spec: Spec, report: Report, { hasDescription }: AccessFacts): void {
+  const { access, ai, connections, needs } = spec;
+  if (access?.default === 'public') report('public_access_proposed', 'access/default');
   for (const mode of ['headers', 'oidc'] as const) {
     if (access?.signIn?.mode === mode && !isThere(access.signIn[mode])) {
       report('required', 'access/signIn/' + mode, { name: mode });
@@ -106,7 +110,14 @@ export function checkForms(spec: Spec, report: Report): void {
   for (const [other, at] of entries(runtime.alternatives)) ownBlock(other, `runtime/alternatives/${at}/`);
 
   const { form } = runtime;
-  if (form === 'static') forbid(form, spec, '', ['jobs', 'cron']);
+  if (form === 'static') {
+    // Files answer no call.
+    forbid(form, spec, '', ['jobs', 'cron']);
+    for (const [block, name] of [['events', 'listens'], ['mail', 'receives'], ['tools', 'mcp']] as const) {
+      forbid(form, spec[block] ?? {}, block + '/', [name]);
+    }
+    for (const [need, at] of entries(spec.needs)) forbid(form, need, `needs/${at}/`, ['consumer']);
+  }
   if (form !== 'worker') return;
   for (const [entry, at] of entries(spec.components)) forbid(form, entry, `components/${at}/`, ['volumes', 'runAsUser']);
   for (const list of ['jobs', 'cron'] as const) {

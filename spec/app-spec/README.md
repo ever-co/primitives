@@ -1,6 +1,6 @@
 # The document of an app
 
-A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence, and [categories.json](categories.json) has the categories in which people find an app. Both packages carry them. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, the texts that each regular expression finds, the rights that the product describes itself, and two flags. The [sentences](vectors/sentences.json) show issues in English.
+A repository describes its web app in one document. [schema.json](schema.json) has its fields, [rules.json](rules.json) has the codes of issues with their level, parameters and sentence, and [categories.json](categories.json) has the categories in which people find an app. Both packages carry them. The [examples](vectors/documents.json) change one of four documents at some places and list every issue that must be found. `facts` has what the caller knows: classes of licences by their expression, texts that look like secrets, the texts that each regular expression finds, the rights that the product describes itself, and two flags. `target` and `environment` beside them name the place for which the document is judged. The [places](vectors/places.json) show documents with the changes for a place in them. The [sentences](vectors/sentences.json) show issues in English.
 
 ## Form
 
@@ -46,7 +46,7 @@ Issues are sorted by level (`error`, `warning`, `info`), then by path, then by c
 
 ## Rules between fields
 
-These rules hold in both versions, those of the next section only in version 2. They judge the app itself. What a target or an environment changes is not judged yet, except for names that stand twice, names of the platform, secrets, and who may open the app. A value that already has an issue is unknown to them: no rule reports it again or guesses what was meant. Some rules need a fact from the caller and are silent without it.
+These rules hold in both versions, those of the next section only in version 2. They judge the document as it stands, or as it is for one [place](#places). A value that already has an issue is unknown to them: no rule reports it again or guesses what was meant. Some rules need a fact from the caller and are silent without it.
 
 | Code | Found when |
 | --- | --- |
@@ -95,17 +95,57 @@ These rules hold in both versions, those of the next section only in version 2. 
 | Code | Found when |
 | --- | --- |
 | `exactly_one_of` | Both or none of two fields are there: `command` and `http` of a job or a schedule, `http` and `tcp` of a probe, `value` and `fromEnv` of a build argument. `found` is `both` or `neither`. |
-| `form_forbids_field` | The form of the app, which is `form`, cannot use a field. A `worker` has no `volumes` and no `runAsUser` in a component and no `command` in a job or a schedule. Static files have no `jobs` and no `cron`, not even an empty list. A form has no block of another form, also in `runtime.alternatives`. |
+| `form_forbids_field` | The form of the app, which is `form`, cannot use a field. A `worker` has no `volumes` and no `runAsUser` in a component and no `command` in a job or a schedule. Files answer no call, so a static app has no `jobs`, `cron`, `events.listens`, `mail.receives`, `tools.mcp` and `needs[].consumer`, not even an empty list. A form has no block of another form, also in `runtime.alternatives`. |
 | `required` | The form `worker` or `static` has no block with its name, or `access.signIn.mode` is `headers` or `oidc` and the block with this name is missing. |
 | `public_route_too_wide` | A public route is the whole app, is not in its normal form, or covers a path that only the platform calls: `events.listens[].path`, `mail.receives.path`, `needs[].consumer.path` or `tools.mcp`. `covers` is the place of the first such path. |
 | `public_access_proposed` | `access.default` is `public`. A warning, because a person has to agree first. |
 | `environment_wider_access` | An environment lets in more people than the document, which says `limit`, or `members` when it says nothing. From the fewest people to everybody: `invited`, `members`, `signed-in`, `public`. |
 | `purpose_missing` | An entry of `ai.classes`, `connections` or `needs[].hosts` has no `purpose` or one of blanks only, and the caller has no description for it. A host that is only a text has no place for a purpose, so the path is the one of the host. |
-| `secret_in_document` | A setting, also one of an environment, has a `value` and says `secret: true`, or the caller says that the value looks like a secret. |
+| `secret_in_document` | A setting has a `value` and is a secret, or the caller says that the value looks like one. A setting of an environment is also a secret when the document has one with this name that says `secret: true` or is generated. |
+| `environment_shows_secret` | A setting of an environment says `secret: false`, and it is a secret in the document. `fix` puts `true` there. |
 | `need_declared_twice` | A need does the same as an entry of `dependencies`, which is `other`: `sql` with the engine `postgres` or `any` and `postgres`, `cache` and `redis`, `files` and `objectStorage`. |
+| `override_unknown_name` | A target or an environment changes an entry of `needs`, `components` or `cron` that the document does not have. `what` says what is missing. If the need is there and is no `sql`, its `engines` are an `unknown_field`. |
 | `category_unknown` | A category is not in [categories.json](categories.json). A warning. |
 
 A public route has the form that [app-route](../app-route/README.md) describes. The call of a job or a schedule may be below a public route, because it signs in with `authEnv`.
+
+### Places
+
+`targets` and `environments` say what is different at a place. A place is one target, one environment, or both.
+
+1. The changes of the target come first, then those of the environment. So the environment has the last word.
+2. A block keeps the fields that a change does not name. This holds for `build`, `build.resources`, `components[].resources` and `access`.
+3. `runtime` is replaced as a whole, because a form takes only its own block.
+4. In `env`, `build.args` and `build.services` an entry replaces the whole entry with the same name. An entry with a new name comes at the end.
+5. An entry of `needs`, `components` or `cron` in a change names an entry of the document, and only its other fields are changed.
+6. Every other list is replaced as a whole.
+7. An environment can only let in fewer people. A wider value is a mistake and has no effect.
+8. If a name stands twice in a list, the first entry counts.
+9. A setting of `env` that is a secret in the document stays one, because one forgotten word must not show its value. If the entry of the environment does not say `secret: true`, the field comes from the document. Two entries with one name are a secret if one of them is.
+10. A target or an environment that is not in the document changes nothing. Names that start with `x-` are notes. A document of version 1 has no places.
+
+For example, a target and an environment change the same component:
+
+```yaml
+components: [{ name: web, role: web, port: 3000, resources: { cpu: 250m, memory: 512Mi } }]
+targets:
+  node: { components: [{ name: web, replicas: 2, resources: { cpu: 500m, memory: 1Gi } }] }
+environments:
+  staging: { components: [{ name: web, resources: { cpu: "1" } }] }
+```
+
+On `node` in `staging` this is one component:
+
+| Field | Value | Comes from |
+| --- | --- | --- |
+| `port` | `3000` | `/spec/components/0/port` |
+| `replicas` | `2` | `/spec/targets/node/components/0/replicas` |
+| `resources.cpu` | `"1"` | `/spec/environments/staging/components/0/resources/cpu` |
+| `resources.memory` | `1Gi` | `/spec/targets/node/components/0/resources/memory` |
+
+`origins` has the place here and the place in the document for everything that was changed. What is not below one of its places, comes from the same place of the document. Issues always name places of the document.
+
+A document that is correct as it stands can be wrong at a place, for example when an environment brings in a setting that uses one which is not there. So a product checks it for each place where the app runs. These mistakes of a change are found for every place and without one: wrong fields, names that stand twice, entries that the document does not have, names of the platform, secrets that are written down or shown, and wider access.
 
 ### Names
 

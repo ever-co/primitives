@@ -42,6 +42,24 @@ issues.map(issue => issue.code); // ['license_declared_mismatch']
 
 A person is asked before an app may use a model, a connection to another service or a host. The document says why in `purpose`. Give `hasDescription` if your product has its own sentence for some of them, so that the document needs none there.
 
+## Targets and environments
+
+A document can say what is different on a target and in an environment. `resolveDocument` puts these changes in. Those of the environment come last and win, but a setting that is a secret in the document stays one. `origins` tells where each changed value comes from, so that a page can show it.
+
+```ts
+import { checkDocument, originOf, resolveDocument } from '@ever-co/app-spec';
+
+const place = { target: 'node', environment: 'staging' };
+const issues = checkDocument(document, place);
+const { document: there, origins } = resolveDocument(document, place);
+originOf(origins, '/spec/components/0/resources/cpu');
+// '/spec/environments/staging/components/0/resources/cpu'
+```
+
+A document that is correct as it stands can be wrong at a place. Check it without a place when somebody edits it, and with `target` and `environment` for each place where the app runs. The issues name places of the document itself.
+
+What a person has set in your product comes after both. Your product puts it in, because only it knows these values.
+
 ## Regular expressions
 
 `validate.pattern` is a regular expression from the document. An expression that looks around (`(?=a)`) or repeats what it found (`\1`) is always refused. Everything else needs an engine, and you choose it, so that the check and your form judge alike. Give `undefined` for an expression that it cannot read. Do not use `RegExp` directly: some expressions keep it busy for years, and the author of the document chooses the expression.
@@ -54,7 +72,7 @@ A generated value must pass the expression too. The check tries three samples. T
 
 ## Scope
 
-This package judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question. What a target or an environment changes is not judged yet, except for names, secrets and who may open the app.
+This package judges the document alone. Whether a target can run the app, for example whether it has the kind of database that the app needs, is another question.
 
 `public_access_proposed` is a warning. A product must not open the app to everybody because the document says so, but only after a person has agreed.
 
