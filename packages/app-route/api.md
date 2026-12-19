@@ -49,7 +49,10 @@ type RouteDecision = {
   readonly kind: 'gateway' | 'closed' | 'public' | 'private';
   readonly tokenOnly: boolean;
 };
-/** Check the form of a public route. The root, everything below it and the reserved paths are never public. */
+/**
+ * Check the form of a public route. The root, everything below it and the reserved paths are never public.
+ * An empty segment and a path parameter are refused, because some servers drop them and so read another path.
+ */
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;
@@ -105,7 +108,10 @@ type RouteDecision = {
   readonly kind: 'gateway' | 'closed' | 'public' | 'private';
   readonly tokenOnly: boolean;
 };
-/** Check the form of a public route. The root, everything below it and the reserved paths are never public. */
+/**
+ * Check the form of a public route. The root, everything below it and the reserved paths are never public.
+ * An empty segment and a path parameter are refused, because some servers drop them and so read another path.
+ */
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;

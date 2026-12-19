@@ -30,4 +30,4 @@ A return path has the same rules for its path and may have a query. Its normal f
 5. Of several fitting routes the exact one wins, then the longest prefix, then the first in the list.
 6. Every other path is private.
 
-A public route must itself be in normal form, without an escaped slash and without another `*`. It may not be `/`, `/*` or anything at or below `/.ever`. Such a route matches nothing.
+A public route must itself be in normal form, without an escaped slash and without another `*`. It may not be `/`, `/*` or anything at or below `/.ever`. It may hold no empty segment, except after its last slash, and neither `;` nor `%3B`, because a server that drops these reads another path, such as `/admin` for `//admin`. Such a route matches nothing.
