@@ -110,7 +110,7 @@ fn paths() -> Result<(), Failure> {
 #[test]
 fn routes() -> Result<(), Failure> {
     let rows: Routes = vectors!("routes.json")?;
-    assert_eq!((rows.public_paths.len(), rows.requests.len()), (24, 47));
+    assert_eq!((rows.public_paths.len(), rows.requests.len()), (24, 49));
     for row in rows.public_paths {
         assert_eq!(is_public_route_path(&row.path), row.valid, "{}", row.path);
     }

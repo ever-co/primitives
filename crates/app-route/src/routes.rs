@@ -9,7 +9,7 @@ const RESERVED: &str = "/.ever";
 pub struct PublicRoute<'a> {
     /// An exact path, or a prefix that ends in `/*`.
     pub path: &'a str,
-    /// Method names in upper case. `None` stands for GET and HEAD.
+    /// Method names in upper case. GET also covers HEAD. `None` stands for GET.
     pub methods: Option<&'a [&'a str]>,
     /// The app checks the caller itself, so no session is looked at.
     pub token_only: bool,
@@ -23,6 +23,11 @@ impl<'a> PublicRoute<'a> {
             methods: Some(methods),
             token_only: false,
         }
+    }
+
+    fn allows(&self, method: &str) -> bool {
+        let methods = self.methods.unwrap_or(&["GET"]);
+        methods.contains(&method) || (method == "HEAD" && methods.contains(&"GET"))
     }
 }
 
@@ -135,9 +140,7 @@ pub fn route_path(
             return Err(BadPath);
         }
         let weight = base.map_or(usize::MAX, str::len);
-        if route.methods.unwrap_or(&["GET", "HEAD"]).contains(&method)
-            && best.is_none_or(|(rank, _)| weight > rank)
-        {
+        if route.allows(method) && best.is_none_or(|(rank, _)| weight > rank) {
             best = Some((weight, route.token_only));
         }
     }

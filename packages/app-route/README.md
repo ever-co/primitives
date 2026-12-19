@@ -24,7 +24,7 @@ function classify(hostHeader: string, target: string, method: string) {
 
 `routePath` answers one of four kinds. `gateway` is a path below `/.ever/`, which the gateway answers itself. `closed` is a path that only the gateway may call: answer it as if nothing were there. `public` needs no session. `private` needs one. `tokenOnly` marks a public route whose callers the app checks itself.
 
-A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers `/share/` and everything below it, and not `/share`. An exact path wins over a prefix and a longer prefix wins over a shorter one. A route in a form that `isPublicRoutePath` refuses matches nothing. Without `methods` a route is public for GET and HEAD.
+A public route is an exact path or a prefix that ends in `/*`. `/share/*` covers `/share/` and everything below it, and not `/share`. An exact path wins over a prefix and a longer prefix wins over a shorter one. A route in a form that `isPublicRoutePath` refuses matches nothing. A list that names GET also covers HEAD, and without `methods` a route is public for both.
 
 `normalizeReturnPath` checks the place to return to after a sign-in, so that a link cannot lead to another host.
 

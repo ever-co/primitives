@@ -2,7 +2,7 @@
 
 | Package | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
-| [@ever-co/app-route](packages/app-route/README.md) | 0.1.0 | Host, path and public route decisions for a gateway in front of web apps | None |
+| [@ever-co/app-route](packages/app-route/README.md) | 0.2.0 | Request decisions for a gateway in front of web apps | None |
 | [@ever-co/concurrency](packages/concurrency/README.md) | 0.1.0 | Version preconditions and conditional write outcomes with numeric entity tags | @ever-co/errors@workspace:^ |
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
@@ -27,7 +27,7 @@
 
 | Crate | Version | Description | Runtime dependencies |
 | --- | --- | --- | --- |
-| [ever-app-route](crates/app-route/README.md) | 0.1.0 | Host, path and public route decisions for a gateway in front of web apps | None |
+| [ever-app-route](crates/app-route/README.md) | 0.2.0 | Request decisions for a gateway in front of web apps | None |
 | [ever-concurrency](crates/concurrency/README.md) | 0.1.0 | Safe version checks and ordered conditional write predicates | ever-errors@^0.1.0 |
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |
