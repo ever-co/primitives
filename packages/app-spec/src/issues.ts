@@ -83,8 +83,12 @@ function isNumber(step: string): boolean {
   return step !== '';
 }
 
-/** Compare one step of two paths. Positions in a list come first, by their number. */
+/**
+ * Compare one step of two paths. An empty step comes first, so that the beginning of a path always comes before its
+ * continuation. Then come positions in a list, by their number.
+ */
 export function compareSteps(a: string, b: string): number {
+  if (a === '' || b === '') return a.length - b.length;
   const [x, y] = [isNumber(a), isNumber(b)];
   return Number(y) - Number(x) || (x ? a.length - b.length : 0) || compareText(a, b);
 }

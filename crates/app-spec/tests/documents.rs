@@ -60,7 +60,7 @@ impl Row {
 #[test]
 fn documents() -> Result<(), Failure> {
     let vectors = vectors()?;
-    assert_eq!(vectors.rows.len(), 119);
+    assert_eq!(vectors.rows.len(), 122);
     for row in &vectors.rows {
         let mut document = row.document(&vectors)?;
         let issues = check_document(&document);
@@ -152,6 +152,17 @@ fn one_order() -> Result<(), Failure> {
         (Error, "/a/\u{ffee}", B),
         (Error, "/a/\u{1f600}", B),
         (Error, "/a!", B),
+        (Error, "/spec", B),
+        (Error, "/spec/", B),
+        (Error, "/spec//x", B),
+        (Error, "/spec/1", B),
+        (Error, "/spec/1/", B),
+        (Error, "/spec/1/0", B),
+        (Error, "/spec/9", B),
+        (Error, "/spec/01", B),
+        (Error, "/spec/10", B),
+        (Error, "/spec/1a", B),
+        (Error, "/spec/a", B),
         (Warning, "/a", B),
         (Info, "/", B),
     ];

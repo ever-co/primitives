@@ -42,4 +42,4 @@ A text that is too short or too long gives only `out_of_range`. Entries of a lis
 
 `closest` is the field with the smallest edit distance, where a letter that is added, left out or changed counts one. Upper and lower case of ASCII letters are the same. At most a third of the letters of the field, rounded up, may differ. Of several the first one in the order of the characters counts. Only the first 200 issues of the sorted list can have `closest`.
 
-Issues are sorted by level (`error`, `warning`, `info`), then by path, then by code. Paths are compared step by step. A step that has only digits comes before all others, and of two such steps the shorter one comes first, then the one with the smaller number. Everything else is compared by its characters. A shorter path comes first.
+Issues are sorted by level (`error`, `warning`, `info`), then by path, then by code. Paths are compared step by step. An empty step comes first, then a step that has only digits, and of two such steps the shorter one comes first, then the one with the smaller number. Everything else is compared by its characters. A shorter path comes first.
