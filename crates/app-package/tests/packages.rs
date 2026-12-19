@@ -249,7 +249,7 @@ fn packages_are_written_and_read_back() -> Result<(), Failure> {
 #[test]
 fn packages_are_read_without_trust() -> Result<(), Failure> {
     let rows = vectors()?.read;
-    assert_eq!(rows.len(), 90);
+    assert_eq!(rows.len(), 119);
     for row in rows {
         let mut blobs = BTreeMap::new();
         for chunks in &row.blobs {
