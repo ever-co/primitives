@@ -307,7 +307,7 @@ interface LocalChange {
 }
 type WideningKind =
 /** A document gives back what a change at the gateway took. It always waits. */
-'person_back' | 'app_back' | 'new_admin' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
+'person_back' | 'app_back' | 'new_admin' | 'group_claim' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'route_shared' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
 /** One thing that a document opens. Two of them are the same if all their fields are. */
 interface Widening {
   readonly kind: WideningKind;
@@ -316,9 +316,10 @@ interface Widening {
   readonly app?: string;
   readonly environment?: string;
   readonly person?: string;
+  readonly group?: string;
   /** Which lifetime became longer. */
   readonly lifetime?: 'home' | 'app' | 'admin' | 'fresh';
-  /** The new default, path, origin, duration or second factor. */
+  /** The new default, path, origin, claim, duration or second factor, or the id and environment of the app with the same route. */
   readonly value?: string;
   /** The methods that are public now and were not before. */
   readonly methods?: readonly string[];
@@ -329,7 +330,10 @@ interface Widening {
 interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
-  /** Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not new. */
+  /**
+   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app moved away.
+   */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
   readonly changes?: readonly LocalChange[];
@@ -345,8 +349,8 @@ interface PolicyTaken {
   readonly opened: readonly Widening[];
   /** What would open more, and is not in force. */
   readonly waiting: readonly Widening[];
-  /** Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`. */
-  readonly removed: readonly PolicyApp[];
+  /** Apps that were in force and are gone or have another route now, as they were. Keep them for a while. */
+  readonly former: readonly PolicyApp[];
   /** The document names a change that this gateway did not make, so it has taken in none of them. Report that. */
   readonly localChangesUnknown: boolean;
 }
@@ -666,7 +670,7 @@ interface LocalChange {
 }
 type WideningKind =
 /** A document gives back what a change at the gateway took. It always waits. */
-'person_back' | 'app_back' | 'new_admin' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
+'person_back' | 'app_back' | 'new_admin' | 'group_claim' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open' | 'route_shared' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors' | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
 /** One thing that a document opens. Two of them are the same if all their fields are. */
 interface Widening {
   readonly kind: WideningKind;
@@ -675,9 +679,10 @@ interface Widening {
   readonly app?: string;
   readonly environment?: string;
   readonly person?: string;
+  readonly group?: string;
   /** Which lifetime became longer. */
   readonly lifetime?: 'home' | 'app' | 'admin' | 'fresh';
-  /** The new default, path, origin, duration or second factor. */
+  /** The new default, path, origin, claim, duration or second factor, or the id and environment of the app with the same route. */
   readonly value?: string;
   /** The methods that are public now and were not before. */
   readonly methods?: readonly string[];
@@ -688,7 +693,10 @@ interface Widening {
 interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
-  /** Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not new. */
+  /**
+   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app moved away.
+   */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
   readonly changes?: readonly LocalChange[];
@@ -704,8 +712,8 @@ interface PolicyTaken {
   readonly opened: readonly Widening[];
   /** What would open more, and is not in force. */
   readonly waiting: readonly Widening[];
-  /** Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`. */
-  readonly removed: readonly PolicyApp[];
+  /** Apps that were in force and are gone or have another route now, as they were. Keep them for a while. */
+  readonly former: readonly PolicyApp[];
   /** The document names a change that this gateway did not make, so it has taken in none of them. Report that. */
   readonly localChangesUnknown: boolean;
 }

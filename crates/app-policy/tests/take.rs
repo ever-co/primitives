@@ -7,7 +7,7 @@ mod common;
 use common::{Change, Failure, edited};
 use ever_app_policy::{
     LocalChange, PolicyApp, PolicyDocument, PolicyTaken, TakeOptions, Widening, check_policy,
-    take_policy,
+    take_policy, write_policy,
 };
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -22,7 +22,7 @@ struct WideningRow {
     remove: Vec<String>,
     opens: Vec<Widening>,
     held: Change,
-    removed: Vec<String>,
+    left: Vec<String>,
 }
 
 #[derive(Default, Deserialize)]
@@ -61,6 +61,18 @@ fn read(document: &Value) -> Result<PolicyDocument, Failure> {
     check_policy(document, None).map_err(|problem| format!("{problem:?}").into())
 }
 
+/// A gateway stores the document and reads it again after a restart.
+fn expect_to_last(document: &PolicyDocument) -> Result<(), Failure> {
+    let written = write_policy(document, None, None).map_err(|refusal| format!("{refusal:?}"))?;
+    let bytes: Vec<u8> = written
+        .parts
+        .into_iter()
+        .flat_map(|part| part.bytes)
+        .collect();
+    assert_eq!(&read(&serde_json::from_slice(&bytes)?)?, document);
+    Ok(())
+}
+
 #[test]
 fn widening() -> Result<(), Failure> {
     let (
@@ -69,7 +81,7 @@ fn widening() -> Result<(), Failure> {
             changes, widening, ..
         },
     ) = vectors()?;
-    assert_eq!(widening.len(), 140);
+    assert_eq!(widening.len(), 176);
     for row in widening {
         let note = &row.note;
         let (set, remove) = (row.set, row.remove);
@@ -81,11 +93,11 @@ fn widening() -> Result<(), Failure> {
         let former = former
             .transpose()?
             .map_or_else(Vec::new, |document| document.apps);
-        let removed = row.removed.iter().map(|path| {
+        let left = row.left.iter().map(|path| {
             let app = before.pointer(path).ok_or("no such app")?;
             Ok(serde_json::from_value(app.clone())?)
         });
-        let removed = removed.collect::<Result<Vec<PolicyApp>, Failure>>()?;
+        let left = left.collect::<Result<Vec<PolicyApp>, Failure>>()?;
         let (waiting, at_once): (Vec<_>, Vec<_>) =
             row.opens.iter().cloned().partition(|one| one.can_wait);
 
@@ -100,7 +112,7 @@ fn widening() -> Result<(), Failure> {
             document: next.clone(),
             opened: row.opens.clone(),
             waiting: Vec::new(),
-            removed,
+            former: left.clone(),
             local_changes_unknown: false,
         };
         assert_eq!(take_policy(&next, &open), all, "{note}");
@@ -118,7 +130,12 @@ fn widening() -> Result<(), Failure> {
         assert_eq!(take_policy(&next, &hold), part, "{note}");
 
         // The same document again: what waits still waits, and nothing is said twice.
-        (part.opened, part.removed) = (Vec::new(), Vec::new());
+        (part.opened, part.former) = (Vec::new(), Vec::new());
+        let later = [former.clone(), left].concat();
+        let hold = TakeOptions {
+            former: &later,
+            ..hold
+        };
         let again = TakeOptions {
             in_force: Some(&held),
             ..hold
@@ -126,12 +143,13 @@ fn widening() -> Result<(), Failure> {
         assert_eq!(take_policy(&next, &again), part, "{note}");
         let mut rest = PolicyTaken {
             opened: part.waiting,
-            removed: Vec::new(),
+            former: Vec::new(),
             ..all
         };
         let again = TakeOptions {
             in_force: Some(&held),
-            ..open
+            hold: false,
+            ..hold
         };
         assert_eq!(take_policy(&next, &again), rest, "{note}");
         rest.opened = Vec::new();
@@ -140,6 +158,7 @@ fn widening() -> Result<(), Failure> {
             ..hold
         };
         assert_eq!(take_policy(&next, &again), rest, "{note}");
+        expect_to_last(&held)?;
     }
     Ok(())
 }
@@ -147,7 +166,7 @@ fn widening() -> Result<(), Failure> {
 #[test]
 fn changes_at_the_gateway() -> Result<(), Failure> {
     let (example, Vectors { local, .. }) = vectors()?;
-    assert_eq!(local.len(), 38);
+    assert_eq!(local.len(), 40);
     for row in local {
         let note = &row.note;
         let (set, remove) = (row.set, row.remove);
@@ -159,7 +178,7 @@ fn changes_at_the_gateway() -> Result<(), Failure> {
             document: read(&edited(&new, &row.document)?)?,
             opened: row.opened,
             waiting: row.waiting,
-            removed: Vec::new(),
+            former: Vec::new(),
             local_changes_unknown: row.local_changes_unknown,
         };
         let options = TakeOptions {
@@ -177,6 +196,7 @@ fn changes_at_the_gateway() -> Result<(), Failure> {
         };
         let again = take_policy(&next, &again);
         assert_eq!(again.document, result.document, "{note}");
+        expect_to_last(&result.document)?;
     }
     Ok(())
 }

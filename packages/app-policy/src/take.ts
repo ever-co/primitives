@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-import { isPublicRoutePath, type PublicRoute } from '@ever-co/app-route';
-import type { PolicyAccess, PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyPerson, PolicySignIn, SecondFactor } from './document.js';
+import { isPublicRoutePath, routePath, type PublicRoute } from '@ever-co/app-route';
+import type {
+  PolicyAccess, PolicyApp, PolicyDefault, PolicyDocument, PolicyGrant, PolicyGroup, PolicyPerson, PolicySignIn, SecondFactor,
+} from './document.js';
 import { defaultLifetimes, signInRules } from './policy.js';
 import { timeOf } from './time.js';
 
@@ -19,8 +21,8 @@ export interface LocalChange {
 export type WideningKind =
   /** A document gives back what a change at the gateway took. It always waits. */
   | 'person_back' | 'app_back'
-  | 'new_admin' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open'
-  | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors'
+  | 'new_admin' | 'group_claim' | 'longer_lifetime' | 'weaker_second_factor' | 'fails_open'
+  | 'route_shared' | 'wider_default' | 'public_route' | 'token_route' | 'more_methods' | 'foreign_origin' | 'frame_origin' | 'cross_origin' | 'app_cors'
   | 'source_grant' | 'app_grant' | 'admin_grant' | 'members_grant' | 'admins_may_open' | 'check_path' | 'opened_path';
 
 /** One thing that a document opens. Two of them are the same if all their fields are. */
@@ -31,9 +33,10 @@ export interface Widening {
   readonly app?: string;
   readonly environment?: string;
   readonly person?: string;
+  readonly group?: string;
   /** Which lifetime became longer. */
   readonly lifetime?: 'home' | 'app' | 'admin' | 'fresh';
-  /** The new default, path, origin, duration or second factor. */
+  /** The new default, path, origin, claim, duration or second factor, or the id and environment of the app with the same route. */
   readonly value?: string;
   /** The methods that are public now and were not before. */
   readonly methods?: readonly string[];
@@ -45,7 +48,10 @@ export interface Widening {
 export interface TakeOptions {
   /** The document that is in force: the last `document` of this function. Without it nothing is wider than before. */
   readonly inForce?: PolicyDocument;
-  /** Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not new. */
+  /**
+   * Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is compared with its
+   * last one and is not new, and the route of another app is known after that app moved away.
+   */
   readonly former?: readonly PolicyApp[];
   /** Every change made at this gateway, also those that a document has taken in. */
   readonly changes?: readonly LocalChange[];
@@ -62,8 +68,8 @@ export interface PolicyTaken {
   readonly opened: readonly Widening[];
   /** What would open more, and is not in force. */
   readonly waiting: readonly Widening[];
-  /** Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`. */
-  readonly removed: readonly PolicyApp[];
+  /** Apps that were in force and are gone or have another route now, as they were. Keep them for a while. */
+  readonly former: readonly PolicyApp[];
   /** The document names a change that this gateway did not make, so it has taken in none of them. Report that. */
   readonly localChangesUnknown: boolean;
 }
@@ -74,9 +80,17 @@ const defaults: readonly PolicyDefault[] = ['invited', 'members', 'signed-in', '
 const secondFactors: readonly SecondFactor[] = ['off', 'admins', 'everyone'];
 const appKey = (id: string, environment: string) => `${id} ${environment}`;
 const isThere = ({ state }: PolicyApp) => state !== 'removed';
+const isOpen = (app: PolicyApp) => isThere(app) && app.state !== 'off';
 
-function keyOf({ kind, canWait, app, environment, person, lifetime, value, methods, grant, change }: Widening): string {
-  return JSON.stringify([kind, canWait, app, environment, person, lifetime, value, methods, grant && [grant.subject, grant.role, grant.mailDomain, grant.until], change]);
+/** Where the route of an app leads. Hosts have no letter case, and a slash at the end changes nothing. */
+function targetOf({ route }: PolicyApp): string {
+  const [[kind, target] = []] = Object.entries(route);
+  return `${kind} ${String(target).toLowerCase().replace(/\/+$/, '')}`;
+}
+
+function keyOf({ kind, canWait, app, environment, person, group, lifetime, value, methods, grant, change }: Widening): string {
+  const fields = grant && [grant.subject, grant.role, grant.mailDomain, grant.until];
+  return JSON.stringify([kind, canWait, app, environment, person, group, lifetime, value, methods, fields, change]);
 }
 
 /** Replace each entry that waits by what it has in common with the old ones. */
@@ -160,8 +174,14 @@ function takeGrants(next: readonly PolicyGrant[], old: readonly PolicyGrant[], i
   }, commonGrant, coversGrant);
 }
 
-/** A new app is compared with one that has the default `members` and nothing else. */
-function takeApp(app: PolicyApp, old: PolicyApp | undefined, answer: (entry: Widening) => boolean): PolicyApp {
+/** Whether a path goes on to the app although it is in the old list. In another spelling it is the same path. */
+function isReopened(path: string, closedPaths: readonly string[]): boolean {
+  const found = routePath(path, 'GET', { closedPaths });
+  return !closedPaths.includes(path) && (!found.ok || found.kind === 'private');
+}
+
+/** A new app is compared with one that has the default `members` and nothing else. `shared` is another app at its route. */
+function takeApp(app: PolicyApp, old: PolicyApp | undefined, shared: string | undefined, answer: (entry: Widening) => boolean): PolicyApp {
   if (!isThere(app)) return app;
   const waits: Waits = entry =>
     answer({ ...entry, canWait: old !== undefined || entry.kind !== 'check_path', app: app.id, environment: app.environment });
@@ -173,6 +193,7 @@ function takeApp(app: PolicyApp, old: PolicyApp | undefined, answer: (entry: Wid
   const only = (kind: WideningKind, next: readonly string[], before: readonly string[] = []) =>
     next.filter(value => before.includes(value) || !waits({ kind, value }));
 
+  const isShut = shared !== undefined && waits({ kind: 'route_shared', value: shared });
   const before = old?.access.default ?? 'members';
   const { foreignOrigins, frameable, resourcePolicy, cors, adminsMayOpen } = app.access;
   if (defaults.indexOf(app.access.default) > defaults.indexOf(before) && waits({ kind: 'wider_default', value: app.access.default })) access['default'] = before;
@@ -185,10 +206,10 @@ function takeApp(app: PolicyApp, old: PolicyApp | undefined, answer: (entry: Wid
   if (old?.access.adminsMayOpen === false && adminsMayOpen !== false && waits({ kind: 'admins_may_open' })) restore('adminsMayOpen');
   const checkPaths = app.checkPaths && only('check_path', app.checkPaths, old?.checkPaths);
   const closed = app.closedPaths ?? [];
-  const reopened = [...new Set(old?.closedPaths)].filter(value => !closed.includes(value) && waits({ kind: 'opened_path', value }));
+  const reopened = [...new Set(old?.closedPaths)].filter(value => isReopened(value, closed) && waits({ kind: 'opened_path', value }));
   return {
     ...app, access: access as unknown as PolicyAccess, grants, ...(checkPaths && { checkPaths }),
-    ...(reopened.length > 0 && { closedPaths: [...closed, ...reopened] }),
+    ...(reopened.length > 0 && { closedPaths: [...closed, ...reopened] }), ...(isShut && { state: 'off' as const }),
   };
 }
 
@@ -245,6 +266,20 @@ export function takePolicy(next: PolicyDocument, options: TakeOptions = {}): Pol
   const byKey = (list: readonly PolicyApp[]) => new Map(list.map(app => [appKey(app.id, app.environment), app]));
   const [oldApps, nextApps] = [byKey(inForce?.apps.filter(isThere) ?? []), byKey(next.apps.filter(isThere))];
   const formerApps = byKey(former);
+  /** Every app that has or had a route, in the order of their names. */
+  const users = new Map<string, Set<string>>();
+  for (const app of [...former, ...oldApps.values(), ...next.apps]) {
+    const [target, key] = [targetOf(app), appKey(app.id, app.environment)];
+    // An app that is gone gives its port free.
+    if ('port' in app.route && !nextApps.has(key)) continue;
+    users.set(target, (users.get(target) ?? new Set()).add(key));
+  }
+  function sharedWith(app: PolicyApp, key: string): string | undefined {
+    const [old, target] = [oldApps.get(key), targetOf(app)];
+    if (!isOpen(app) || old && isOpen(old) && targetOf(old) === target) return undefined;
+    return [...users.get(target) ?? []].filter(other => other !== key).sort()[0];
+  }
+
   const gone = (id: string): PolicyPerson => ({ id, status: 'removed', groups: [] });
   const named = next.people.map((person): PolicyPerson => {
     const change = people.get(person.id);
@@ -257,12 +292,19 @@ export function takePolicy(next: PolicyDocument, options: TakeOptions = {}): Pol
     if (!isNew || !waits({ kind: 'new_admin', canWait: true, person: person.id })) return person;
     return { ...person, groups: person.groups.filter(group => group !== 'admins') };
   });
+  const claims = new Map(inForce?.groups.map(({ id, claim }) => [id, claim]));
+  const groups = next.groups.map((group): PolicyGroup => {
+    const { claim: value, ...rest } = group;
+    const old = claims.get(group.id);
+    if (!inForce || value === undefined || value === old || !waits({ kind: 'group_claim', canWait: true, group: group.id, value })) return group;
+    return { ...rest, ...(old !== undefined && { claim: old }) };
+  });
   const signIn = inForce ? takeSignIn(next.signIn, inForce.signIn, entry => waits({ ...entry, canWait: true })) : next.signIn;
   const document: PolicyDocument = {
     ...next,
     // Without an entry such a person could still open an app for everyone who signed in.
     people: [...named, ...[...people.keys()].map(gone)],
-    ...(signIn && { signIn }),
+    groups, ...(signIn && { signIn }),
     apps: next.apps.map((app): PolicyApp => {
       const key = appKey(app.id, app.environment);
       const change = apps.get(key);
@@ -271,9 +313,12 @@ export function takePolicy(next: PolicyDocument, options: TakeOptions = {}): Pol
         waiting.push({ kind: 'app_back', canWait: true, app: app.id, environment: app.environment, change });
       }
       const closed: PolicyApp = change === undefined || isShut ? app : { ...app, state: 'off' };
-      return inForce ? takeApp(closed, oldApps.get(key) ?? formerApps.get(key), waits) : closed;
+      return inForce ? takeApp(closed, oldApps.get(key) ?? formerApps.get(key), sharedWith(closed, key), waits) : closed;
     }),
   };
-  const removed = [...oldApps].flatMap(([key, app]) => nextApps.has(key) ? [] : [app]);
-  return { document, opened, waiting, removed, localChangesUnknown: seen !== undefined && !isKnown };
+  const moved = [...oldApps].flatMap(([key, app]) => {
+    const now = nextApps.get(key);
+    return now && targetOf(now) === targetOf(app) ? [] : [app];
+  });
+  return { document, opened, waiting, former: moved, localChangesUnknown: seen !== undefined && !isKnown };
 }

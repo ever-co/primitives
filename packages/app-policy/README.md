@@ -56,7 +56,7 @@ import { Policy, takePolicy } from '@ever-co/app-policy';
 
 const taken = takePolicy(received, {
   inForce, // `document` of the last call
-  former, // apps that earlier calls gave as `removed`
+  former, // every entry that earlier calls gave as `former`
   changes, // every change that somebody made at this gateway
   hold: true, // what opens more waits for a yes
   accepted, // entries of `waiting` that somebody said yes to
@@ -65,9 +65,10 @@ const policy = new Policy(taken.document);
 ```
 
 - `opened` is what the document opens now and `waiting` what it would open. Show both to the administrators. An entry has the kind, the place and the new value, so a yes counts for exactly what somebody saw. Keep the document as you received it and call `takePolicy` again after a yes.
-- What waits keeps only what the old and the new document both give, and the rest of the document counts at once. So a removal never waits because something else does.
+- What waits keeps only what the old and the new document both give, except that a group keeps its old claim. The rest of the document counts at once. So a removal never waits because something else does.
 - A new app has nothing to compare with. It starts with the default `members`, and everything that opens it further can wait. Its check paths do not wait (`canWait: false`), because the first release is tried through them.
-- An app that was removed and comes back is not new if you give its last entry in `former`. Otherwise two documents, one without the app and one with it, could open what one document cannot. Keep what `removed` gives for a while, such as 30 days.
+- The answer has in `former` the apps that are gone or have another route now, as they were. Keep them for a while, such as 30 days, and give all of them as `former` in later calls, the latest at the end. An app that comes back is then not new. Otherwise two documents, one without the app and one with it, could open what one document cannot.
+- An app with the route of another app, or of the same app in another environment, would show what that one shows, with its own access. That waits too (`route_shared`), and the app is `off` until then. It also counts if the other app left the route, except for a `port`, which is free again.
 - Give every change that an administrator made at the gateway in `changes`, with a number that goes up and a random id. A removed person stays removed and a closed app stays off. If the document has taken the change in and still gives the person or the app back, that waits (`person_back`, `app_back`), also without `hold`. After a yes keep the change, but without `takes`.
 - `localChangesUnknown` says that the document names a change that this gateway did not make, for example because its store came back from a copy. Then every change counts. Report it.
 

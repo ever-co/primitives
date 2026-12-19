@@ -2,14 +2,14 @@
 // Copyright 2026 Ever Co. LTD
 
 use crate::document::{
-    LifetimeName, PolicyApp, PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant, PolicyPerson,
-    PolicyRoute, PolicySignIn, PolicyState, ResourcePolicy, block,
+    AppRoute, LifetimeName, PolicyApp, PolicyCors, PolicyDefault, PolicyDocument, PolicyGrant,
+    PolicyPerson, PolicyRoute, PolicySignIn, PolicyState, ResourcePolicy, block,
 };
 use crate::policy::{SignInRules, lifetime_of};
 use crate::time::time_of;
-use ever_app_route::is_public_route_path;
+use ever_app_route::{PathKind, PathRules, is_public_route_path, route_path};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// What a change at the gateway took away.
 #[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
@@ -42,9 +42,11 @@ pub enum WideningKind {
     /// The same for an app.
     AppBack,
     NewAdmin,
+    GroupClaim,
     LongerLifetime,
     WeakerSecondFactor,
     FailsOpen,
+    RouteShared,
     WiderDefault,
     PublicRoute,
     TokenRoute,
@@ -74,9 +76,11 @@ block! {
         app: String,
         environment: String,
         person: String,
+        group: String,
         /// Which lifetime became longer.
         lifetime: LifetimeName,
-        /// The new default, path, origin, duration or second factor.
+        /// The new default, path, origin, claim, duration or second factor, or the id and environment of the
+        /// app with the same route.
         value: String,
         /// The methods that are public now and were not before.
         methods: Vec<String>,
@@ -94,6 +98,7 @@ impl Widening {
             app: None,
             environment: None,
             person: None,
+            group: None,
             lifetime: None,
             value: None,
             methods: None,
@@ -115,8 +120,9 @@ pub struct TakeOptions<'a> {
     /// The document that is in force: the last `document` of this function. Without it nothing is wider than
     /// before.
     pub in_force: Option<&'a PolicyDocument>,
-    /// Apps that are gone, as `removed` gave them. One that comes back is compared with its entry and is not
-    /// new.
+    /// Every entry that earlier calls gave as `former`, the latest at the end. An app that comes back is
+    /// compared with its last one and is not new, and the route of another app is known after that app moved
+    /// away.
     pub former: &'a [PolicyApp],
     /// Every change made at this gateway, also those that a document has taken in.
     pub changes: &'a [LocalChange],
@@ -134,8 +140,8 @@ pub struct PolicyTaken {
     pub opened: Vec<Widening>,
     /// What would open more, and is not in force.
     pub waiting: Vec<Widening>,
-    /// Apps that were in force and are gone, as they were. Keep them for a while and give them as `former`.
-    pub removed: Vec<PolicyApp>,
+    /// Apps that were in force and are gone or have another route now, as they were. Keep them for a while.
+    pub former: Vec<PolicyApp>,
     /// The document names a change that this gateway did not make, so it has taken in none of them. Report
     /// that.
     pub local_changes_unknown: bool,
@@ -371,8 +377,41 @@ const fn is_there(app: &PolicyApp) -> bool {
     !matches!(app.state, Some(PolicyState::Removed))
 }
 
-/// A new app is compared with one that has the default `members` and nothing else.
-fn take_app(app: &mut PolicyApp, old: Option<&PolicyApp>, answers: &mut Answers<'_>) {
+const fn is_open(app: &PolicyApp) -> bool {
+    !matches!(app.state, Some(PolicyState::Off | PolicyState::Removed))
+}
+
+/// Where the route of an app leads. Hosts have no letter case, and a slash at the end changes nothing.
+fn target_of(app: &PolicyApp) -> (&'static str, String) {
+    let (kind, target) = match &app.route {
+        AppRoute::Binding(target) => ("binding", target),
+        AppRoute::Inner(target) => ("inner", target),
+        AppRoute::Service(target) => ("service", target),
+        AppRoute::Port(port) => return ("port", port.to_string()),
+    };
+    let target = target.trim_end_matches('/').to_ascii_lowercase();
+    (kind, target)
+}
+
+/// Whether a path goes on to the app although it is in the old list. In another spelling it is the same path.
+fn is_reopened(path: &str, closed_paths: &[String]) -> bool {
+    let closed_paths: Vec<&str> = closed_paths.iter().map(String::as_str).collect();
+    let rules = PathRules {
+        closed_paths: &closed_paths,
+        ..PathRules::default()
+    };
+    let found = route_path(path, "GET", &rules);
+    !closed_paths.contains(&path) && !found.is_ok_and(|found| found.kind != PathKind::Private)
+}
+
+/// A new app is compared with one that has the default `members` and nothing else. `shared` is another app at
+/// its route.
+fn take_app(
+    app: &mut PolicyApp,
+    old: Option<&PolicyApp>,
+    shared: Option<String>,
+    answers: &mut Answers<'_>,
+) {
     if !is_there(app) {
         return;
     }
@@ -396,6 +435,11 @@ fn take_app(app: &mut PolicyApp, old: Option<&PolicyApp>, answers: &mut Answers<
         }
     };
 
+    if let Some(other) = shared
+        && waits(Widening::of(WideningKind::RouteShared, other))
+    {
+        app.state = Some(PolicyState::Off);
+    }
     let access = &mut app.access;
     let default = was.map_or(PolicyDefault::Members, |was| was.default);
     if access.default > default
@@ -462,14 +506,15 @@ fn take_app(app: &mut PolicyApp, old: Option<&PolicyApp>, answers: &mut Answers<
         &mut waits,
     );
     let old_paths = old.and_then(|old| old.closed_paths.as_ref());
-    for path in once(old_paths.into_iter().flatten().map(String::as_str)) {
-        let closed = app.closed_paths.as_ref();
-        if !closed.is_some_and(|closed| closed.iter().any(|one| one == path))
-            && waits(Widening::of(WideningKind::OpenedPath, path))
-        {
-            let closed = app.closed_paths.get_or_insert_default();
-            closed.push(path.to_owned());
-        }
+    let old_paths = once(old_paths.into_iter().flatten().map(String::as_str));
+    let closed = app.closed_paths.as_deref().unwrap_or_default();
+    let reopened = old_paths
+        .into_iter()
+        .filter(|path| is_reopened(path, closed))
+        .filter(|path| waits(Widening::of(WideningKind::OpenedPath, *path)));
+    let reopened: Vec<String> = reopened.map(str::to_owned).collect();
+    if !reopened.is_empty() {
+        app.closed_paths.get_or_insert_default().extend(reopened);
     }
 }
 
@@ -603,18 +648,57 @@ pub fn take_policy(next: &PolicyDocument, options: &TakeOptions<'_>) -> PolicyTa
     document.people.extend(missing.map(gone));
 
     if let Some(in_force) = in_force {
+        let claims = in_force.groups.iter();
+        let claims: HashMap<&str, Option<&String>> = claims
+            .map(|group| (group.id.as_str(), group.claim.as_ref()))
+            .collect();
+        for group in &mut document.groups {
+            let old = claims.get(group.id.as_str()).copied().flatten();
+            if let Some(claim) = &group.claim
+                && old != Some(claim)
+                && answers.waits(Widening {
+                    group: Some(group.id.clone()),
+                    ..Widening::of(WideningKind::GroupClaim, claim)
+                })
+            {
+                group.claim = old.cloned();
+            }
+        }
         let sign_in = document.sign_in.take();
         document.sign_in = take_sign_in(sign_in, in_force.sign_in.as_ref(), &mut answers);
     }
 
+    let next_apps = next.apps.iter().filter(|app| is_there(app));
+    let next_apps: HashMap<(&str, &str), &PolicyApp> =
+        next_apps.map(|app| (key_of(app), app)).collect();
     let in_force_apps = in_force.into_iter().flat_map(|old| &old.apps);
     let in_force_apps = in_force_apps.filter(|app| is_there(app));
-    let old_apps: HashMap<(&str, &str), &PolicyApp> = options
+    let by_key = in_force_apps.clone().map(|app| (key_of(app), app));
+    let by_key: HashMap<(&str, &str), &PolicyApp> = by_key.collect();
+    let former: HashMap<(&str, &str), &PolicyApp> = options
         .former
         .iter()
-        .chain(in_force_apps.clone())
         .map(|app| (key_of(app), app))
         .collect();
+    // Every app that has or had a route, in the order of their names.
+    let mut users: HashMap<_, BTreeSet<(&str, &str)>> = HashMap::new();
+    let had = options.former.iter().chain(in_force_apps.clone());
+    for app in had.chain(&next.apps) {
+        // An app that is gone gives its port free.
+        if !matches!(app.route, AppRoute::Port(_)) || next_apps.contains_key(&key_of(app)) {
+            users.entry(target_of(app)).or_default().insert(key_of(app));
+        }
+    }
+    let shared_with = |app: &PolicyApp| {
+        let target = target_of(app);
+        let old = by_key.get(&key_of(app));
+        if !is_open(app) || old.is_some_and(|old| is_open(old) && target_of(old) == target) {
+            return None;
+        }
+        let mut others = users.get(&target)?.iter();
+        let (id, environment) = others.find(|other| **other != key_of(app))?;
+        Some(format!("{id} {environment}"))
+    };
     for app in &mut document.apps {
         let taken = Taken::App {
             app: app.id.clone(),
@@ -635,17 +719,21 @@ pub fn take_policy(next: &PolicyDocument, options: &TakeOptions<'_>) -> PolicyTa
             app.state = Some(PolicyState::Off);
         }
         if in_force.is_some() {
-            let old = old_apps.get(&key_of(app));
-            take_app(app, old.copied(), &mut answers);
+            let old = by_key
+                .get(&key_of(app))
+                .or_else(|| former.get(&key_of(app)));
+            let shared = shared_with(app);
+            take_app(app, old.copied(), shared, &mut answers);
         }
     }
-    let next_apps = next.apps.iter().filter(|app| is_there(app)).map(key_of);
-    let next_apps: HashSet<(&str, &str)> = next_apps.collect();
-    let removed = in_force_apps.filter(|app| !next_apps.contains(&key_of(app)));
+    let moved = in_force_apps.filter(|app| {
+        let now = next_apps.get(&key_of(app));
+        now.is_none_or(|now| target_of(now) != target_of(app))
+    });
     PolicyTaken {
         opened: answers.opened,
         waiting: answers.waiting,
-        removed: removed.cloned().collect(),
+        former: moved.cloned().collect(),
         document,
         local_changes_unknown: seen.is_some() && !is_known,
     }
