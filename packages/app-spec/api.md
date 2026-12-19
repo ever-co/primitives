@@ -40,14 +40,19 @@ export declare function describeIssue(issue: AppIssue): string;
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
- * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets no
- * other issues.
+ * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
+ * one issue. Only the first 200 issues name a similar field.
  */
 export declare function checkDocument(document: unknown): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
 export declare function appSpecVersionOf(document: unknown): number | undefined;
+/**
+ * The environments of a document with their names, in the order of the names. A key that starts with `x-` is a note of
+ * the author. Nobody has checked it and nothing may act on it, so it is left out. Check the document first.
+ */
+export declare function environmentsOf(document: unknown): (readonly [name: string, environment: Record<string, unknown>])[];
 export type { AppIssue, AppIssueCode, AppIssueLevel, AppRule };
 ```
 
@@ -91,13 +96,18 @@ export declare function describeIssue(issue: AppIssue): string;
 export declare function compareIssues(a: AppIssue, b: AppIssue): number;
 /**
  * Check a document that a YAML or JSON parser has read. It runs nothing, reads nothing else and changes nothing.
- * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets no
- * other issues.
+ * The issues come sorted: errors first, then by place, then by code. A document that is nested too deeply gets only
+ * one issue. Only the first 200 issues name a similar field.
  */
 export declare function checkDocument(document: unknown): AppIssue[];
 /** The JSON Schema of the document, for editors and for other checks. */
 export declare const appDocumentSchema: Readonly<Record<string, unknown>>;
 /** The version that a document states. Undefined when the statement is no version. */
 export declare function appSpecVersionOf(document: unknown): number | undefined;
+/**
+ * The environments of a document with their names, in the order of the names. A key that starts with `x-` is a note of
+ * the author. Nobody has checked it and nothing may act on it, so it is left out. Check the document first.
+ */
+export declare function environmentsOf(document: unknown): (readonly [name: string, environment: Record<string, unknown>])[];
 export type { AppIssue, AppIssueCode, AppIssueLevel, AppRule };
 ```
