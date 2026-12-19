@@ -1,6 +1,6 @@
 [package]
 name = "ever-app-route"
-version = "0.2.0"
+version = "0.3.0"
 description = "Request decisions for a gateway in front of web apps"
 edition.workspace = true
 rust-version.workspace = true

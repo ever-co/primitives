@@ -57,3 +57,22 @@ A public route must itself be in normal form, without an escaped slash and witho
 [Addresses](vectors/addresses.json) come from the peer of the connection. When the peer lies in a named range, the last address of the last `X-Forwarded-For` counts instead. If that is no address, the peer counts. A header from any other peer changes nothing.
 
 An IPv4 address in its mapped form is written as IPv4. A long address is written in its short form in lower case, without a zone. A range covers one family only. A range of length zero, or any other that covers all of IPv4, is invalid and ignored. A port after the address and brackets around a long address are accepted.
+
+## Requests from other origins
+
+[Origins](vectors/origins.json) are compared as scheme, host and port, without letter case and without the standard port of the scheme. The text `null`, a list, or a value with a path, a user or an address in brackets is no origin.
+
+1. `GET`, `HEAD` and `OPTIONS`, written exactly so, need no check. Every other method and every upgrade is checked.
+2. The own origin passes.
+3. A host of another app of the same gateway, with the same scheme and port, passes only with a grant to this app. Without one the answer is `cross_app_denied`, also when its origin is listed.
+4. Any other origin passes only when it is listed. A listed value counts only as an `https` origin, and covers no host below it. Otherwise the answer is `origin_refused`.
+5. Without `Origin`, `Sec-Fetch-Site` decides: only `same-origin` and `none` pass. `same-site` never does, because other customers can stand on the same site.
+6. Without both, only a request that is decided by a bearer token passes.
+
+A change on a page of the gateway itself needs the same origin and the form token of the session.
+
+A preflight is an `OPTIONS` request with `Access-Control-Request-Method`. Steps 2 to 4 decide it. The answer is 204 with the origin, the method and the names as asked, or 403 with the code. A method or a name that is no token is refused with `origin_refused`. An app may answer preflights itself.
+
+## Protective fields
+
+[Answers](vectors/answers.json) of an app get `Cross-Origin-Resource-Policy: same-origin`, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'self'`, each only when the app did not set its own. Any policy with `frame-ancestors`, and an `X-Frame-Options` value that browsers follow, counts as its own rule for frames. A policy without that rule stays, and the added one stands beside it. The app can open itself to named `https` origins and to resource requests from other origins.

@@ -17,27 +17,6 @@ export declare function isAddressRange(text: string): boolean;
  * `X-Forwarded-For`. A header from any other peer is never believed. Null means that no address is known.
  */
 export declare function callerAddress(peer: string | null, forwardedFor: readonly string[], entry?: TrustedEntry): string | null;
-type CookieDecision = {
-  readonly ok: false;
-  readonly code: 'bad_cookie';
-} | {
-  readonly ok: true;
-  /** The session of this app, the session of the home and the running sign-in. Null when absent. */
-  readonly app: string | null;
-  readonly home: string | null;
-  readonly state: string | null;
-  /** The cookies of the app, as one header value. Null when there are none. */
-  readonly forward: string | null;
-};
-/** Plain HTTP on one computer has no `__Host-` cookies, so a local gateway uses names of its own. */
-type CookieProfile = 'web' | 'local';
-/** Separate the cookies of the gateway from those of the app. A doubled gateway cookie is refused. */
-export declare function splitCookies(headers: readonly string[], profile?: CookieProfile): CookieDecision;
-/**
- * Check one `Set-Cookie` value of an app. Null means that it must be dropped, because the name belongs to the
- * gateway. A `Domain` attribute is removed, so that the cookie stays on the host of the app.
- */
-export declare function filterSetCookie(value: string): string | null;
 type HeaderField = readonly [name: string, value: string];
 interface HeaderRules {
   /**
@@ -62,11 +41,110 @@ export declare function readAuthorization(value: string): Authorization;
  * Add the fields of the gateway afterwards.
  */
 export declare function filterRequestHeaders<Field extends HeaderField>(fields: readonly Field[], rules?: HeaderRules): Field[];
+interface AnswerRules {
+  /** `https` origins whose pages may show the app in a frame, besides its own. */
+  readonly frameable?: readonly string[];
+  readonly resourcePolicy?: 'same-origin' | 'cross-origin';
+}
+/** The fields to add to an answer on a route that is not public. What the app set itself stays as it is. */
+export declare function protectiveHeaders(fields: readonly HeaderField[], rules?: AnswerRules): HeaderField[];
+type CookieDecision = {
+  readonly ok: false;
+  readonly code: 'bad_cookie';
+} | {
+  readonly ok: true;
+  /** The session of this app, the session of the home and the running sign-in. Null when absent. */
+  readonly app: string | null;
+  readonly home: string | null;
+  readonly state: string | null;
+  /** The cookies of the app, as one header value. Null when there are none. */
+  readonly forward: string | null;
+};
+/** Plain HTTP on one computer has no `__Host-` cookies, so a local gateway uses names of its own. */
+type CookieProfile = 'web' | 'local';
+/** Separate the cookies of the gateway from those of the app. A doubled gateway cookie is refused. */
+export declare function splitCookies(headers: readonly string[], profile?: CookieProfile): CookieDecision;
+/**
+ * Check one `Set-Cookie` value of an app. Null means that it must be dropped, because the name belongs to the
+ * gateway. A `Domain` attribute is removed, so that the cookie stays on the host of the app.
+ */
+export declare function filterSetCookie(value: string): string | null;
 /**
  * Reduce a host to the form used for an exact lookup: lower case, without port and without one trailing dot.
  * Null means that the value can name no app. A bracketed address is never the host of an app.
  */
 export declare function normalizeHost(raw: string): string | null;
+interface OriginRules {
+  /** The web origin of the app, such as `https://notes.example.com`. */
+  readonly self: string;
+  /**
+   * Look up another app of the same gateway by its host. True and false tell whether it has a grant to this
+   * app. Undefined means that the host is no app.
+   */
+  readonly peer?: (host: string) => boolean | undefined;
+  /** `https` origins of other sites whose pages may call the app. */
+  readonly listed?: readonly string[];
+}
+interface OriginRequest {
+  readonly method: string;
+  /** The request asks for a WebSocket or another upgrade. */
+  readonly upgrade?: boolean;
+  /** The values as received. Null when the field is absent. */
+  readonly origin: string | null;
+  readonly fetchSite: string | null;
+  /** The gateway acts on a bearer token and not on a cookie. */
+  readonly bearer: boolean;
+}
+type OriginRefusal = 'origin_refused' | 'cross_app_denied';
+type OriginDecision = {
+  readonly ok: true;
+} | {
+  readonly ok: false;
+  readonly code: OriginRefusal;
+};
+interface PreflightRequest {
+  readonly method: string;
+  readonly origin: string | null;
+  /** `Access-Control-Request-Method` and `Access-Control-Request-Headers`. Null when absent. */
+  readonly requestMethod: string | null;
+  readonly requestHeaders: string | null;
+}
+type PreflightDecision =
+/** This is an ordinary request. */
+{
+  readonly kind: 'none';
+} |
+/** The app answers preflights itself. Forward this one without a person. */
+{
+  readonly kind: 'forward';
+} | {
+  readonly kind: 'allow';
+  readonly status: 204;
+  readonly headers: readonly HeaderField[];
+} | {
+  readonly kind: 'refuse';
+  readonly status: 403;
+  readonly code: OriginRefusal;
+};
+/**
+ * Write a web origin in the form used for comparison: lower case, without the standard port of its scheme.
+ * Null stands for anything else, also for the opaque origin `null`.
+ */
+export declare function normalizeOrigin(raw: string): string | null;
+/**
+ * Decide whether a page may send this request to the app. Apply it to every request before a session is used.
+ * Being on the same site is never a reason to pass.
+ */
+export declare function checkOrigin(request: OriginRequest, rules: OriginRules): OriginDecision;
+/**
+ * Check a request to a page of the gateway itself. A change is accepted only from a page of the same origin that
+ * sent the form token of the session.
+ */
+export declare function checkOwnPage(method: string, origin: string | null, self: string, validFormToken: boolean): OriginDecision;
+/** The fields that let an allowed origin read an answer of the gateway itself. Empty for any other origin. */
+export declare function readableBy(origin: string | null, rules: OriginRules): HeaderField[];
+/** Answer the question a browser asks before a request to another origin. It needs no session. */
+export declare function answerPreflight(request: PreflightRequest, rules: OriginRules, answeredBy?: 'gateway' | 'app'): PreflightDecision;
 type PathDecision = {
   readonly ok: true;
   readonly path: string;
@@ -115,7 +193,7 @@ type RouteDecision = {
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;
-export type { Authorization, CookieDecision, CookieProfile, HeaderField, HeaderRules, PathDecision, PathRules, PublicRoute, RouteDecision, TrustedEntry };
+export type { AnswerRules, Authorization, CookieDecision, CookieProfile, HeaderField, HeaderRules, OriginDecision, OriginRefusal, OriginRequest, OriginRules, PathDecision, PathRules, PreflightDecision, PreflightRequest, PublicRoute, RouteDecision, TrustedEntry };
 ```
 
 ## dist/index.d.ts
@@ -135,27 +213,6 @@ export declare function isAddressRange(text: string): boolean;
  * `X-Forwarded-For`. A header from any other peer is never believed. Null means that no address is known.
  */
 export declare function callerAddress(peer: string | null, forwardedFor: readonly string[], entry?: TrustedEntry): string | null;
-type CookieDecision = {
-  readonly ok: false;
-  readonly code: 'bad_cookie';
-} | {
-  readonly ok: true;
-  /** The session of this app, the session of the home and the running sign-in. Null when absent. */
-  readonly app: string | null;
-  readonly home: string | null;
-  readonly state: string | null;
-  /** The cookies of the app, as one header value. Null when there are none. */
-  readonly forward: string | null;
-};
-/** Plain HTTP on one computer has no `__Host-` cookies, so a local gateway uses names of its own. */
-type CookieProfile = 'web' | 'local';
-/** Separate the cookies of the gateway from those of the app. A doubled gateway cookie is refused. */
-export declare function splitCookies(headers: readonly string[], profile?: CookieProfile): CookieDecision;
-/**
- * Check one `Set-Cookie` value of an app. Null means that it must be dropped, because the name belongs to the
- * gateway. A `Domain` attribute is removed, so that the cookie stays on the host of the app.
- */
-export declare function filterSetCookie(value: string): string | null;
 type HeaderField = readonly [name: string, value: string];
 interface HeaderRules {
   /**
@@ -180,11 +237,110 @@ export declare function readAuthorization(value: string): Authorization;
  * Add the fields of the gateway afterwards.
  */
 export declare function filterRequestHeaders<Field extends HeaderField>(fields: readonly Field[], rules?: HeaderRules): Field[];
+interface AnswerRules {
+  /** `https` origins whose pages may show the app in a frame, besides its own. */
+  readonly frameable?: readonly string[];
+  readonly resourcePolicy?: 'same-origin' | 'cross-origin';
+}
+/** The fields to add to an answer on a route that is not public. What the app set itself stays as it is. */
+export declare function protectiveHeaders(fields: readonly HeaderField[], rules?: AnswerRules): HeaderField[];
+type CookieDecision = {
+  readonly ok: false;
+  readonly code: 'bad_cookie';
+} | {
+  readonly ok: true;
+  /** The session of this app, the session of the home and the running sign-in. Null when absent. */
+  readonly app: string | null;
+  readonly home: string | null;
+  readonly state: string | null;
+  /** The cookies of the app, as one header value. Null when there are none. */
+  readonly forward: string | null;
+};
+/** Plain HTTP on one computer has no `__Host-` cookies, so a local gateway uses names of its own. */
+type CookieProfile = 'web' | 'local';
+/** Separate the cookies of the gateway from those of the app. A doubled gateway cookie is refused. */
+export declare function splitCookies(headers: readonly string[], profile?: CookieProfile): CookieDecision;
+/**
+ * Check one `Set-Cookie` value of an app. Null means that it must be dropped, because the name belongs to the
+ * gateway. A `Domain` attribute is removed, so that the cookie stays on the host of the app.
+ */
+export declare function filterSetCookie(value: string): string | null;
 /**
  * Reduce a host to the form used for an exact lookup: lower case, without port and without one trailing dot.
  * Null means that the value can name no app. A bracketed address is never the host of an app.
  */
 export declare function normalizeHost(raw: string): string | null;
+interface OriginRules {
+  /** The web origin of the app, such as `https://notes.example.com`. */
+  readonly self: string;
+  /**
+   * Look up another app of the same gateway by its host. True and false tell whether it has a grant to this
+   * app. Undefined means that the host is no app.
+   */
+  readonly peer?: (host: string) => boolean | undefined;
+  /** `https` origins of other sites whose pages may call the app. */
+  readonly listed?: readonly string[];
+}
+interface OriginRequest {
+  readonly method: string;
+  /** The request asks for a WebSocket or another upgrade. */
+  readonly upgrade?: boolean;
+  /** The values as received. Null when the field is absent. */
+  readonly origin: string | null;
+  readonly fetchSite: string | null;
+  /** The gateway acts on a bearer token and not on a cookie. */
+  readonly bearer: boolean;
+}
+type OriginRefusal = 'origin_refused' | 'cross_app_denied';
+type OriginDecision = {
+  readonly ok: true;
+} | {
+  readonly ok: false;
+  readonly code: OriginRefusal;
+};
+interface PreflightRequest {
+  readonly method: string;
+  readonly origin: string | null;
+  /** `Access-Control-Request-Method` and `Access-Control-Request-Headers`. Null when absent. */
+  readonly requestMethod: string | null;
+  readonly requestHeaders: string | null;
+}
+type PreflightDecision =
+/** This is an ordinary request. */
+{
+  readonly kind: 'none';
+} |
+/** The app answers preflights itself. Forward this one without a person. */
+{
+  readonly kind: 'forward';
+} | {
+  readonly kind: 'allow';
+  readonly status: 204;
+  readonly headers: readonly HeaderField[];
+} | {
+  readonly kind: 'refuse';
+  readonly status: 403;
+  readonly code: OriginRefusal;
+};
+/**
+ * Write a web origin in the form used for comparison: lower case, without the standard port of its scheme.
+ * Null stands for anything else, also for the opaque origin `null`.
+ */
+export declare function normalizeOrigin(raw: string): string | null;
+/**
+ * Decide whether a page may send this request to the app. Apply it to every request before a session is used.
+ * Being on the same site is never a reason to pass.
+ */
+export declare function checkOrigin(request: OriginRequest, rules: OriginRules): OriginDecision;
+/**
+ * Check a request to a page of the gateway itself. A change is accepted only from a page of the same origin that
+ * sent the form token of the session.
+ */
+export declare function checkOwnPage(method: string, origin: string | null, self: string, validFormToken: boolean): OriginDecision;
+/** The fields that let an allowed origin read an answer of the gateway itself. Empty for any other origin. */
+export declare function readableBy(origin: string | null, rules: OriginRules): HeaderField[];
+/** Answer the question a browser asks before a request to another origin. It needs no session. */
+export declare function answerPreflight(request: PreflightRequest, rules: OriginRules, answeredBy?: 'gateway' | 'app'): PreflightDecision;
 type PathDecision = {
   readonly ok: true;
   readonly path: string;
@@ -233,5 +389,5 @@ type RouteDecision = {
 export declare function isPublicRoutePath(path: string): boolean;
 /** Decide what the path of a request is before any session or policy is read. */
 export declare function routePath(raw: string, method: string, rules?: PathRules): RouteDecision;
-export type { Authorization, CookieDecision, CookieProfile, HeaderField, HeaderRules, PathDecision, PathRules, PublicRoute, RouteDecision, TrustedEntry };
+export type { AnswerRules, Authorization, CookieDecision, CookieProfile, HeaderField, HeaderRules, OriginDecision, OriginRefusal, OriginRequest, OriginRules, PathDecision, PathRules, PreflightDecision, PreflightRequest, PublicRoute, RouteDecision, TrustedEntry };
 ```
