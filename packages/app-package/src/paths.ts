@@ -50,6 +50,8 @@ export interface PackageIssue {
 
 const spoiled = /[\0-\x1f\x7f\\<>:"|?*]|\p{Surrogate}/u;
 const device = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]) *(?:\.|$)/i;
+/** The folder of Git itself. The second one is its short name on Windows. */
+const repository = /^(?:\.git|git~1)$/i;
 
 export function issue(reason: PackageReason, path = ''): PackageIssue {
   const own = reason === 'path_too_long' || reason === 'not_ascii' || reason === 'migration_mark';
@@ -74,7 +76,7 @@ export function pathReason(path: string): PackageReason | null {
   const segments = path.split('/');
   if (segments.includes('..')) return 'path_outside';
   if (spoiled.test(path) || !isAssigned(path) || segments.some(segment => segment === '' || /[. ]$/.test(segment))) return 'path_form';
-  if (segments.some(segment => device.test(segment))) return 'path_reserved';
+  if (segments.some(segment => device.test(segment) || repository.test(segment))) return 'path_reserved';
   return splitPath(new TextEncoder().encode(path)) ? null : 'path_too_long';
 }
 

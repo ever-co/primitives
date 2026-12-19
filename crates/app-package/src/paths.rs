@@ -141,6 +141,13 @@ fn is_device(segment: &str) -> bool {
         || numbered("lpt")
 }
 
+/// Whether this is the folder of Git itself. The second name is its short one on Windows.
+fn is_repository(segment: &str) -> bool {
+    [".git", "git~1"]
+        .iter()
+        .any(|name| segment.eq_ignore_ascii_case(name))
+}
+
 /// Check one path on its own. `None` means that it may stand in a package.
 pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
     let spoiled = |c: char| c.is_ascii_control() || "\\<>:\"|?*".contains(c);
@@ -155,7 +162,10 @@ pub(crate) fn path_reason(path: &str) -> Option<PackageReason> {
             .any(|segment| segment.is_empty() || segment.ends_with(['.', ' ']))
     {
         Some(PackageReason::PathForm)
-    } else if path.split('/').any(is_device) {
+    } else if path
+        .split('/')
+        .any(|segment| is_device(segment) || is_repository(segment))
+    {
         Some(PackageReason::PathReserved)
     } else if split_path(path.as_bytes()).is_none() {
         Some(PackageReason::PathTooLong)
