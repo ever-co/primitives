@@ -287,6 +287,7 @@ impl<'a> Rules<'a> {
         }
         let stated = license.then(|license| license.text("class"));
         let class = spdx
+            .filter(|spdx| !spdx.is_empty())
             .zip(self.facts.license_class)
             .and_then(|(spdx, class)| class(spdx));
         if let (Field::Given("green"), Some(class)) = (stated, class)

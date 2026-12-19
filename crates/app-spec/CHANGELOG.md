@@ -6,6 +6,8 @@ Check where the value of a setting comes from: the references in `from` and `tem
 
 To upgrade: expect more issues for the same document. `AppParam` has the new variant `Flag`, because a `fix` can have `true` as its value. Set `matches_pattern` in `AppFacts` to have the regular expressions judged, or `None`.
 
+The crate no longer asks for the class of a licence that is an empty text. `@ever-co/app-spec` never did.
+
 Readers of version 1 so far answered some documents in another way:
 
 - The three samples of a generated value are other ones, and they start with different kinds of characters. `^[0-9]` for a value of the kind `hex` is refused now, because only some of the values pass.
