@@ -18,6 +18,7 @@
 | [@ever-co/migration-ownership](packages/migration-ownership/README.md) | 0.1.0 | Explicit migration ownership, shared table claims and applied history checks | @ever-co/errors@workspace:^, @ever-co/mutation-budget@workspace:^ |
 | [@ever-co/money](packages/money/README.md) | 0.1.2 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 | [@ever-co/mutation-budget](packages/mutation-budget/README.md) | 0.1.0 | Per-operation row budgets with atomic reservations, equal splits and plan checks | @ever-co/errors@workspace:^ |
+| [@ever-co/order-lifecycle](packages/order-lifecycle/README.md) | 0.1.0 | Guarded order status transitions and timestamp selection | @ever-co/errors@workspace:^ |
 | [@ever-co/otp](packages/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | @ever-co/errors@workspace:^ |
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |

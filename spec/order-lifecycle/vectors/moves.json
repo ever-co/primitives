@@ -1,0 +1,89 @@
+{
+  "baseline": {
+    "actor": "SYSTEM",
+    "paymentStatus": "NOT_PAID",
+    "fulfillmentStatus": "NOT_FULFILLED",
+    "hasCapture": false,
+    "hasShipped": false,
+    "isSettled": true,
+    "hasOpenApproval": false
+  },
+  "successors": {
+    "DRAFT": [
+      "DRAFT",
+      "PENDING",
+      "CANCELED"
+    ],
+    "PENDING": [
+      "CONFIRMED",
+      "REQUIRES_ACTION",
+      "CANCELED"
+    ],
+    "REQUIRES_ACTION": [
+      "PENDING",
+      "CONFIRMED",
+      "CANCELED"
+    ],
+    "CONFIRMED": [
+      "PROCESSING",
+      "REQUIRES_ACTION",
+      "COMPLETED",
+      "CANCELED"
+    ],
+    "PROCESSING": [
+      "REQUIRES_ACTION",
+      "COMPLETED",
+      "CANCELED"
+    ],
+    "COMPLETED": [
+      "ARCHIVED"
+    ],
+    "CANCELED": [
+      "ARCHIVED"
+    ],
+    "ARCHIVED": []
+  },
+  "timestamps": {
+    "PENDING": "placedAt",
+    "COMPLETED": "completedAt",
+    "CANCELED": "canceledAt"
+  },
+  "guards": [
+    ["DRAFT","PENDING",{"hasCapture":true},false],
+    ["REQUIRES_ACTION","PENDING",{"hasCapture":true},false],
+    ["PENDING","CONFIRMED",{"hasOpenApproval":true},false],
+    ["REQUIRES_ACTION","CONFIRMED",{"hasOpenApproval":true,"paymentStatus":"CAPTURED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"NOT_PAID"},true],
+    ["PENDING","CONFIRMED",{"paymentStatus":"AWAITING"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"AUTHORIZED"},true],
+    ["PENDING","CONFIRMED",{"paymentStatus":"PARTIALLY_AUTHORIZED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"PARTIALLY_CAPTURED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"CAPTURED"},true],
+    ["PENDING","CONFIRMED",{"paymentStatus":"PARTIALLY_REFUNDED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"REFUNDED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"CANCELED"},false],
+    ["PENDING","CONFIRMED",{"paymentStatus":"FAILED"},false],
+    ["CONFIRMED","COMPLETED",{"isSettled":false},false],
+    ["PROCESSING","COMPLETED",{"isSettled":false},false],
+    ["DRAFT","CANCELED",{"hasShipped":true},false],
+    ["CONFIRMED","CANCELED",{"hasShipped":true},false],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"NOT_FULFILLED"},true],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"PARTIALLY_FULFILLED"},true],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"FULFILLED"},true],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"PARTIALLY_RETURNED"},false],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"RETURNED"},false],
+    ["PROCESSING","CANCELED",{"fulfillmentStatus":"CANCELED"},true],
+    ["COMPLETED","ARCHIVED",{"actor":"STAFF"},true],
+    ["CANCELED","ARCHIVED",{"actor":"STAFF"},true],
+    ["COMPLETED","ARCHIVED",{"actor":"SYSTEM"},true],
+    ["CANCELED","ARCHIVED",{"actor":"SYSTEM"},true],
+    ["COMPLETED","ARCHIVED",{"actor":"CUSTOMER"},false],
+    ["CANCELED","ARCHIVED",{"actor":"CUSTOMER"},false],
+    ["COMPLETED","ARCHIVED",{"actor":"PROVIDER"},false],
+    ["CANCELED","ARCHIVED",{"actor":"PROVIDER"},false],
+    ["DRAFT","DRAFT",{"hasCapture":true,"hasOpenApproval":true},true],
+    ["ARCHIVED","ARCHIVED",{"actor":"STAFF"},false],
+    ["PROCESSING","CONFIRMED",{"paymentStatus":"AUTHORIZED"},false],
+    ["CONFIRMED","REQUIRES_ACTION",{"hasCapture":true,"hasShipped":true},true]
+  ]
+}
