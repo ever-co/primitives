@@ -17,7 +17,7 @@
 | [@ever-co/otp](packages/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | @ever-co/errors@workspace:^ |
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
-| [@ever-co/quantity](packages/quantity/README.md) | 0.1.0 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
+| [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
 | [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.1.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
@@ -46,7 +46,7 @@
 | [ever-otp](crates/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | ctutils@^0.4.9, data-encoding@^2.11.1, hmac@^0.13.0, sha1@^0.11.0, sha2@^0.11.3, zeroize@^1.9.2 |
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |
-| [ever-quantity](crates/quantity/README.md) | 0.1.0 | Exact base units and checked stock changes | None |
+| [ever-quantity](crates/quantity/README.md) | 0.1.1 | Exact base units and checked stock changes | None |
 | [ever-query](crates/query/README.md) | 0.1.0 | Typed query parsing, pagination, field selection and scoped resolvers | ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-recurrence](crates/recurrence/README.md) | 0.1.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
 | [ever-redaction](crates/redaction/README.md) | 0.1.0 | Local masking for JSON records, diagnostic messages and URL metadata | regex@^1.13.2, serde_json@^1, unicode-normalization@=0.1.25 |

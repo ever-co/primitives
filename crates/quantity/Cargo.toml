@@ -1,6 +1,6 @@
 [package]
 name = "ever-quantity"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact base units and checked stock changes"
 edition.workspace = true
 rust-version.workspace = true
