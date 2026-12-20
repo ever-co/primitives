@@ -80,3 +80,15 @@ test('only registered kinds, safe orders and explicit budgets are admitted', () 
     expect(ledger.missing([])).toEqual([]);
   }
 });
+
+test('a changing applied history cannot omit checks or make committed steps pending again', () => {
+  const ledger = new Ledger(claims);
+  ledger.register(descriptor(1, 'store', ['stock']));
+  ledger.register(descriptor(2, 'dispatch', ['parcel']));
+  const applied = [
+    { order: 1, product: 'store', get checksum() { applied.length = 0; return checksum; } },
+    { order: 2, product: 'other', checksum },
+  ];
+  expect(() => ledger.missing(applied)).toThrow(expect.objectContaining({ code: 'MIGRATION_LEDGER_HISTORY_MISMATCH' }));
+  expect(ledger.missing([]).map(entry => entry.order)).toEqual([1, 2]);
+});

@@ -159,15 +159,20 @@ export class Ledger {
   missing(applied: readonly Applied[]): readonly Migration[] {
     const ordered = this.#ordered();
     if (!Array.isArray(applied)) refuse('HISTORY_MISMATCH');
-    for (let i = 0; i < applied.length; i++) {
+    const length = applied.length;
+    if (!Number.isSafeInteger(length) || length < 0) refuse('HISTORY_MISMATCH');
+    for (let i = 0; i < length; i++) {
       const record = applied[i];
-      if (!record || !this.#migrations.has(record.order)) refuse('UNOWNED_MIGRATION');
+      if (!record) refuse('HISTORY_MISMATCH');
+      const { order, checksum, product } = record;
+      if (applied.length !== length) refuse('HISTORY_MISMATCH');
+      if (!this.#migrations.has(order)) refuse('UNOWNED_MIGRATION');
       const expected = ordered[i];
-      if (!expected || expected.order !== record.order) refuse('HISTORY_MISMATCH');
-      if (expected.checksum !== record.checksum) refuse('CHECKSUM_MISMATCH');
-      if (expected.product !== record.product) refuse('OWNER_MISMATCH');
+      if (!expected || expected.order !== order) refuse('HISTORY_MISMATCH');
+      if (expected.checksum !== checksum) refuse('CHECKSUM_MISMATCH');
+      if (expected.product !== product) refuse('OWNER_MISMATCH');
     }
-    return ordered.slice(applied.length);
+    return ordered.slice(length);
   }
 
   report(): string {
