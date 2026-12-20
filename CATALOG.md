@@ -7,6 +7,7 @@
 | [@ever-co/app-policy](packages/app-policy/README.md) | 0.2.1 | The signed document from which a gateway decides who may open which web app | @ever-co/app-package@workspace:^, @ever-co/app-route@workspace:^ |
 | [@ever-co/app-route](packages/app-route/README.md) | 0.5.1 | Request decisions for a gateway in front of web apps | None |
 | [@ever-co/app-spec](packages/app-spec/README.md) | 0.8.0 | Format, checks and stable issues of the document that describes a web app | @ever-co/app-route@workspace:^ |
+| [@ever-co/catalog-publication](packages/catalog-publication/README.md) | 0.1.0 | Channel publication history and product and variant visibility rules | @ever-co/errors@workspace:^ |
 | [@ever-co/concurrency](packages/concurrency/README.md) | 0.1.0 | Version preconditions and conditional write outcomes with numeric entity tags | @ever-co/errors@workspace:^ |
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
@@ -39,6 +40,7 @@
 | [ever-app-policy](crates/app-policy/README.md) | 0.2.1 | The signed document from which a gateway decides who may open which web app | ever-app-package@^0.3.1, ever-app-route@^0.5.1, serde@^1, serde_json@^1, sha2@^0.11.3 |
 | [ever-app-route](crates/app-route/README.md) | 0.5.1 | Request decisions for a gateway in front of web apps | None |
 | [ever-app-spec](crates/app-spec/README.md) | 0.8.0 | Format, checks and stable issues of the document that describes a web app | ever-app-route@^0.5.0, regex@^1.13.2, serde@^1, serde_json@^1, sha2@^0.11.3 |
+| [ever-catalog-publication](crates/catalog-publication/README.md) | 0.1.0 | Channel publication history and product and variant visibility rules | None |
 | [ever-concurrency](crates/concurrency/README.md) | 0.1.0 | Safe version checks and ordered conditional write predicates | ever-errors@^0.1.0 |
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |

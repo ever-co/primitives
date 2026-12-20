@@ -236,6 +236,12 @@ importers:
         specifier: workspace:^
         version: link:../app-route
 
+  packages/catalog-publication:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/concurrency:
     dependencies:
       '@ever-co/errors':
