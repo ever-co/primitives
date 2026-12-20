@@ -10,6 +10,33 @@ permissions:
   contents: read
 
 jobs:
+  # A version is released only when its tag matches the published package. This job compares the three
+  # sources the repository already has — the manifest at the gated revision, the release tags, and the
+  # checked-in publication records — and asks nothing of the registry, so it runs on every push.
+  #
+  # It reports without blocking. develop carries 22 units whose tag or publication is missing, and a
+  # gate that turns those into a red X on every push gets ignored rather than fixed. The step keeps its
+  # exit code as a warning annotation, and verify keeps running on its own. Delete the
+  # continue-on-error line and the job blocks the build the day the last of those 22 is resolved.
+  release-gate:
+    if: vars.CI_IN_CLUSTER == 'true' || github.repository_owner != 'ever-co' || vars.RUN_ON_ACTIONS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Release tags are one of the three sources; a shallow checkout would have none.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # The gate has to run on the Node this repository pins, not on whatever image a runner ships.
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Gate the published versions against their tags
+        continue-on-error: true
+        run: node tools/release-gate.mjs --published tools/release-registry.json --verbose
+
   verify:
     if: vars.CI_IN_CLUSTER == 'true' || github.repository_owner != 'ever-co' || vars.RUN_ON_ACTIONS == 'true'
     runs-on: ubuntu-latest
