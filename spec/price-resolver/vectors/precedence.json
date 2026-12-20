@@ -1,0 +1,386 @@
+[
+  {
+    "id": "PB01",
+    "rule": "C38",
+    "anchor": "PPS:937-947",
+    "note": "a sale that is more expensive than the default price loses to it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "SALE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "9.00" },
+          { "id": "D1", "currency": "USD", "amount": "5.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "D1",
+      "amount": "5.000000",
+      "source": "DEFAULT_PRICE",
+      "priceListId": null,
+      "originalAmount": null,
+      "eliminated": []
+    }
+  },
+  {
+    "id": "PB02",
+    "rule": "C36",
+    "anchor": "PPS:905-909",
+    "note": "an override wins outright against a cheaper sale and the default price",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO", "code": "CONTRACT", "type": "OVERRIDE" },
+          { "id": "LS", "code": "JUNE", "type": "SALE" }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO", "amount": "50.00" },
+          { "id": "S1", "currency": "USD", "priceListId": "LS", "amount": "10.00" },
+          { "id": "D1", "currency": "USD", "amount": "5.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "O1",
+      "amount": "50.000000",
+      "source": "PRICE_LIST",
+      "priceListId": "LO",
+      "originalAmount": null
+    }
+  },
+  {
+    "id": "PB03",
+    "rule": "C35",
+    "anchor": "PPS:964-968",
+    "note": "an override outranks a sale even when the sale's list has the higher priority",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO", "code": "CONTRACT", "type": "OVERRIDE", "priority": 1 },
+          { "id": "LS", "code": "JUNE", "type": "SALE", "priority": 9 }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO", "amount": "50.00" },
+          { "id": "S1", "currency": "USD", "priceListId": "LS", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "O1", "amount": "50.000000" }
+  },
+  {
+    "id": "PB04",
+    "rule": "C35",
+    "anchor": "PPS:974-976",
+    "note": "the higher priority wins before the amount is looked at",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LH", "code": "HIGH", "type": "SALE", "priority": 9 },
+          { "id": "LL", "code": "LOW", "type": "SALE", "priority": 5 }
+        ],
+        "candidates": [
+          { "id": "H1", "currency": "USD", "priceListId": "LH", "amount": "30.00" },
+          { "id": "L1", "currency": "USD", "priceListId": "LL", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "H1", "amount": "30.000000", "priceListId": "LH" }
+  },
+  {
+    "id": "PB05",
+    "rule": "C35",
+    "anchor": "PPS:974-976",
+    "note": "an unstated priority is 0, so the two lists are tied and the amount decides",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE", "priority": 0 }
+        ],
+        "candidates": [
+          { "id": "A1", "currency": "USD", "priceListId": "LA", "amount": "5.00" },
+          { "id": "B1", "currency": "USD", "priceListId": "LB", "amount": "6.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "A1", "amount": "5.000000" }
+  },
+  {
+    "id": "PB06",
+    "rule": "C35",
+    "anchor": "PPS:978-985",
+    "note": "two rows of one list: the lower resolved amount wins",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "priceListId": "L1", "amount": "12.00" },
+          { "id": "R2", "currency": "USD", "priceListId": "L1", "amount": "11.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R2", "amount": "11.000000" }
+  },
+  {
+    "id": "PB07",
+    "rule": "C39",
+    "anchor": "PPS:995-1001",
+    "note": "a derived row competes on the amount the resolver computed, not on the null it stores",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "L1",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.2",
+            "baseSource": "LIST"
+          },
+          { "id": "R2", "currency": "USD", "priceListId": "L1", "amount": "9.00" }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "8.000000", "baseAmount": "10.000000" }
+  },
+  {
+    "id": "PB08",
+    "rule": "C35",
+    "anchor": "PPS:985",
+    "note": "the identifier is the last resort, and a1 comes before b1",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          { "id": "b1", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          { "id": "a1", "currency": "USD", "priceListId": "L1", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "a1", "amount": "10.000000" }
+  },
+  {
+    "id": "PB09",
+    "rule": "C35",
+    "anchor": "PPS:985",
+    "note": "identifiers are compared as text, so 10 comes before 9",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          { "id": "9", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          { "id": "10", "currency": "USD", "priceListId": "L1", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "10", "amount": "10.000000" }
+  },
+  {
+    "id": "PB10",
+    "rule": "C35",
+    "anchor": "PPS:985",
+    "note": "the last resort is a locale comparison, not a code-unit one: a comes before Z",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          { "id": "Z", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          { "id": "a", "currency": "USD", "priceListId": "L1", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "a", "amount": "10.000000" }
+  },
+  {
+    "id": "PB11",
+    "rule": "C35",
+    "anchor": "PPS:985",
+    "note": "the identifier decides two default prices that are equal too",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "r2", "currency": "USD", "amount": "10.00" },
+          { "id": "r1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "r1", "amount": "10.000000", "source": "DEFAULT_PRICE" }
+  },
+  {
+    "id": "PB12",
+    "rule": "C35",
+    "anchor": "PPS:978-985",
+    "note": "the lower resolved amount is looked at before the identifier",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "ONE", "type": "SALE" }],
+        "candidates": [
+          { "id": "a1", "currency": "USD", "priceListId": "L1", "amount": "11.00" },
+          { "id": "b1", "currency": "USD", "priceListId": "L1", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "b1", "amount": "10.000000" }
+  },
+  {
+    "id": "PB13",
+    "rule": "C37",
+    "anchor": "PPS:910-923",
+    "note": "two override lists at one priority are a configuration error, not a tie",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO1", "code": "ALPHA", "type": "OVERRIDE", "priority": 3 },
+          { "id": "LO2", "code": "BETA", "type": "OVERRIDE", "priority": 3 }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO1", "amount": "20.00" },
+          { "id": "O2", "currency": "USD", "priceListId": "LO2", "amount": "25.00" }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_OVERRIDE_AMBIGUOUS" }
+  },
+  {
+    "id": "PB14",
+    "rule": "C37",
+    "anchor": "PPS:910-923",
+    "note": "override lists at different priorities are not a rival pair",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO1", "code": "ALPHA", "type": "OVERRIDE", "priority": 5 },
+          { "id": "LO2", "code": "BETA", "type": "OVERRIDE", "priority": 1 }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO1", "amount": "30.00" },
+          { "id": "O2", "currency": "USD", "priceListId": "LO2", "amount": "20.00" }
+        ]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "O1", "amount": "30.000000", "priceListId": "LO1" }
+  },
+  {
+    "id": "PB15",
+    "rule": "C37",
+    "anchor": "PPS:910-923",
+    "note": "two rows of one override list fall to the tie-break instead of the refusal",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "LO", "code": "CONTRACT", "type": "OVERRIDE" }],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO", "amount": "30.00" },
+          { "id": "O2", "currency": "USD", "priceListId": "LO", "amount": "20.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "O2",
+      "amount": "20.000000",
+      "originalAmount": null,
+      "eliminated": []
+    }
+  },
+  {
+    "id": "PB16",
+    "rule": "C37",
+    "anchor": "PPS:910-923",
+    "note": "a retired override list is not a rival, so the other one applies without a refusal",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LO1", "code": "PAST", "type": "OVERRIDE", "status": "INACTIVE" },
+          { "id": "LO2", "code": "NOW", "type": "OVERRIDE" }
+        ],
+        "candidates": [
+          { "id": "O1", "currency": "USD", "priceListId": "LO1", "amount": "15.00" },
+          { "id": "O2", "currency": "USD", "priceListId": "LO2", "amount": "50.00" },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "O2",
+      "amount": "50.000000",
+      "eliminated": [{ "candidateId": "O1", "code": "PRICE_LIST_NOT_ACTIVE" }]
+    }
+  },
+  {
+    "id": "PB17",
+    "rule": "C38",
+    "anchor": "PPS:937-947",
+    "note": "a sale that ties the default price wins the tie",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [
+          { "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "10.00" },
+          { "id": "D1", "currency": "USD", "amount": "10.00" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "S1",
+      "amount": "10.000000",
+      "source": "PRICE_LIST",
+      "priceListId": "L1"
+    }
+  },
+  {
+    "id": "PB18",
+    "rule": "C38",
+    "anchor": "PPS:948",
+    "note": "with no default price the sale applies whatever it costs",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "L1", "code": "JUNE", "type": "SALE" }],
+        "candidates": [{ "id": "S1", "currency": "USD", "priceListId": "L1", "amount": "40.00" }]
+      }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "S1", "amount": "40.000000", "originalAmount": null }
+  }
+]

@@ -1,0 +1,377 @@
+[
+  {
+    "id": "CH01",
+    "rule": "C31",
+    "anchor": "PPS:1263-1266",
+    "note": "five list derivations deep is the cap, and each list reads the next one's winner",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE" },
+          { "id": "LC", "code": "C", "type": "SALE" },
+          { "id": "LD", "code": "D", "type": "SALE" },
+          { "id": "LE", "code": "E", "type": "SALE" },
+          { "id": "LF", "code": "F", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LB"
+          },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "priceListId": "LB",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LC"
+          },
+          {
+            "id": "R3",
+            "currency": "USD",
+            "priceListId": "LC",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LD"
+          },
+          {
+            "id": "R4",
+            "currency": "USD",
+            "priceListId": "LD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LE"
+          },
+          {
+            "id": "R5",
+            "currency": "USD",
+            "priceListId": "LE",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LF"
+          },
+          { "id": "R6", "currency": "USD", "priceListId": "LF", "amount": "100" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "59.049000",
+      "baseAmount": "65.610000",
+      "priceListId": "LA",
+      "eliminated": [],
+      "notices": []
+    }
+  },
+  {
+    "id": "CH02",
+    "rule": "C31",
+    "anchor": "PPS:1263-1266",
+    "note": "six list derivations deep the outermost candidate has no base and is eliminated; the depth is counted per pass, so the inner rows still price themselves",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE" },
+          { "id": "LC", "code": "C", "type": "SALE" },
+          { "id": "LD", "code": "D", "type": "SALE" },
+          { "id": "LE", "code": "E", "type": "SALE" },
+          { "id": "LF", "code": "F", "type": "SALE" },
+          { "id": "LG", "code": "G", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LB"
+          },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "priceListId": "LB",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LC"
+          },
+          {
+            "id": "R3",
+            "currency": "USD",
+            "priceListId": "LC",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LD"
+          },
+          {
+            "id": "R4",
+            "currency": "USD",
+            "priceListId": "LD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LE"
+          },
+          {
+            "id": "R5",
+            "currency": "USD",
+            "priceListId": "LE",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LF"
+          },
+          {
+            "id": "R6",
+            "currency": "USD",
+            "priceListId": "LF",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LG"
+          },
+          { "id": "R7", "currency": "USD", "priceListId": "LG", "amount": "100" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R2",
+      "amount": "59.049000",
+      "baseAmount": "65.610000",
+      "priceListId": "LB",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "CH03",
+    "rule": "C32",
+    "anchor": "PPS:1267-1271",
+    "note": "two lists that derive from each other are refused, not walked forever",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LB"
+          },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "priceListId": "LB",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LA"
+          }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_BASE_CYCLE" }
+  },
+  {
+    "id": "CH04",
+    "rule": "C32",
+    "anchor": "PPS:1541-1545",
+    "note": "a list that derives from itself is the same refusal",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [{ "id": "LA", "code": "A", "type": "SALE" }],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LA"
+          }
+        ]
+      }
+    },
+    "expect": { "throws": "PRICE_BASE_CYCLE" }
+  },
+  {
+    "id": "CH05",
+    "rule": "C26",
+    "anchor": "PPS:1093-1101",
+    "note": "a base list that states nothing for this subject eliminates the deriving row",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LX", "code": "EMPTY", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LX"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [{ "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }]
+    }
+  },
+  {
+    "id": "CH06",
+    "rule": "C33",
+    "anchor": "PPS:1330-1336",
+    "note": "the reason a base list could not price the subject is reported once, for the row that asked",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LB"
+          },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "priceListId": "LB",
+            "amount": "50",
+            "endsAt": "2026-06-15T12:00:00.000Z"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [
+        { "candidateId": "R2", "code": "PRICE_OUT_OF_WINDOW" },
+        { "candidateId": "R1", "code": "PRICE_BASE_UNRESOLVED" }
+      ]
+    }
+  },
+  {
+    "id": "CH07",
+    "rule": "C16",
+    "anchor": "PPS:886-891",
+    "note": "the dry run of a derived list cannot read its base list, so it resolves to nothing",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "priceListId": "LB",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE", "status": "DRAFT" },
+          { "id": "LC", "code": "C", "type": "SALE" }
+        ],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "priceListId": "LA", "amount": "20" },
+          {
+            "id": "R2",
+            "currency": "USD",
+            "priceListId": "LB",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LC"
+          },
+          { "id": "R3", "currency": "USD", "priceListId": "LC", "amount": "50" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "NO_PRICE",
+      "currency": "USD",
+      "eliminated": [
+        { "candidateId": "R1", "code": "PRICE_NOT_IN_REQUESTED_LIST" },
+        { "candidateId": "R3", "code": "PRICE_NOT_IN_REQUESTED_LIST" },
+        { "candidateId": "R2", "code": "PRICE_BASE_UNRESOLVED" }
+      ]
+    }
+  },
+  {
+    "id": "CH08",
+    "rule": "C30",
+    "anchor": "PPS:1304-1348",
+    "note": "a base list is read through its own winner, which is the lower resolved amount of that list",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [
+          { "id": "LA", "code": "A", "type": "SALE" },
+          { "id": "LB", "code": "B", "type": "SALE" }
+        ],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "priceListId": "LA",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1",
+            "baseSource": "PRICE_LIST",
+            "basePriceListId": "LB"
+          },
+          { "id": "R2", "currency": "USD", "priceListId": "LB", "amount": "80" },
+          { "id": "R3", "currency": "USD", "priceListId": "LB", "amount": "70" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "63.000000",
+      "baseAmount": "70.000000",
+      "eliminated": []
+    }
+  }
+]

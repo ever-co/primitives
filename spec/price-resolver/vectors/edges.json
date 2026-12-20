@@ -1,0 +1,309 @@
+[
+  {
+    "id": "EX01",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "one nanosecond before the open end is inside",
+    "input": {
+      "call": "windowContains",
+      "args": [
+        null,
+        "2026-06-15T12:00:00.000000002Z",
+        "2026-06-15T12:00:00.000000001Z"
+      ]
+    },
+    "expect": {
+      "result": true
+    }
+  },
+  {
+    "id": "EX02",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "one nanosecond before the inclusive start is outside",
+    "input": {
+      "call": "windowContains",
+      "args": [
+        "2026-06-15T12:00:00.000000002Z",
+        null,
+        "2026-06-15T12:00:00.000000001Z"
+      ]
+    },
+    "expect": {
+      "result": false
+    }
+  },
+  {
+    "id": "EX03",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "the same endpoint with a different offset is excluded",
+    "input": {
+      "call": "windowContains",
+      "args": [
+        "2026-06-15T12:00:00.000000001Z",
+        "2026-06-15T14:00:00.000000002+02:00",
+        "2026-06-15T12:00:00.000000002Z"
+      ]
+    },
+    "expect": {
+      "result": false
+    }
+  },
+  {
+    "id": "EX04",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "a window can end just before the Unix epoch",
+    "input": {
+      "call": "windowContains",
+      "args": [
+        null,
+        "1969-12-31T23:59:59.999999999Z",
+        "1969-12-31T23:59:59.999999998Z"
+      ]
+    },
+    "expect": {
+      "result": true
+    }
+  },
+  {
+    "id": "EX05",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "one nanosecond of overlap is sufficient",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        null,
+        "2026-06-15T14:00:00.000000002+02:00",
+        "2026-06-15T12:00:00.000000001Z",
+        "2026-06-15T12:00:00.000000003Z"
+      ]
+    },
+    "expect": {
+      "result": true
+    }
+  },
+  {
+    "id": "EX06",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "an empty half-open interval never overlaps an unbounded interval",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        "2026-06-15T12:00:00.000000002Z",
+        "2026-06-15T14:00:00.000000002+02:00",
+        null,
+        null
+      ]
+    },
+    "expect": {
+      "result": false
+    }
+  },
+  {
+    "id": "EX07",
+    "rule": "C17",
+    "anchor": "PPS:1678-1699",
+    "note": "a reversed right-hand window contains no instant",
+    "input": {
+      "call": "periodsOverlap",
+      "args": [
+        null,
+        null,
+        "2026-06-15T12:00:00.000000003Z",
+        "2026-06-15T12:00:00.000000001Z"
+      ]
+    },
+    "expect": {
+      "result": false
+    }
+  },
+  {
+    "id": "EX08",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "a reversed band contains no quantity",
+    "input": {
+      "call": "tierOverlaps",
+      "args": [
+        "2",
+        "1",
+        null,
+        null
+      ]
+    },
+    "expect": {
+      "result": false
+    }
+  },
+  {
+    "id": "EX09",
+    "rule": "C11",
+    "anchor": "PPS:1748-1767",
+    "note": "a singleton band shares its closed endpoint",
+    "input": {
+      "call": "tierOverlaps",
+      "args": [
+        "1",
+        "2",
+        "2",
+        "2"
+      ]
+    },
+    "expect": {
+      "result": true
+    }
+  },
+  {
+    "id": "EX10",
+    "rule": "C10",
+    "anchor": "PPS:1985-1997",
+    "note": "a row is still active immediately before it expires",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000000001Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R",
+            "currency": "USD",
+            "amount": "7",
+            "endsAt": "2026-06-15T12:00:00.000000002Z"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R",
+      "amount": "7.000000"
+    }
+  },
+  {
+    "id": "EX11",
+    "rule": "C17",
+    "anchor": "PPS:893-896",
+    "note": "the request keeps its fraction when canonicalized across time zones",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T14:00:00.000000002+02:00",
+        "lists": [
+          {
+            "id": "L",
+            "type": "SALE",
+            "startsAt": "2026-06-15T12:00:00.000000002Z",
+            "endsAt": "2026-06-15T12:00:00.000000003Z"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "R",
+            "currency": "USD",
+            "amount": "7",
+            "priceListId": "L"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R",
+      "amount": "7.000000"
+    }
+  },
+  {
+    "id": "EX12",
+    "rule": "C35",
+    "anchor": "PPS:954-986",
+    "note": "canonically equivalent identifiers have a stable final order",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "\u00e9",
+            "currency": "USD",
+            "amount": "7"
+          },
+          {
+            "id": "e\u0301",
+            "currency": "USD",
+            "amount": "7"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "e\u0301",
+      "amount": "7.000000"
+    }
+  },
+  {
+    "id": "EX13",
+    "rule": "C35",
+    "anchor": "PPS:954-986",
+    "note": "reversing the input keeps the same winning identifier",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "e\u0301",
+            "currency": "USD",
+            "amount": "7"
+          },
+          {
+            "id": "\u00e9",
+            "currency": "USD",
+            "amount": "7"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "e\u0301",
+      "amount": "7.000000"
+    }
+  },
+  {
+    "id": "EX14",
+    "rule": "C35",
+    "anchor": "PPS:954-986",
+    "note": "the identifier order is independent of the host locale",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "z",
+            "currency": "USD",
+            "amount": "7"
+          },
+          {
+            "id": "\u00e4",
+            "currency": "USD",
+            "amount": "7"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "\u00e4",
+      "amount": "7.000000"
+    }
+  }
+]

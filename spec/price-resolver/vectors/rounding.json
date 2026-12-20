@@ -1,0 +1,377 @@
+[
+  {
+    "id": "RD01",
+    "rule": "C28",
+    "anchor": "PPS:1469-1472",
+    "note": "a price ending of zero is refused: a price rounded to zero has no amount",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "0",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_ROUND_TO_INVALID" }
+  },
+  {
+    "id": "RD02",
+    "rule": "C28",
+    "anchor": "PPS:1469-1472",
+    "note": "a negative price ending is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "-0.05",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_ROUND_TO_INVALID" }
+  },
+  {
+    "id": "RD03",
+    "rule": "C28",
+    "anchor": "PPS:1469-1472",
+    "note": "a price ending that is not a decimal is refused",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "nickel",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "RD04",
+    "rule": "C5",
+    "anchor": "PPS:2175-2187",
+    "note": "a price ending finer than a money column is refused, not applied as an invisible finer price",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "0.0000001",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "RD05",
+    "rule": "C27",
+    "anchor": "PPS:1191-1193",
+    "note": "the ending is applied to the derived amount: 8.40 to a 0.50 step is 8.50",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "0.50",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "8.500000",
+      "baseAmount": "10.000000",
+      "computation": {
+        "computeMode": "PERCENT_OFF",
+        "percent": "0.16",
+        "baseSource": "LIST",
+        "basePriceListId": null,
+        "roundTo": "0.50"
+      }
+    }
+  },
+  {
+    "id": "RD06",
+    "rule": "C27",
+    "anchor": "PPS:1191-1193",
+    "note": "a whole-unit ending quantises to the nearest multiple of it",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.16",
+            "roundTo": "3",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "9.000000" }
+  },
+  {
+    "id": "RD07",
+    "rule": "C27",
+    "anchor": "PPS:1186-1190",
+    "note": "with no ending the derived amount crosses the storage scale half-up",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.333333",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10.5", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "7.000004", "baseAmount": "10.500000" }
+  },
+  {
+    "id": "RD08",
+    "rule": "C45",
+    "anchor": "PPS:1191-1193",
+    "note": "an amount already on the step is left exactly where it is",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.17",
+            "roundTo": "0.05",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "8.300000" }
+  },
+  {
+    "id": "RD09",
+    "rule": "C27",
+    "anchor": "PPS:1191-1193",
+    "note": "a derived amount below half the step quantises to zero, which is a price and not a refusal",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0",
+            "roundTo": "5",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "1", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "0.000000" }
+  },
+  {
+    "id": "RD10",
+    "rule": "C45",
+    "anchor": "PPS:1191-1193",
+    "note": "a zero-decimal currency quantises to its own step",
+    "input": {
+      "request": {
+        "currency": "JPY",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "JPY",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0",
+            "roundTo": "10",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "1234", "currency": "JPY" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "currency": "JPY", "amount": "1230.000000" }
+  },
+  {
+    "id": "RD11",
+    "rule": "C27",
+    "anchor": "PPS:1191-1193",
+    "note": "a derived amount exactly between two steps goes away from zero",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.25",
+            "roundTo": "0.5",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "11", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "8.500000" }
+  },
+  {
+    "id": "RD12",
+    "rule": "C5",
+    "anchor": "PPS:2175-2187",
+    "note": "a stored amount with a seventh decimal is refused, never rounded by the resolver",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.0000000" }]
+      }
+    },
+    "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "RD13",
+    "rule": "C45",
+    "anchor": "PPS:1191-1193",
+    "note": "a step finer than the currency's decimals is honoured, and the amount stays at the storage scale",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "computeMode": "PERCENT_OFF",
+            "percent": "0.1575",
+            "roundTo": "0.005",
+            "baseSource": "LIST"
+          }
+        ]
+      },
+      "bases": { "R1": { "amount": "10", "currency": "USD" } }
+    },
+    "expect": { "kind": "RESOLVED", "priceId": "R1", "amount": "8.425000" }
+  },
+  {
+    "id": "RD14",
+    "rule": "C21",
+    "anchor": "PPS:1075-1090",
+    "note": "a stated amount is carried at the storage scale and its computation says plain amount",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [{ "id": "R1", "currency": "USD", "amount": "10.123456" }]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.123456",
+      "baseAmount": null,
+      "computation": {
+        "computeMode": "AMOUNT",
+        "percent": null,
+        "baseSource": null,
+        "basePriceListId": null,
+        "roundTo": null
+      }
+    }
+  },
+  {
+    "id": "RD15",
+    "rule": "C34",
+    "anchor": "PPS:1483-1489",
+    "note": "a row that states an amount and a share competes on the amount and is reported",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          { "id": "R1", "currency": "USD", "amount": "10.00", "percent": "0.25", "baseSource": "LIST" }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "10.000000",
+      "notices": [{ "candidateId": "R1", "code": "PRICE_COMPUTE_MODE_FIELDS" }]
+    }
+  }
+]
