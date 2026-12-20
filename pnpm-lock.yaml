@@ -271,6 +271,15 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/migration-ownership:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/mutation-budget':
+        specifier: workspace:^
+        version: link:../mutation-budget
+
   packages/money:
     dependencies:
       '@ever-co/errors':
