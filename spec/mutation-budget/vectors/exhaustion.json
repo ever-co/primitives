@@ -1,0 +1,93 @@
+[
+  {
+    "id": "a refused grant reports the rows it asked for",
+    "total": 10,
+    "spend": 7,
+    "step": ["allocate", 5],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 5, "remaining": 3, "total": 10, "allocated": 7, "shortfall": 2 }
+    },
+    "allocatedAfter": 7
+  },
+  {
+    "id": "a refused split reports the callers it could not each give a row",
+    "total": 2,
+    "spend": 0,
+    "step": ["split", 3],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 3, "remaining": 2, "total": 2, "allocated": 0, "shortfall": 1 }
+    },
+    "allocatedAfter": 0
+  },
+  {
+    "id": "a refused split of sixteen parts reports sixteen callers",
+    "total": 2,
+    "spend": 0,
+    "step": ["split", 16],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 16, "remaining": 2, "total": 2, "allocated": 0, "shortfall": 14 }
+    },
+    "allocatedAfter": 0
+  },
+  {
+    "id": "a refused split after consumption reports what one more caller needs",
+    "total": 20,
+    "spend": 18,
+    "step": ["split", 5],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 5, "remaining": 2, "total": 20, "allocated": 18, "shortfall": 3 }
+    },
+    "allocatedAfter": 18
+  },
+  {
+    "id": "a refused split of an empty budget reports the parts, not one row",
+    "total": 5,
+    "spend": 5,
+    "step": ["split", 3],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 3, "remaining": 0, "total": 5, "allocated": 5, "shortfall": 3 }
+    },
+    "allocatedAfter": 5
+  },
+  {
+    "id": "one free row cannot serve two callers",
+    "total": 1,
+    "spend": 0,
+    "step": ["split", 2],
+    "refusal": {
+      "code": "EXHAUSTED",
+      "details": { "requested": 2, "remaining": 1, "total": 1, "allocated": 0, "shortfall": 1 }
+    },
+    "allocatedAfter": 0
+  },
+  {
+    "id": "a split that just fits reports no refusal",
+    "total": 2,
+    "spend": 0,
+    "step": ["split", 2],
+    "refusal": null,
+    "grants": [[0, 1, 1], [1, 1, 2]],
+    "allocatedAfter": 2
+  },
+  {
+    "id": "an oversized grant is a shape error with no shortfall",
+    "total": 10,
+    "spend": 0,
+    "step": ["allocate", 1000001],
+    "refusal": { "code": "GRANT_INVALID", "details": {} },
+    "allocatedAfter": 0
+  },
+  {
+    "id": "an unsupported part count is a shape error checked before capacity",
+    "total": 1,
+    "spend": 0,
+    "step": ["split", 17],
+    "refusal": { "code": "PARTS_INVALID", "details": {} },
+    "allocatedAfter": 0
+  }
+]
