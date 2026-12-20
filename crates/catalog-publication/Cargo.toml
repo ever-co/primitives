@@ -1,0 +1,15 @@
+[package]
+name = "ever-catalog-publication"
+version = "0.1.0"
+description = "Channel publication history and product and variant visibility rules"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
