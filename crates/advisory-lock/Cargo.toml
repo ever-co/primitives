@@ -1,0 +1,20 @@
+[package]
+name = "ever-advisory-lock"
+version = "0.1.0"
+description = "Advisory-lock key derivation and key-space registry for one shared PostgreSQL database"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-concurrency = { path = "../concurrency", version = "0.1.0" }
+ever-errors = { path = "../errors", version = "0.1.0" }
+serde_json.workspace = true
+
+[dev-dependencies]
+ever-idempotency = { path = "../idempotency", version = "0.1.0" }

@@ -1,0 +1,20 @@
+[package]
+name = "ever-lease"
+version = "0.1.0"
+description = "Worker leases with fencing tokens a holder can prove are still valid"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-advisory-lock = { path = "../advisory-lock", version = "0.1.0" }
+ever-errors = { path = "../errors", version = "0.1.0" }
+ever-schedule = { path = "../schedule", version = "0.1.0" }
+
+[dev-dependencies]
+ever-concurrency = { path = "../concurrency", version = "0.1.0" }
