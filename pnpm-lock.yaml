@@ -265,6 +265,8 @@ importers:
         specifier: workspace:^
         version: link:../rules
 
+  packages/geo-distance: {}
+
   packages/idempotency:
     dependencies:
       '@ever-co/errors':

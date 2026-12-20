@@ -12,6 +12,7 @@
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
 | [@ever-co/formula](packages/formula/README.md) | 0.1.0 | Typed formulas with exact decimals, bounded evaluation and extensible functions | @ever-co/regex-safety@workspace:^, @ever-co/rules@workspace:^ |
+| [@ever-co/geo-distance](packages/geo-distance/README.md) | 0.1.0 | Validated geographic points, spherical distances and inclusive radius checks in millimetres | None |
 | [@ever-co/idempotency](packages/idempotency/README.md) | 0.1.0 | Retry plans, request fingerprints and bounded response snapshots | @ever-co/errors@workspace:^ |
 | [@ever-co/ids](packages/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | @ever-co/errors@workspace:^ |
 | [@ever-co/migration-ownership](packages/migration-ownership/README.md) | 0.1.0 | Explicit migration ownership, shared table claims and applied history checks | @ever-co/errors@workspace:^, @ever-co/mutation-budget@workspace:^ |
@@ -45,6 +46,7 @@
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |
 | [ever-formula](crates/formula/README.md) | 0.1.0 | Typed expressions, exact arithmetic and deterministic form conditions | ever-money@^0.1.2, ever-rules@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
+| [ever-geo-distance](crates/geo-distance/README.md) | 0.1.0 | Validated geographic points, spherical distances and inclusive radius checks in millimetres | serde@^1 |
 | [ever-idempotency](crates/idempotency/README.md) | 0.1.0 | Retry decisions, canonical request fingerprints and bounded response snapshots | ryu-js@^1.0.4, serde_json@^1, sha2@^0.11.3, time@^0.3.55, url@^2.5.9 |
 | [ever-ids](crates/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | None |
 | [ever-migration-ownership](crates/migration-ownership/README.md) | 0.1.0 | Migration and table ownership derived from release descriptors | ever-errors@^0.1.0, ever-mutation-budget@^0.1.0 |

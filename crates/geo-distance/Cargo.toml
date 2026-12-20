@@ -1,0 +1,18 @@
+[package]
+name = "ever-geo-distance"
+version = "0.1.0"
+description = "Validated geographic points, spherical distances and inclusive radius checks in millimetres"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip"] }
