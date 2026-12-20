@@ -15,7 +15,9 @@
     "reports": "node tools/catalog.mjs --write",
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && node tools/catalog.mjs && node tools/smoke.mjs && node tools/slug-parity.mjs",
     "affected": "nx affected -t typecheck build",
-    "release:private": "node tools/release.mjs"
+    "release:private": "node tools/release.mjs",
+    "release:gate": "node tools/release-gate.mjs --published tools/release-registry.json",
+    "release:check": "node tools/release-check.mjs"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "8.76.0",
