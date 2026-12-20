@@ -23,6 +23,7 @@
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
 | [@ever-co/price-resolver](packages/price-resolver/README.md) | 0.1.0 | Price candidate eligibility, derivation, tie-break and resolution reporting | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
+| [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
 | [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.1.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |

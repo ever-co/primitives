@@ -1,0 +1,429 @@
+{
+  "cases": [
+    {
+      "name": "sixteen days left in a thirty-one day cycle",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "expected": {
+        "share": "0.516129032258",
+        "credit": "61.940000",
+        "charge": "154.840000",
+        "net": "92.900000"
+      }
+    },
+    {
+      "name": "exact start",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 2678400000
+      },
+      "expected": {
+        "share": "1.000000000000",
+        "credit": "120.000000",
+        "charge": "300.000000",
+        "net": "180.000000"
+      }
+    },
+    {
+      "name": "before start",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 9007199254740991
+      },
+      "expected": {
+        "share": "1.000000000000",
+        "credit": "120.000000",
+        "charge": "300.000000",
+        "net": "180.000000"
+      }
+    },
+    {
+      "name": "exact end",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 0
+      },
+      "expected": {
+        "share": "0.000000000000",
+        "credit": "0.000000",
+        "charge": "0.000000",
+        "net": "0.000000"
+      }
+    },
+    {
+      "name": "after end",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": -34
+      },
+      "expected": {
+        "share": "0.000000000000",
+        "credit": "0.000000",
+        "charge": "0.000000",
+        "net": "0.000000"
+      }
+    },
+    {
+      "name": "round the two sides before netting",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "0.01",
+        "next": "0.02",
+        "periodMs": 2,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.500000000000",
+        "credit": "0.010000",
+        "charge": "0.010000",
+        "net": "0.000000"
+      }
+    },
+    {
+      "name": "third carried to working precision",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "0.015",
+        "next": "0.045",
+        "periodMs": 3,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.333333333333",
+        "credit": "0.010000",
+        "charge": "0.020000",
+        "net": "0.010000"
+      }
+    },
+    {
+      "name": "zero-place downgrade",
+      "input": {
+        "currency": "JPY",
+        "decimals": 0,
+        "previous": "9",
+        "next": "3",
+        "periodMs": 2,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.500000000000",
+        "credit": "5.000000",
+        "charge": "2.000000",
+        "net": "-3.000000"
+      }
+    },
+    {
+      "name": "three-place signed tie",
+      "input": {
+        "currency": "KWD",
+        "decimals": 3,
+        "previous": "-1.001",
+        "next": "0.003",
+        "periodMs": 2,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.500000000000",
+        "credit": "-0.501000",
+        "charge": "0.002000",
+        "net": "0.503000"
+      }
+    },
+    {
+      "name": "six-place precision",
+      "input": {
+        "currency": "EUR",
+        "decimals": 6,
+        "previous": "0.000001",
+        "next": "0.000003",
+        "periodMs": 2,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.500000000000",
+        "credit": "0.000001",
+        "charge": "0.000002",
+        "net": "0.000001"
+      }
+    },
+    {
+      "name": "large exact decimal and long span",
+      "input": {
+        "currency": "EUR",
+        "decimals": 6,
+        "previous": "90071992547409.123456",
+        "next": "123.123456789012",
+        "periodMs": 9007199254740991,
+        "remainingMs": 4503599627370496
+      },
+      "expected": {
+        "share": "0.500000000000",
+        "credit": "45035996273704.561728",
+        "charge": "61.561728",
+        "net": "-45035996273643.000000"
+      }
+    },
+    {
+      "name": "tiny unused share",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 9007199254740991,
+        "remainingMs": 1
+      },
+      "expected": {
+        "share": "0.000000000000",
+        "credit": "0.000000",
+        "charge": "0.000000",
+        "net": "0.000000"
+      }
+    },
+    {
+      "name": "truncated recurring share",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "99999999999999",
+        "next": "00001.5",
+        "periodMs": 3,
+        "remainingMs": 2
+      },
+      "expected": {
+        "share": "0.666666666666",
+        "credit": "66666666666599.330000",
+        "charge": "1.000000",
+        "net": "-66666666666598.330000"
+      }
+    },
+    {
+      "name": "no change",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120",
+        "next": "120",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "expected": {
+        "share": "0.516129032258",
+        "credit": "61.940000",
+        "charge": "61.940000",
+        "net": "0.000000"
+      }
+    },
+    {
+      "name": "signed zero",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "-0.00",
+        "next": "0",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "expected": {
+        "share": "0.516129032258",
+        "credit": "0.000000",
+        "charge": "0.000000",
+        "net": "0.000000"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "name": "empty period",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 0,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "negative period",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": -1,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "unsafe period",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 9007199254740992,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "unsafe remaining span",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": -9007199254740992
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "invalid scale",
+      "input": {
+        "currency": "EUR",
+        "decimals": 7,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "lowercase code",
+      "input": {
+        "currency": "eur",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "reserved separator",
+      "input": {
+        "currency": "EU_",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "untrimmed",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": " 2",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "too many digits",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "100000000000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "too many places",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "1.0123456789012",
+        "next": "300.000000",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "exponent",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "1e2",
+        "periodMs": 2678400000,
+        "remainingMs": 1382400000
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "malformed charge even at end",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "120.000000",
+        "next": "",
+        "periodMs": 2678400000,
+        "remainingMs": 0
+      },
+      "code": "PRORATION_INVALID_INPUT"
+    },
+    {
+      "name": "carry outside amount width",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "99999999999999.995",
+        "next": "300.000000",
+        "periodMs": 1,
+        "remainingMs": 1382400000
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "difference outside amount width",
+      "input": {
+        "currency": "EUR",
+        "decimals": 2,
+        "previous": "-99999999999999",
+        "next": "1",
+        "periodMs": 1,
+        "remainingMs": 1382400000
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    }
+  ]
+}
