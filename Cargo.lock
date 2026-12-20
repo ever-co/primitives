@@ -374,6 +374,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-order-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-otp"
 version = "0.1.0"
 dependencies = [
