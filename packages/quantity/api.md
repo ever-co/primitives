@@ -29,9 +29,29 @@ an in-range input is always in range and `negate(negate(value))` is `value`. */
 export declare function negate(value: number): number;
 /** Scale a unit count by the exact ratio `numerator / denominator`, answering only when the division is exact. A ratio that leaves a remainder is a result the given precision cannot state, so it is refused with `INVALID_QUANTITY` rather than rounded, and the rounding stays with the caller. The product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which a `number` cannot hold exactly and a `BigInt` can, so the ratio is measured on `BigInt` and the published count is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
 export declare function multiplyRatio(value: number, numerator: number, denominator: number): number;
-/** Split a unit count into `parts` lots: the quotient to every lot, the remainder carried by the leading lots in list order. The answer is exactly `parts` counts, their sum is `total`, and no two lots differ by more than one unit. `parts` above `total` is an answer with empty lots, not a refusal; zero parts is `INVALID_QUANTITY`. */
-export declare function divideUnits(total: number, parts: number): number[];
-/** Share a unit count across one lot per weight, in proportion to the weights and exactly: every lot gets the floor of its share, and the leftover units - always fewer than the number of lots - go to the lots with the largest remainders, ranked remainder first, then the larger weight, then the earlier lot - the same ranking the money kit publishes for `Money.allocate`. The answer sums to `total` and no lot differs from its exact share by a whole unit. An empty list, an all-zero list of weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`; a weight of zero is a lot that gets nothing and never borrows a unit. */
+/**
+ * Share a unit count across one lot per weight, in proportion to the weights and exactly. The rule is stated in
+ * `spec/quantity/README.md` and carried by the `allocate` rows of `spec/quantity/vectors/examples.json`, which both
+ * twins run:
+ *
+ * - the count is shared at its magnitude: every lot gets `|total| * weight / weightTotal` truncated down, so no lot
+ *   is rounded up past the share its own weight buys;
+ * - the leftover units - always fewer than the number of lots - go one each to the lots with the largest
+ *   remainders, ranked remainder first, then the larger weight, then the earlier lot: the ranking the money kit
+ *   publishes for `Money.allocate`;
+ * - a zero total answers zero in every lot, and a weight of zero is a lot that gets nothing and never borrows a
+ *   unit;
+ * - a negative total is shared as its magnitude and every lot comes back negative, so `allocate(-total, weights)`
+ *   is `allocate(total, weights)` negated lot for lot - the money kit's own reading, which is why a reversal lands
+ *   its rounding on the same lots the positive split does;
+ * - a weight total larger than the count being shared is an answer, not a refusal: each lot gets its own floor and
+ *   the leftover is still ranked by remainder, so `allocate(2, [10, 20])` is `[1, 1]`;
+ * - an empty weight list, an all-zero weight list, a negative weight, a count outside `-MAX_UNITS` through
+ *   `MAX_UNITS` or a weight total above `MAX_UNITS` is `INVALID_QUANTITY`.
+ *
+ * The answer always sums to `total`, and no lot differs from the floor of its exact signed share by more than one
+ * unit. The exact split into `parts` equal lots is one weight per lot: `allocate(total, Array.from({ length: parts }, () => 1))`.
+ */
 export declare function allocate(total: number, weights: readonly number[]): number[];
 export interface StockBalance {
   readonly onHand: number;
@@ -79,9 +99,29 @@ an in-range input is always in range and `negate(negate(value))` is `value`. */
 export declare function negate(value: number): number;
 /** Scale a unit count by the exact ratio `numerator / denominator`, answering only when the division is exact. A ratio that leaves a remainder is a result the given precision cannot state, so it is refused with `INVALID_QUANTITY` rather than rounded, and the rounding stays with the caller. The product reaches `(2^53 - 1)^2 = 81129638414606663680000205281`, which a `number` cannot hold exactly and a `BigInt` can, so the ratio is measured on `BigInt` and the published count is refused unless it is inside `-MAX_UNITS` through `MAX_UNITS`. */
 export declare function multiplyRatio(value: number, numerator: number, denominator: number): number;
-/** Split a unit count into `parts` lots: the quotient to every lot, the remainder carried by the leading lots in list order. The answer is exactly `parts` counts, their sum is `total`, and no two lots differ by more than one unit. `parts` above `total` is an answer with empty lots, not a refusal; zero parts is `INVALID_QUANTITY`. */
-export declare function divideUnits(total: number, parts: number): number[];
-/** Share a unit count across one lot per weight, in proportion to the weights and exactly: every lot gets the floor of its share, and the leftover units - always fewer than the number of lots - go to the lots with the largest remainders, ranked remainder first, then the larger weight, then the earlier lot - the same ranking the money kit publishes for `Money.allocate`. The answer sums to `total` and no lot differs from its exact share by a whole unit. An empty list, an all-zero list of weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`; a weight of zero is a lot that gets nothing and never borrows a unit. */
+/**
+ * Share a unit count across one lot per weight, in proportion to the weights and exactly. The rule is stated in
+ * `spec/quantity/README.md` and carried by the `allocate` rows of `spec/quantity/vectors/examples.json`, which both
+ * twins run:
+ *
+ * - the count is shared at its magnitude: every lot gets `|total| * weight / weightTotal` truncated down, so no lot
+ *   is rounded up past the share its own weight buys;
+ * - the leftover units - always fewer than the number of lots - go one each to the lots with the largest
+ *   remainders, ranked remainder first, then the larger weight, then the earlier lot: the ranking the money kit
+ *   publishes for `Money.allocate`;
+ * - a zero total answers zero in every lot, and a weight of zero is a lot that gets nothing and never borrows a
+ *   unit;
+ * - a negative total is shared as its magnitude and every lot comes back negative, so `allocate(-total, weights)`
+ *   is `allocate(total, weights)` negated lot for lot - the money kit's own reading, which is why a reversal lands
+ *   its rounding on the same lots the positive split does;
+ * - a weight total larger than the count being shared is an answer, not a refusal: each lot gets its own floor and
+ *   the leftover is still ranked by remainder, so `allocate(2, [10, 20])` is `[1, 1]`;
+ * - an empty weight list, an all-zero weight list, a negative weight, a count outside `-MAX_UNITS` through
+ *   `MAX_UNITS` or a weight total above `MAX_UNITS` is `INVALID_QUANTITY`.
+ *
+ * The answer always sums to `total`, and no lot differs from the floor of its exact signed share by more than one
+ * unit. The exact split into `parts` equal lots is one weight per lot: `allocate(total, Array.from({ length: parts }, () => 1))`.
+ */
 export declare function allocate(total: number, weights: readonly number[]): number[];
 export interface StockBalance {
   readonly onHand: number;

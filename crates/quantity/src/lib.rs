@@ -179,11 +179,10 @@ pub fn negate(value: i64) -> Result<i64, QuantityError> {
     Ok(-checked_count(value)?)
 }
 
-/// Whether a number of lots, or a ratio denominator, is one an operation can use:
-/// a unit count above zero. The published code set names no refusal of its own for
-/// a divisor the operation cannot use, so dividing into zero parts is
-/// `INVALID_QUANTITY`; the draft records that as a decision rather than inventing a
-/// seventh code.
+/// Whether a ratio denominator is one an operation can use: a unit count above zero.
+/// The published code set names no refusal of its own for a divisor the operation
+/// cannot use, so dividing by zero is `INVALID_QUANTITY`; the draft records that as a
+/// decision rather than inventing a seventh code.
 fn checked_divisor(parts: i64) -> Result<i64, QuantityError> {
     let parts = checked_count(parts)?;
     if parts > 0 {
@@ -223,30 +222,31 @@ pub fn multiply_ratio(value: i64, numerator: i64, denominator: i64) -> Result<i6
     within_product(product / denominator).ok_or(QuantityError::InvalidQuantity)
 }
 
-/// Split a unit count into `parts` lots: the quotient to every lot, and the remainder
-/// carried by the leading lots in list order. The answer is exactly `parts` counts,
-/// their sum is `total`, and no two lots differ by more than one unit. `parts` above
-/// `total` is an answer with empty lots, not a refusal; zero parts has no answer and
-/// is `INVALID_QUANTITY`. `|each| <= |total| / parts` with a remainder below `parts`,
-/// so no lot leaves the range the input sits in.
-pub fn divide_units(total: i64, parts: i64) -> Result<Vec<i64>, QuantityError> {
-    let total = checked_count(total)?;
-    let parts = checked_divisor(parts)?;
-    let each = total.div_euclid(parts);
-    let rest = total.rem_euclid(parts);
-    Ok((0..parts)
-        .map(|index| if index < rest { each + 1 } else { each })
-        .collect())
-}
-
-/// Share a unit count across one lot per weight, in proportion to the weights and
-/// exactly: every lot gets the floor of its share, and the leftover units - always
-/// fewer than the number of lots - go to the lots with the largest remainders, ranked
-/// remainder first, then the larger weight, then the earlier lot - the same ranking the
-/// money kit publishes for `Money::allocate`. The answer sums to `total` and no lot
-/// differs from its exact share by a whole unit. An empty list, an all-zero list of
-/// weights, a negative weight or a weight total outside the range is `INVALID_QUANTITY`;
-/// a weight of zero is a lot that gets nothing and never borrows a unit.
+/// Share a unit count across one lot per weight, in proportion to the weights and exactly.
+/// The rule is stated in `spec/quantity/README.md` and carried by the `allocate` rows of
+/// `spec/quantity/vectors/examples.json`, which both twins run:
+///
+/// - the count is shared at its magnitude: every lot gets `|total| * weight / weightTotal`
+///   truncated down, so no lot is rounded up past the share its own weight buys;
+/// - the leftover units - always fewer than the number of lots - go one each to the lots with
+///   the largest remainders, ranked remainder first, then the larger weight, then the earlier
+///   lot: the ranking the money kit publishes at `crates/money/src/money.rs:370-374`;
+/// - a zero total answers zero in every lot, and a weight of zero is a lot that gets nothing
+///   and never borrows a unit;
+/// - a negative total is shared as its magnitude and every lot comes back negative, so
+///   `allocate(-total, weights)` is `allocate(total, weights)` negated lot for lot - the money
+///   kit's own reading (`crates/money/src/money.rs:359` and `:381-384`), which is why a
+///   reversal lands its rounding on the same lots the positive split does;
+/// - a weight total larger than the count being shared is an answer, not a refusal: each lot
+///   gets its own floor and the leftover is still ranked by remainder, so `allocate(2, &[10,
+///   20])` is `[1, 1]`;
+/// - an empty weight list, an all-zero weight list, a negative weight, a count outside
+///   `-MAX_UNITS` through `MAX_UNITS` or a weight total above `MAX_UNITS` is
+///   `INVALID_QUANTITY`.
+///
+/// The answer always sums to `total`, and no lot differs from the floor of its exact signed
+/// share by more than one unit. The exact split into `parts` equal lots is one weight per lot:
+/// `allocate(total, &[1; parts])`.
 pub fn allocate(total: i64, weights: &[i64]) -> Result<Vec<i64>, QuantityError> {
     if weights.is_empty() {
         return Err(QuantityError::InvalidQuantity);
@@ -266,15 +266,20 @@ pub fn allocate(total: i64, weights: &[i64]) -> Result<Vec<i64>, QuantityError> 
     if weight_total == 0 {
         return Err(QuantityError::InvalidQuantity);
     }
+    // The whole is shared at its magnitude and the sign is restored on every lot, as the money
+    // kit does, so `allocate` of a reversal is the reversal of `allocate`. `whole` is at most
+    // `MAX_UNITS`, so every lot - and every lot plus one leftover unit - stays inside the range.
+    let negative = total < 0;
+    let whole = total.abs();
     let shares = weights
         .iter()
         .map(|weight| {
-            let scaled = total * i128::from(*weight);
-            let floor = scaled.div_euclid(weight_total);
-            (floor, scaled - floor * weight_total)
+            let scaled = whole * i128::from(*weight);
+            let share = scaled / weight_total;
+            (share, scaled - share * weight_total)
         })
         .collect::<Vec<_>>();
-    let leftover = usize::try_from(total - shares.iter().map(|(floor, _)| *floor).sum::<i128>())
+    let leftover = usize::try_from(whole - shares.iter().map(|(share, _)| *share).sum::<i128>())
         .map_err(|_| QuantityError::InvalidQuantity)?;
     let mut order: Vec<usize> = (0..shares.len()).collect();
     order.sort_by(|a, b| {
@@ -284,11 +289,15 @@ pub fn allocate(total: i64, weights: &[i64]) -> Result<Vec<i64>, QuantityError> 
             .then(weights[*b].cmp(&weights[*a]))
             .then(a.cmp(b))
     });
-    let mut answer: Vec<i64> = shares.iter().map(|(floor, _)| *floor as i64).collect();
+    let sign = if negative { -1 } else { 1 };
+    let mut answer: Vec<i128> = shares.iter().map(|(share, _)| sign * *share).collect();
     for &index in &order[..leftover] {
-        answer[index] += 1;
+        answer[index] += sign;
     }
-    Ok(answer)
+    answer
+        .into_iter()
+        .map(|lot| i64::try_from(lot).map_err(|_| QuantityError::InvalidQuantity))
+        .collect()
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

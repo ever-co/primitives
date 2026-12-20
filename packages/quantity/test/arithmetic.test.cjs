@@ -39,11 +39,6 @@ test.each(examples.multiplyRatio)('multiplyRatio %id', ({ value, numerator, deno
   verify(() => api.multiplyRatio(value, numerator, denominator), expected);
 });
 
-test.each(examples.divideUnits)('divideUnits %id', ({ total, parts, expected }) => {
-  if (typeof expected === 'string') assert.throws(() => api.divideUnits(total, parts), { code: expected });
-  else assert.deepEqual(api.divideUnits(total, parts), expected);
-});
-
 test.each(examples.allocate)('allocate %id', ({ total, weights, expected }) => {
   if (typeof expected === 'string') assert.throws(() => api.allocate(total, weights), { code: expected });
   else assert.deepEqual(api.allocate(total, weights), expected);
@@ -88,7 +83,8 @@ test('a ratio and a split answer in exact units', () => {
   let checked = 0;
   for (let value = -9; value <= 9; value++) {
     for (let parts = 1; parts <= 9; parts++) {
-      const lots = api.divideUnits(value, parts);
+      // The equal-lot split the kit used to publish as `divideUnits` is one weight per lot.
+      const lots = api.allocate(value, Array.from({ length: parts }, () => 1));
       expect(lots.length).toBe(parts);
       expect(lots.reduce((carry, lot) => carry + lot, 0)).toBe(value);
       expect(Math.max(...lots) - Math.min(...lots)).toBe(value % parts === 0 ? 0 : 1);
@@ -108,7 +104,6 @@ test('a ratio and a split answer in exact units', () => {
       });
       checked += 3;
     }
-    expect(api.divideUnits(value, 1)).toEqual([value]);
     expect(api.allocate(value, [1])).toEqual([value]);
     expect(api.multiplyRatio(value, 2, 2)).toBe(value);
     expect(api.multiplyRatio(value, 1, 1)).toBe(value);
@@ -131,7 +126,6 @@ test('arithmetic refuses a count this runtime cannot hold exactly', () => {
     assert.throws(() => api.compare(0, wide), { code: 'INVALID_QUANTITY' });
     assert.throws(() => api.negate(wide), { code: 'INVALID_QUANTITY' });
     assert.throws(() => api.multiplyRatio(wide, 1, 1), { code: 'INVALID_QUANTITY' });
-    assert.throws(() => api.divideUnits(wide, 1), { code: 'INVALID_QUANTITY' });
     assert.throws(() => api.allocate(wide, [1]), { code: 'INVALID_QUANTITY' });
   }
   assert.throws(() => api.add(MAX_UNITS, 1), { code: 'INVALID_QUANTITY' });
@@ -158,8 +152,6 @@ test('a ratio that does not divide and a divisor the operation cannot use are re
   assert.throws(() => api.multiplyRatio(1, 1, 0), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.multiplyRatio(1, 1, -1), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.multiplyRatio(MAX_UNITS, 2, 1), { code: 'INVALID_QUANTITY' });
-  assert.throws(() => api.divideUnits(5, 0), { code: 'INVALID_QUANTITY' });
-  assert.throws(() => api.divideUnits(MAX_UNITS + 1, 1), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.allocate(5, []), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.allocate(5, [0, 0]), { code: 'INVALID_QUANTITY' });
   assert.throws(() => api.allocate(5, [-1]), { code: 'INVALID_QUANTITY' });
@@ -175,4 +167,60 @@ test('a negative arithmetic result re-enters the stock boundary as a refusal', (
   const movement = api.add(3, 1);
   expect(api.applyStockChange(balance, { kind: 'hold', units: movement })).toEqual({ onHand: 10, held: 4, protected: 0 });
   expect(balance).toEqual({ onHand: 10, held: 0, protected: 0 });
+});
+
+// Which lot gets a unit the weights cannot place: the largest remainder first, then the larger
+// weight, then the earlier lot. Vectors AL01-AL03, AL18, AL22, AL27 and AL30.
+test('allocate places the leftover by remainder, then weight, then index', () => {
+  expect(api.allocate(10, [1, 1, 1])).toEqual([4, 3, 3]);
+  expect(api.allocate(10, [1, 1])).toEqual([5, 5]);
+  // 30 and 10 over a weight total of 4 leave remainders of 2 and 2: the tie falls to the larger
+  // weight, not to the earlier lot.
+  expect(api.allocate(10, [3, 1])).toEqual([8, 2]);
+  expect(api.allocate(10, [1, 3])).toEqual([2, 8]);
+  // A remainder outranks a weight: the smallest weight here holds the largest remainder.
+  expect(api.allocate(12, [2, 3, 4])).toEqual([3, 4, 5]);
+  // A zero weight has no remainder to rank: it gets nothing and never borrows a unit.
+  expect(api.allocate(100, [0, 1, 0])).toEqual([0, 100, 0]);
+  expect(api.allocate(5000, [1, 1, 1])).toEqual([1667, 1667, 1666]);
+});
+
+// A zero total is an answer, not a refusal; the weight list is still a contract. Vectors AL05,
+// AL24 and AL31.
+test('allocate answers zero in every lot of a zero total', () => {
+  expect(api.allocate(0, [1, 2, 3])).toEqual([0, 0, 0]);
+  expect(api.allocate(0, [1, 1, 1, 1])).toEqual([0, 0, 0, 0]);
+  expect(api.allocate(0, [10, 20])).toEqual([0, 0]);
+  expect(api.allocate(0, [1, 0])).toEqual([0, 0]);
+  assert.throws(() => api.allocate(0, []), { code: 'INVALID_QUANTITY' });
+  assert.throws(() => api.allocate(0, [0, 0]), { code: 'INVALID_QUANTITY' });
+});
+
+// A negative total is shared at its magnitude and every lot comes back negative, so a reversal is
+// the negation of the same share, lot for lot - the reading Money.allocate already publishes.
+// Vectors AL14, AL19, AL29, AL30 and AL32.
+test('allocate shares a negative total as the negation of the positive share', () => {
+  for (const [total, weights] of [[10, [1, 1, 1]], [10, [1, 2]], [7, [1, 1]], [MAX_UNITS, [1, 1, 1]]]) {
+    const forward = api.allocate(total, weights);
+    const reversed = api.allocate(-total, weights);
+    expect(reversed).toEqual(forward.map((lot) => api.negate(lot)));
+    expect(reversed.reduce((carry, lot) => carry + lot, 0)).toBe(-total);
+  }
+  // A tie on a reversal gives the larger magnitude to the earlier lot, not the smaller one.
+  expect(api.allocate(-7, [1, 1])).toEqual([-4, -3]);
+  expect(api.allocate(-7, [1, 1, 1])).toEqual([-3, -2, -2]);
+  // No lot is rounded past the share its own weight buys: -20 over a weight total of 3 is -7.
+  expect(api.allocate(-10, [1, 2])).toEqual([-3, -7]);
+});
+
+// Weights that outweigh the count are an answer. Vectors AL33-AL36.
+test('allocate shares a total smaller than the sum of its weights', () => {
+  // 2 units over weights 10 and 20: the exact shares are 0.67 and 1.33, the floors are 0 and 1, and
+  // the one leftover unit goes to the larger remainder, so both lots end at 1.
+  expect(api.allocate(2, [10, 20])).toEqual([1, 1]);
+  expect(api.allocate(1, [10, 20])).toEqual([0, 1]);
+  expect(api.allocate(-1, [10, 20])).toEqual([0, -1]);
+  expect(api.allocate(3, [1, 1, 1, 1, 1, 1])).toEqual([1, 1, 1, 0, 0, 0]);
+  expect(api.allocate(1, [10, 0])).toEqual([1, 0]);
+  expect(api.allocate(100, [70, 30])).toEqual([70, 30]);
 });

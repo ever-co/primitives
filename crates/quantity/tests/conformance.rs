@@ -4,8 +4,8 @@
 use ever_quantity::StockChange::{Consume, Hold, Release};
 use ever_quantity::{
     MAX_UNITS, QuantityError, StockBalance, StockChange, add, allocate, apply_stock_change,
-    available_units, compare, divide_units, from_base_units, multiply_ratio, negate,
-    plan_stock_changes, subtract, sum, to_base_units,
+    available_units, compare, from_base_units, multiply_ratio, negate, plan_stock_changes,
+    subtract, sum, to_base_units,
 };
 use serde_json::{Value, json};
 
@@ -361,8 +361,7 @@ fn shared_arithmetic_examples() -> Result<(), Box<dyn std::error::Error>> {
         ("sum", 18),
         ("compare", 16),
         ("multiplyRatio", 27),
-        ("divideUnits", 20),
-        ("allocate", 23),
+        ("allocate", 36),
         ("negate", 10),
     ] {
         assert_eq!(family(name)?.len(), want, "{name} row count");
@@ -399,12 +398,6 @@ fn shared_arithmetic_examples() -> Result<(), Box<dyn std::error::Error>> {
                 scalar(row, "denominator")?,
             )
             .map(|value| json!(value)),
-        );
-        assert_eq!(actual, row["expected"], "{row}");
-    }
-    for row in family("divideUnits")? {
-        let actual = answer(
-            divide_units(scalar(row, "total")?, scalar(row, "parts")?).map(|lots| json!(lots)),
         );
         assert_eq!(actual, row["expected"], "{row}");
     }
@@ -472,7 +465,9 @@ fn a_ratio_and_a_split_answer_in_exact_units() -> Result<(), QuantityError> {
     let mut checked = 0;
     for value in -9i64..=9 {
         for parts in 1i64..=9 {
-            let lots = divide_units(value, parts)?;
+            // The equal-lot split the kit used to publish as `divide_units` is one weight per lot.
+            let equal = vec![1i64; parts as usize];
+            let lots = allocate(value, &equal)?;
             assert_eq!(lots.len(), parts as usize, "{value} split {parts}");
             assert_eq!(lots.iter().sum::<i64>(), value, "{value} split {parts}");
             let spread = lots.iter().max().unwrap_or(&0) - lots.iter().min().unwrap_or(&0);
@@ -512,7 +507,6 @@ fn a_ratio_and_a_split_answer_in_exact_units() -> Result<(), QuantityError> {
             }
             checked += 3;
         }
-        assert_eq!(divide_units(value, 1)?, vec![value]);
         assert_eq!(allocate(value, &[1])?, vec![value]);
         assert_eq!(multiply_ratio(value, 2, 2)?, value);
         assert_eq!(multiply_ratio(value, 1, 1)?, value);
@@ -559,11 +553,6 @@ fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
             "{wide}"
         );
         assert_eq!(
-            divide_units(wide, 1),
-            Err(QuantityError::InvalidQuantity),
-            "{wide}"
-        );
-        assert_eq!(
             allocate(wide, &[1]),
             Err(QuantityError::InvalidQuantity),
             "{wide}"
@@ -594,11 +583,6 @@ fn arithmetic_refuses_a_count_the_contract_cannot_hold() {
     );
     assert_eq!(
         multiply_ratio(MAX_UNITS, 2, 1),
-        Err(QuantityError::InvalidQuantity)
-    );
-    assert_eq!(divide_units(5, 0), Err(QuantityError::InvalidQuantity));
-    assert_eq!(
-        divide_units(MAX_UNITS + 1, 1),
         Err(QuantityError::InvalidQuantity)
     );
     assert_eq!(allocate(5, &[]), Err(QuantityError::InvalidQuantity));
@@ -633,5 +617,91 @@ fn a_negative_arithmetic_result_reenters_the_stock_boundary_as_a_refusal()
             protected: 0,
         })
     );
+    Ok(())
+}
+
+/// Which lot gets a unit the weights cannot place: the largest remainder first, then the larger
+/// weight, then the earlier lot. Vectors AL01-AL03, AL18, AL22, AL27 and AL30.
+#[test]
+fn allocate_places_the_leftover_by_remainder_then_weight_then_index() -> Result<(), QuantityError> {
+    // Every share of 10 across three equal lots is 3 with a remainder of 1, so all three remainders
+    // tie and the single leftover unit goes to the earliest lot.
+    assert_eq!(allocate(10, &[1, 1, 1])?, [4, 3, 3]);
+    assert_eq!(allocate(10, &[1, 1])?, [5, 5]);
+    // 30 and 10 over a weight total of 4 leave remainders of 2 and 2: the tie falls to the larger
+    // weight, not to the earlier lot.
+    assert_eq!(allocate(10, &[3, 1])?, [8, 2]);
+    assert_eq!(allocate(10, &[1, 3])?, [2, 8]);
+    // A remainder outranks a weight: the smallest weight here holds the largest remainder, so the
+    // leftover unit lands on it and the lots are 3, 4 and 5.
+    assert_eq!(allocate(12, &[2, 3, 4])?, [3, 4, 5]);
+    // A zero weight has no remainder to rank: it gets nothing and never borrows a unit.
+    assert_eq!(allocate(100, &[0, 1, 0])?, [0, 100, 0]);
+    assert_eq!(allocate(5000, &[1, 1, 1])?, [1_667, 1_667, 1_666]);
+    Ok(())
+}
+
+/// A zero total is an answer, not a refusal: every lot gets zero and the leftover is zero. The
+/// weight list is still a contract, so an empty or an all-zero one is refused even here. Vectors
+/// AL05, AL24 and AL31.
+#[test]
+fn allocate_answers_zero_in_every_lot_of_a_zero_total() -> Result<(), QuantityError> {
+    assert_eq!(allocate(0, &[1, 2, 3])?, [0, 0, 0]);
+    assert_eq!(allocate(0, &[1, 1, 1, 1])?, [0, 0, 0, 0]);
+    assert_eq!(allocate(0, &[10, 20])?, [0, 0]);
+    assert_eq!(allocate(0, &[1, 0])?, [0, 0]);
+    assert_eq!(allocate(0, &[]), Err(QuantityError::InvalidQuantity));
+    assert_eq!(allocate(0, &[0, 0]), Err(QuantityError::InvalidQuantity));
+    Ok(())
+}
+
+/// A negative total is shared at its magnitude and every lot comes back negative, which is the
+/// money kit's reading too (`crates/money/src/money.rs:359` and `:381-384`): a reversal is the
+/// negation of the same share, lot for lot, so its rounding asymmetry lands on the same lots.
+/// Vectors AL14, AL19, AL29, AL30 and AL32.
+#[test]
+fn allocate_shares_a_negative_total_as_the_negation_of_the_positive_share()
+-> Result<(), QuantityError> {
+    for (total, weights) in [
+        (10i64, &[1i64, 1, 1][..]),
+        (10, &[1, 2]),
+        (7, &[1, 1]),
+        (MAX_UNITS, &[1, 1, 1]),
+    ] {
+        let forward = allocate(total, weights)?;
+        let reversed = allocate(-total, weights)?;
+        let negated: Vec<i64> = forward
+            .into_iter()
+            .map(negate)
+            .collect::<Result<Vec<_>, _>>()?;
+        assert_eq!(reversed, negated, "{total} shared {weights:?}");
+        assert_eq!(
+            reversed.iter().sum::<i64>(),
+            -total,
+            "{total} shared {weights:?}"
+        );
+    }
+    // A tie on a reversal gives the larger magnitude to the earlier lot, not the smaller one.
+    assert_eq!(allocate(-7, &[1, 1])?, [-4, -3]);
+    assert_eq!(allocate(-7, &[1, 1, 1])?, [-3, -2, -2]);
+    // No lot is rounded past the share its own weight buys: -20 over a weight total of 3 is -7.
+    assert_eq!(allocate(-10, &[1, 2])?, [-3, -7]);
+    Ok(())
+}
+
+/// Weights that outweigh the count are an answer: every lot gets the floor of its own share and
+/// the leftover is still ranked by remainder. Vectors AL33-AL36.
+#[test]
+fn allocate_shares_a_total_smaller_than_the_sum_of_weights() -> Result<(), QuantityError> {
+    // 2 units over weights 10 and 20: the exact shares are 0.67 and 1.33, the floors are 0 and 1,
+    // and the one leftover unit goes to the larger remainder, so both lots end at 1.
+    assert_eq!(allocate(2, &[10, 20])?, [1, 1]);
+    assert_eq!(allocate(1, &[10, 20])?, [0, 1]);
+    assert_eq!(allocate(-1, &[10, 20])?, [0, -1]);
+    // 3 units over six lots of equal weight: three lots of one and three of nothing, earlier first.
+    assert_eq!(allocate(3, &[1, 1, 1, 1, 1, 1])?, [1, 1, 1, 0, 0, 0]);
+    // A zero weight in a weighted list gets nothing and never borrows the unit another lot bought.
+    assert_eq!(allocate(1, &[10, 0])?, [1, 0]);
+    assert_eq!(allocate(100, &[70, 30])?, [70, 30]);
     Ok(())
 }

@@ -6,8 +6,9 @@
 // Every row is an input the contract names - 0, 1, -1, MAX_UNITS, MAX_UNITS - 1,
 // MAX_UNITS + 1, -MAX_UNITS, -MAX_UNITS - 1, a sum that would leave the range, an
 // empty list, an n-ary subtract, a product that would leave the range, a ratio that
-// does not divide, a ratio of zero, a divisor of zero, and a number of lots above
-// the count being split - plus the answer the sentences in spec/quantity/README.md
+// does not divide, a ratio of zero, a divisor of zero, a split into equal lots, a share whose
+// weights outweigh the count being shared and a share of a reversal - plus the answer the
+// sentences in spec/quantity/README.md
 // give for it. The oracle below is written from those
 // sentences with BigInt; it is a third implementation, so a twin that disagrees
 // with a row fails instead of a row being written to match a twin. The published
@@ -74,13 +75,6 @@ function divisor(value) {
   return parts;
 }
 
-/** Floor division on integers, the direction a share needs: -7 shared by 2 is -4. */
-function floorDiv(value, by) {
-  const quotient = value / by;
-  const remainder = value % by;
-  return remainder !== 0n && (remainder < 0n) !== (by < 0n) ? quotient - 1n : quotient;
-}
-
 const ratioAnswer = (value, numerator, denominator) => {
   const product = count(value) * count(numerator);
   const by = divisor(denominator);
@@ -88,18 +82,11 @@ const ratioAnswer = (value, numerator, denominator) => {
   return Number(checked(product / by));
 };
 
-const divideAnswer = (total, parts) => {
-  const amount = count(total);
-  const lots = divisor(parts);
-  const each = floorDiv(amount, lots);
-  const rest = amount - each * lots;
-  const answer = [];
-  for (let index = 0n; index < lots; index += 1n) {
-    answer.push(Number(checked(each + (index < rest ? 1n : 0n))));
-  }
-  return answer;
-};
-
+// The one splitter the kit publishes: the count is shared at its magnitude, the leftover goes to the
+// largest remainders (remainder, then the larger weight, then the earlier lot) and the sign is restored
+// on every lot, so `allocate(-total, weights)` is `allocate(total, weights)` negated lot for lot - the
+// reading crates/money/src/money.rs:337-388 already publishes for money. An exact split into `parts`
+// equal lots is one weight per lot, which is why the kit publishes no second split.
 const allocateAnswer = (total, weights) => {
   if (weights.length === 0) throw new Refused('INVALID_QUANTITY');
   const amount = count(total);
@@ -109,26 +96,31 @@ const allocateAnswer = (total, weights) => {
     return checked(carry + value);
   }, 0n);
   if (weightTotal === 0n) throw new Refused('INVALID_QUANTITY');
+  const negative = amount < 0n;
+  const whole = negative ? -amount : amount;
   const shares = weights.map((weight) => {
     const value = count(weight);
-    const scaled = amount * value;
-    const floor = floorDiv(scaled, weightTotal);
-    return { weight: value, floor, remainder: scaled - floor * weightTotal };
+    const scaled = whole * value;
+    const share = scaled / weightTotal;
+    return { weight: value, share, remainder: scaled - share * weightTotal };
   });
-  const leftover = Number(amount - shares.reduce((carry, share) => carry + share.floor, 0n));
+  const leftover = Number(whole - shares.reduce((carry, entry) => carry + entry.share, 0n));
   const ranked = shares
-    .map((share, index) => ({ share, index }))
+    .map((entry, index) => ({ entry, index }))
     .sort((left, right) => {
-      if (left.share.remainder !== right.share.remainder) {
-        return left.share.remainder < right.share.remainder ? 1 : -1;
+      if (left.entry.remainder !== right.entry.remainder) {
+        return left.entry.remainder < right.entry.remainder ? 1 : -1;
       }
-      if (left.share.weight !== right.share.weight) {
-        return left.share.weight < right.share.weight ? 1 : -1;
+      if (left.entry.weight !== right.entry.weight) {
+        return left.entry.weight < right.entry.weight ? 1 : -1;
       }
       return left.index - right.index;
     });
   const leading = new Set(ranked.slice(0, leftover).map(({ index }) => index));
-  return shares.map((share, index) => Number(checked(share.floor + (leading.has(index) ? 1n : 0n))));
+  const sign = negative ? -1n : 1n;
+  return shares.map((entry, index) =>
+    Number(checked(sign * (entry.share + (leading.has(index) ? 1n : 0n))))
+  );
 };
 
 /** Run one row through the oracle, reporting a refusal as its code. */
@@ -261,29 +253,8 @@ const FAMILIES = {
     expected: answer(() => ratioAnswer(value, numerator, denominator))
   })),
 
-  divideUnits: [
-    ['DU01', 0, 1],
-    ['DU02', 1, 1],
-    ['DU03', 10, 3],
-    ['DU04', 10, 2],
-    ['DU05', 10, 4],
-    ['DU06', 3, 5],
-    ['DU07', MAX_UNITS, 1],
-    ['DU08', MAX_UNITS, 2],
-    ['DU09', MAX_UNITS, 3],
-    ['DU10', MIN_UNITS, 1],
-    ['DU11', MIN_UNITS, 3],
-    ['DU12', -7, 3],
-    ['DU13', 1, 3],
-    ['DU14', 5, 5],
-    ['DU15', 7, 0],
-    ['DU16', 0, 0],
-    ['DU17', PAST, 1],
-    ['DU18', 10, PAST],
-    ['DU19', 10, MIN_UNITS],
-    ['DU20', 0, 4]
-  ].map(([id, total, parts]) => ({ id, total, parts, expected: answer(() => divideAnswer(total, parts)) })),
-
+  // The cases the deleted `divideUnits` carried, re-expressed as one weight per lot. AL02, AL04, AL06,
+  // AL08, AL10, AL11 and AL12 already carry DU03, DU06, DU08, DU15 and DU16, DU17, DU18 and DU19.
   allocate: [
     ['AL01', 100, [1, 1, 1, 1]],
     ['AL02', 10, [1, 1, 1]],
@@ -307,7 +278,20 @@ const FAMILIES = {
     ['AL20', 100, [0, 1, 0]],
     ['AL21', MAX_UNITS, [MAX_UNITS]],
     ['AL22', 10, [1, 3]],
-    ['AL23', 5, [2, 2, 1]]
+    ['AL23', 5, [2, 2, 1]],
+    ['AL24', 0, [1, 1, 1, 1]],
+    ['AL25', 1, [1, 1, 1]],
+    ['AL26', 5, [1, 1, 1, 1, 1]],
+    ['AL27', 10, [1, 1]],
+    ['AL28', MAX_UNITS, [1, 1, 1]],
+    ['AL29', MIN_UNITS, [1, 1, 1]],
+    ['AL30', -7, [1, 1, 1]],
+    ['AL31', 0, [0, 0]],
+    ['AL32', -10, [1, 2]],
+    ['AL33', 1, [10, 20]],
+    ['AL34', 2, [10, 20]],
+    ['AL35', -1, [10, 20]],
+    ['AL36', 1, [10, 0]]
   ].map(([id, total, weights]) => ({ id, total, weights, expected: answer(() => allocateAnswer(total, weights)) })),
 
   negate: [
