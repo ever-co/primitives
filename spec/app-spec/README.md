@@ -8,7 +8,7 @@ The document is written in YAML 1.2. Neither package reads text: a reader turns 
 
 1. Only the core schema counts. `null`, `Null`, `NULL`, `~` and nothing are null. `true`, `True`, `TRUE`, `false`, `False` and `FALSE` are booleans. Whole numbers in decimal, `0x` and `0o` form and decimal fractions with an optional exponent are numbers. Everything else is text, also `yes`, `on`, `0b10`, `1_000` and a date. `-0` is 0. `<<` is a key like any other.
 2. Anchors and aliases are allowed. An alias gives the value of its anchor.
-3. A text that breaks a rule of this list is refused as a whole, with one code and one path. First the whole text is looked at: its size, then its line ends, its directives and its syntax. Then come the places, in the order of the text, and the first one counts. The path is a JSON pointer to the place, `""` for the whole text. For a key it is the block that holds the key.
+3. A text that breaks a rule of this list is refused as a whole, with one code and one path. First the whole text is looked at: its size, then its line ends, its directives and its syntax. Then come the places, in the order of the text, and the first one counts. The path is a JSON pointer to the place, `""` for the whole text. For a key that is not text, or that has a tag or a broken escape, it is the block that holds the key.
 
 | Code | When |
 | --- | --- |
@@ -318,7 +318,7 @@ A right is something that the app asks for and a person gives. It has a `kind`, 
 
 A program that changes one value of a document changes only the text of that value. Everything else stays byte for byte: comments, the order of keys, keys that start with `x-`, quotes, indentation, line ends and a byte order mark. The [writing examples](vectors/patch.json) have `documents`, one text with comments of every kind in five forms (plain, CRLF, four spaces, byte order mark, `---` and `...`), and `rows`. A row names a document, a `path` of keys and the new `value`, and has the text that must be `written`, exactly.
 
-1. A value keeps its quotes. A value without quotes stays without them while it reads as the same text. Otherwise it gets double quotes, or single quotes when it holds a double quote.
+1. A text keeps the quotes of its place. Without quotes it stays without them while it reads as the same text. Otherwise it gets double quotes, or single quotes when it holds a double quote. A number or `true` is written without quotes.
 2. A new key comes after the last key of its block with the same indentation, or at the end of a flow mapping. A new block is written as a block.
 3. A value under an anchor is changed there. Every alias of it then gives the new value; rows with that note show it.
 4. A row with `refused` changes nothing and gives that code: `aliased_value` for a value that the document reaches through an alias, because the change would reach other places.

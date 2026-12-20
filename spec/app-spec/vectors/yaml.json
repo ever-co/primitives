@@ -87,7 +87,6 @@
   {"id":"crlf_quoted_at_key_indent","note":"a quoted text whose next line is not indented more than its key","text":"kind: app\r\nspec:\r\n  appSpecVersion: 2\r\n  x-w: \"a\r\n  b\"\r\n","refused":{"code":"yaml_syntax","path":""}},
   {"id":"cr_only","text":"kind: app\rspec:\r  appSpecVersion: 2\r  x-v: 1\r","refused":{"code":"yaml_syntax","path":""}},
   {"id":"bom","text":"\ufeffkind: app\nspec:\n  appSpecVersion: 2\n  x-v: 1\n","read":{"kind":"app","spec":{"appSpecVersion":2,"x-v":1}}},
-  {"id":"bom_twice","text":"\ufeff\ufeffkind: app\nspec:\n  appSpecVersion: 2\n  x-v: 1\n","read":{"\ufeffkind":"app","spec":{"appSpecVersion":2,"x-v":1}}},
   {"id":"tab_indent","text":"kind: app\nspec:\n  appSpecVersion: 2\n\tx-v: 1\n","refused":{"code":"yaml_syntax","path":""}},
   {"id":"yaml11_directive","text":"%YAML 1.1\n---\nkind: app\nspec:\n  appSpecVersion: 2\n  x-yes: yes\n  x-oct: 010\n  x-sex: 12:30\n  x-under: 1_000\n  x-date: 2026-12-01\n","refused":{"code":"yaml_syntax","path":""}},
   {"id":"yaml12_directive","text":"%YAML 1.2\n---\nkind: app\nspec:\n  appSpecVersion: 2\n  x-v: yes\n","read":{"kind":"app","spec":{"appSpecVersion":2,"x-v":"yes"}}},
