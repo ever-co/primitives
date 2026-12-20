@@ -30,6 +30,7 @@
 | [@ever-co/rules](packages/rules/README.md) | 0.1.0 | Scoped business rules, exact decimal comparisons and ordered evaluation traces | @ever-co/money@workspace:^, @ever-co/regex-safety@workspace:^ |
 | [@ever-co/schedule](packages/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence adapter | @ever-co/errors@workspace:^ |
 | [@ever-co/slug](packages/slug/README.md) | 0.1.0 | Explicit slug normalization profiles, strict validation, truncation and stable labels | @ever-co/errors@workspace:^ |
+| [@ever-co/tax-basis](packages/tax-basis/README.md) | 0.1.0 | Exact per-unit, net and compound tax calculations for ordered parts | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/travel-estimate](packages/travel-estimate/README.md) | 0.1.0 | Estimate bounded travel time from distance, speed and a route multiplier | None |
 | [@ever-co/webhook-signature](packages/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | @ever-co/errors@workspace:^ |
 

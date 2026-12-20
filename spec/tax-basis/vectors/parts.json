@@ -1,0 +1,766 @@
+{
+  "basis": [
+    {
+      "expected": "NET"
+    },
+    {
+      "amountType": null,
+      "isCompound": null,
+      "expected": "NET"
+    },
+    {
+      "amountType": "PERCENT",
+      "isCompound": false,
+      "expected": "NET"
+    },
+    {
+      "amountType": "PERCENT",
+      "isCompound": true,
+      "expected": "RUNNING_TOTAL"
+    },
+    {
+      "amountType": "FIXED",
+      "isCompound": false,
+      "expected": "PER_UNIT"
+    },
+    {
+      "amountType": "FIXED",
+      "isCompound": true,
+      "expected": "PER_UNIT"
+    }
+  ],
+  "cases": [
+    {
+      "name": "empty chain",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": []
+      },
+      "expected": {
+        "taxAmount": "0.000000",
+        "parts": []
+      }
+    },
+    {
+      "name": "zero rate remains visible",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.000000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "100.000000",
+            "amount": "0.000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "compound percentage",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.05",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.09975",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "15.470000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "100.000000",
+            "amount": "5.000000"
+          },
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "105.000000",
+            "amount": "10.470000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "compound split revisits its base",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.14975",
+            "baseFactor": "1",
+            "factorPercent": "33.388982"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.14975",
+            "baseFactor": "1",
+            "factorPercent": "66.611018"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "15.470000",
+        "parts": [
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "100.000000",
+            "amount": "5.000000"
+          },
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "105.000000",
+            "amount": "10.470000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "simple split keeps the net",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.14975",
+            "baseFactor": "1",
+            "factorPercent": "33.388982"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.14975",
+            "baseFactor": "1",
+            "factorPercent": "66.611018"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "14.970000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "100.000000",
+            "amount": "5.000000"
+          },
+          {
+            "basis": "NET",
+            "baseAmount": "100.000000",
+            "amount": "9.970000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "half cent carries into next part",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0.05",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.1",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.25",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.030000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "0.050000",
+            "amount": "0.010000"
+          },
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "0.060000",
+            "amount": "0.020000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "signed share reduces next base",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0.10",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.1",
+            "baseFactor": "1",
+            "factorPercent": "-50"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.2",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.010000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "0.100000",
+            "amount": "-0.010000"
+          },
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "0.090000",
+            "amount": "0.020000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "round factored base first",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0.01",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.6",
+            "baseFactor": "0.5",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.010000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "0.010000",
+            "amount": "0.010000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "per unit with a compound flag",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "10",
+        "quantity": "2.5",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.1",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          },
+          {
+            "amountType": "FIXED",
+            "isCompound": true,
+            "fixedAmount": "1.50",
+            "fixedCurrency": "USD",
+            "baseFactor": "1",
+            "factorPercent": "50"
+          },
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0.1",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "4.170000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "10.000000",
+            "amount": "1.000000"
+          },
+          {
+            "basis": "PER_UNIT",
+            "baseAmount": "11.000000",
+            "amount": "1.880000"
+          },
+          {
+            "basis": "RUNNING_TOTAL",
+            "baseAmount": "12.880000",
+            "amount": "1.290000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flat amount at zero net",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0",
+        "quantity": "3",
+        "parts": [
+          {
+            "amountType": "FIXED",
+            "isCompound": false,
+            "fixedAmount": "0.25",
+            "fixedCurrency": "USD",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.750000",
+        "parts": [
+          {
+            "basis": "PER_UNIT",
+            "baseAmount": "0.000000",
+            "amount": "0.750000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero currency decimals",
+      "input": {
+        "currency": "JPY",
+        "decimals": 0,
+        "net": "150",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.05",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "8.000000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "150.000000",
+            "amount": "8.000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "three currency decimals",
+      "input": {
+        "currency": "KWD",
+        "decimals": 3,
+        "net": "0.005",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.1",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.001000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "0.005000",
+            "amount": "0.001000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "six currency decimals",
+      "input": {
+        "currency": "USD",
+        "decimals": 6,
+        "net": "0.000001",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.5",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.000001",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "0.000001",
+            "amount": "0.000001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "full storage width",
+      "input": {
+        "currency": "USD",
+        "decimals": 6,
+        "net": "99999999999999.999999",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "expected": {
+        "taxAmount": "0.000000",
+        "parts": [
+          {
+            "basis": "NET",
+            "baseAmount": "99999999999999.999999",
+            "amount": "0.000000"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "name": "mismatched fixed currency",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.05",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          },
+          {
+            "amountType": "FIXED",
+            "isCompound": false,
+            "fixedAmount": "3",
+            "fixedCurrency": "EUR",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_CURRENCY_MISMATCH"
+    },
+    {
+      "name": "fractional net",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0.001",
+        "quantity": "1",
+        "parts": []
+      },
+      "code": "TAX_UNROUNDED_NET"
+    },
+    {
+      "name": "overflow",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "99999999999999",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.5",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "numeric net",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": 1,
+        "quantity": "1",
+        "parts": []
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "missing part",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          null
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "numeric rate",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": 0.1,
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "exponent",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "1e-1",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "extra scale",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": false,
+            "rate": "0.1234567",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "lowercase currency",
+      "input": {
+        "currency": "usd",
+        "decimals": 2,
+        "net": "1",
+        "quantity": "1",
+        "parts": []
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "unknown type",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "OTHER",
+            "isCompound": false,
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "missing compound flag",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": null,
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "invalid scale",
+      "input": {
+        "currency": "USD",
+        "decimals": 7,
+        "net": "0",
+        "quantity": "1",
+        "parts": []
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "missing amount",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "FIXED",
+            "isCompound": false,
+            "fixedCurrency": "USD",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "unknown flag",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": "true",
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": "100"
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "invalid quantity",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "0",
+        "quantity": " 1",
+        "parts": []
+      },
+      "code": "TAX_INVALID_INPUT"
+    },
+    {
+      "name": "missing share",
+      "input": {
+        "currency": "USD",
+        "decimals": 2,
+        "net": "100",
+        "quantity": "1",
+        "parts": [
+          {
+            "amountType": "PERCENT",
+            "isCompound": true,
+            "rate": "0",
+            "baseFactor": "1",
+            "factorPercent": null
+          }
+        ]
+      },
+      "code": "TAX_INVALID_INPUT"
+    }
+  ]
+}
