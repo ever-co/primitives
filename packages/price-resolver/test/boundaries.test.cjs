@@ -10,6 +10,23 @@ const api = require('../dist/index.cjs');
 
 const AT = '2026-06-15T12:00:00.000Z';
 
+test('UTC traces preserve significant sub-millisecond digits and equivalent offsets', () => {
+  const offset = '2026-06-15T14:00:00.001020000+02:00';
+  const instant = '2026-06-15T12:00:00.00102Z';
+  expect(api.canonicalInstant(offset)).toBe(instant);
+  expect(api.canonicalInstant(instant)).toBe(instant);
+  expect(api.canonicalInstant('2026-06-15T12:00:00.001000000Z')).toBe('2026-06-15T12:00:00.001Z');
+  expect(api.instantMillis('1969-12-31T23:59:59.999999999Z', 'at')).toBe(-1);
+
+  const price = api.resolvePrice({
+    currency: 'USD',
+    at: offset,
+    lists: [],
+    candidates: [{ id: 'item', currency: 'USD', amount: '9' }],
+  });
+  expect(price.matchedRules).toContain(`context:USD@${instant}`);
+});
+
 /** @param call The call under test. @returns The code it refuses with, or `undefined`. */
 function codeOf(call) {
   try {

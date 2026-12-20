@@ -1,6 +1,6 @@
 {
   "name": "@ever-co/quantity",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Exact unsigned base units and deterministic stock holds, releases and consumption",
   "license": "Apache-2.0",
   "repository": {

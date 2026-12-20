@@ -108,6 +108,11 @@ export declare const STORAGE_SCALE = 6;
 /** Integer digits a money column holds. */
 export declare const MAX_INTEGER_DIGITS = 14;
 /**
+ * Whether a value carried as units at a scale needs more integer places than a monetary amount may
+ * hold. The comparison is on the value, so the ceiling reads the same at every scale.
+ */
+export declare function exceedsAmountWidth(units: bigint, scale: number): boolean;
+/**
  * A decimal split into the integer it scales to, and the scale it is expressed at.
  */
 export interface IParsedDecimal {
@@ -633,7 +638,10 @@ export declare class Money implements IMoney {
    */
   toStorageString(): DecimalString;
   /**
-   * @returns The value in the currency's minor units.
+   * @returns The value in minor units of its own scale. A value at the currency's scale gives the
+   * currency's minor units; the correction from `roundToIncrement` can carry a finer scale, and its
+   * units are of that scale, so a caller adding one to a currency total converts it first or keeps
+   * it as decimal text.
    */
   toMinorUnits(): bigint;
   /**
@@ -781,6 +789,11 @@ export declare const STORAGE_SCALE = 6;
 /** Integer digits a money column holds. */
 export declare const MAX_INTEGER_DIGITS = 14;
 /**
+ * Whether a value carried as units at a scale needs more integer places than a monetary amount may
+ * hold. The comparison is on the value, so the ceiling reads the same at every scale.
+ */
+export declare function exceedsAmountWidth(units: bigint, scale: number): boolean;
+/**
  * A decimal split into the integer it scales to, and the scale it is expressed at.
  */
 export interface IParsedDecimal {
@@ -1306,7 +1319,10 @@ export declare class Money implements IMoney {
    */
   toStorageString(): DecimalString;
   /**
-   * @returns The value in the currency's minor units.
+   * @returns The value in minor units of its own scale. A value at the currency's scale gives the
+   * currency's minor units; the correction from `roundToIncrement` can carry a finer scale, and its
+   * units are of that scale, so a caller adding one to a currency total converts it first or keeps
+   * it as decimal text.
    */
   toMinorUnits(): bigint;
   /**

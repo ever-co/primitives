@@ -7,6 +7,9 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- Window comparisons retain up to nine fractional digits. Empty windows and reversed quantity bands
+  have no overlap. Identifier ties use English collation and then the original UTF-16 code units.
+
 - `resolvePrice(request, ports)`: one subject, one currency, one instant. Eligibility with half-open
   windows and closed quantity bands, derivation of a `PERCENT_OFF` row from a base the host supplies or
   from another price list (at most five deep, a cycle refused), the tie-break total order with an

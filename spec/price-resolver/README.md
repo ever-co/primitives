@@ -52,7 +52,8 @@ external reference price (`PPS:1222-1250`, the legacy retail price in Gauzy) and
 
 An **instant** is an ISO-8601 date-time with an explicit offset (`2026-06-15T12:00:00.000Z`,
 `2026-06-15T14:00:00+02:00`). A local-time text without an offset is refused, because two runtimes would
-read it as two instants.
+read it as two instants. Windows compare up to nine fractional digits. Traces use UTC, retaining
+significant digits beyond milliseconds. The public `instantMillis` helper returns whole milliseconds.
 
 An **amount**, **band bound**, **share**, **cost** or **step** is `@ever-co/money`'s decimal text with at
 most `Money.STORAGE_SCALE` (6) fractional digits.
@@ -297,7 +298,9 @@ Every rule the primitive implements, in the order it applies, with the pinned so
 
 35. **The tie-break is a total order**: a list-bearing candidate before a default one; an `OVERRIDE` list
     before another list; the higher `priority` first (`null` is 0); the **lower resolved amount** first;
-    then `String(id).localeCompare`. `compareCandidates` `PPS:954-986`.
+    then compare identifiers using English collation. When distinct identifiers collate equally, compare
+    their UTF-16 code units in ascending order. This fixes the locale for every host and gives distinct
+    identifiers a total order even when their Unicode spellings are equivalent. `PPS:954-986`.
 36. **An eligible `OVERRIDE` list wins outright**, whatever the default price is. `PPS:905-909`.
 37. **Two `OVERRIDE` lists at the same priority refuse** `PRICE_OVERRIDE_AMBIGUOUS`: choosing one silently
     makes a negotiated price depend on row order. Two rows of the _same_ override list are not a rival
@@ -307,8 +310,8 @@ Every rule the primitive implements, in the order it applies, with the pinned so
 39. **A candidate competes on its resolved amount**, never on a stored number it did not compute.
     `amountOf` `PPS:995-1001`.
 40. **`originalAmount` is the lowest resolved amount among the candidates of a non-`SALE` list, else the
-    default candidate's resolved amount, and is suppressed when it is not strictly higher than the amount
-    charged** — a strike-through that is not a reduction is worse than none. `PPS:1010-1033`.
+    first surviving default candidate's resolved amount in input order. Suppress it when it is no higher
+    than the amount charged.** See RF08 for multiple defaults. `PPS:1010-1033`.
 
 ### Tax and margin
 
@@ -339,7 +342,8 @@ Every rule the primitive implements, in the order it applies, with the pinned so
 ## Pure window and band tests
 
 The interval primitives are exported because they are the part every pricing module re-implements, and
-because a write-time tier guard (contract 55) is built from them:
+because a write-time tier guard is built from them. An empty or reversed window overlaps nothing.
+A reversed band contains no quantities. Equal band bounds contain that one quantity.
 
 | Function                                                   | Contract                                                       | Anchor          |
 | ---------------------------------------------------------- | -------------------------------------------------------------- | --------------- |
@@ -357,6 +361,7 @@ be tested against it without this package.
 | File               | Rule                                                                                             | Vectors |
 | ------------------ | ------------------------------------------------------------------------------------------------ | ------- |
 | `functions.json`   | C3, C5, C10, C11, C17, C43 (the interval tests and the margin floor, each at its edge)           | 44      |
+| `edges.json`       | C10, C11, C17, C35 (precise windows, empty intervals, tied identifiers)                          | 14      |
 | `eligibility.json` | C8, C9, C12, C13, C14, C15, C16, C18, C19, C20, C48                                              | 26      |
 | `windows.json`     | C3, C10, C17 (row and list window edges, `null` bounds both sides)                               | 12      |
 | `bands.json`       | C4, C5, C11 (band edges, `null` bounds, overlapping bands, quantity scale)                       | 14      |
@@ -369,7 +374,7 @@ be tested against it without this package.
 | `tax.json`         | C41, C42 (row, list, currency, region, channel, none)                                            | 18      |
 | `margin.json`      | C34, C43, C44 (below the floor, at it, uncomputable, notice order)                               | 11      |
 | `validation.json`  | C2, C3, C5, C7, C47                                                                              | 22      |
-|                    |                                                                                                  | **227** |
+|                    |                                                                                                  | **241** |
 
 A row is one of:
 

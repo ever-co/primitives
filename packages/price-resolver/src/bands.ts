@@ -38,7 +38,8 @@ export function instantMillis(value: Instant, field: string): number {
     );
   }
 
-  const millis = Date.parse(value);
+  // Parse only whole milliseconds here. Window comparisons keep the remaining digits separately.
+  const millis = Date.parse(value.replace(/\.(\d{3})\d+/, '.$1'));
 
   if (Number.isNaN(millis)) {
     throw new PriceResolverError('PRICE_INVALID_DATE', `${field} "${value}" is not a real instant.`);
@@ -67,13 +68,24 @@ export function instantMillis(value: Instant, field: string): number {
   return millis;
 }
 
+/** The six possible decimal places after the millisecond part, without insignificant zeros. */
+function fractionalTail(value: Instant): string {
+  return (/\.\d{3}(\d+)/.exec(value)?.[1] ?? '').replace(/0+$/, '');
+}
+
+function instantNanos(value: Instant, field: string): bigint {
+  const millis = instantMillis(value, field);
+  return BigInt(millis) * 1_000_000n + BigInt(fractionalTail(value).padEnd(6, '0'));
+}
+
 /**
  * @param value The instant.
  * @returns The same instant in the one form the resolution reports, so a trace never depends on how the
  * caller spelled the offset.
  */
 export function canonicalInstant(value: Instant, field = 'at'): Instant {
-  return new Date(instantMillis(value, field)).toISOString();
+  const utc = new Date(instantMillis(value, field)).toISOString();
+  return utc.slice(0, -1) + fractionalTail(value) + 'Z';
 }
 
 /**
@@ -87,13 +99,13 @@ export function windowContains(
   endsAt: Instant | null | undefined,
   at: Instant,
 ): boolean {
-  const time = instantMillis(at, 'at');
+  const time = instantNanos(at, 'at');
 
-  if (startsAt != null && instantMillis(startsAt, 'startsAt') > time) {
+  if (startsAt != null && instantNanos(startsAt, 'startsAt') > time) {
     return false;
   }
 
-  if (endsAt != null && instantMillis(endsAt, 'endsAt') <= time) {
+  if (endsAt != null && instantNanos(endsAt, 'endsAt') <= time) {
     return false;
   }
 
@@ -114,12 +126,14 @@ export function periodsOverlap(
   rightStart: Instant | null | undefined,
   rightEnd: Instant | null | undefined,
 ): boolean {
-  const leftOpens = leftStart == null ? null : instantMillis(leftStart, 'leftStart');
-  const leftCloses = leftEnd == null ? null : instantMillis(leftEnd, 'leftEnd');
-  const rightOpens = rightStart == null ? null : instantMillis(rightStart, 'rightStart');
-  const rightCloses = rightEnd == null ? null : instantMillis(rightEnd, 'rightEnd');
+  const leftOpens = leftStart == null ? null : instantNanos(leftStart, 'leftStart');
+  const leftCloses = leftEnd == null ? null : instantNanos(leftEnd, 'leftEnd');
+  const rightOpens = rightStart == null ? null : instantNanos(rightStart, 'rightStart');
+  const rightCloses = rightEnd == null ? null : instantNanos(rightEnd, 'rightEnd');
 
   return (
+    (leftOpens === null || leftCloses === null || leftOpens < leftCloses) &&
+    (rightOpens === null || rightCloses === null || rightOpens < rightCloses) &&
     (leftOpens === null || rightCloses === null || leftOpens < rightCloses) &&
     (rightOpens === null || leftCloses === null || rightOpens < leftCloses)
   );
@@ -149,7 +163,12 @@ export function tierOverlaps(
   const rightStartsBelowLeftEnd =
     rightLow == null || leftHigh == null || compareDecimalStrings(rightLow, leftHigh) <= 0;
 
-  return leftStartsBelowRightEnd && rightStartsBelowLeftEnd;
+  return (
+    (leftLow == null || leftHigh == null || compareDecimalStrings(leftLow, leftHigh) <= 0) &&
+    (rightLow == null || rightHigh == null || compareDecimalStrings(rightLow, rightHigh) <= 0) &&
+    leftStartsBelowRightEnd &&
+    rightStartsBelowLeftEnd
+  );
 }
 
 /**

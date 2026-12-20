@@ -1,0 +1,20 @@
+[package]
+name = "ever-app-policy"
+version = "0.2.1"
+description = "The signed document from which a gateway decides who may open which web app"
+readme = "README.md"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-app-package = { path = "../app-package", version = "0.3.1" }
+ever-app-route = { path = "../app-route", version = "0.5.1" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

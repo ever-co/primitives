@@ -13,6 +13,16 @@ fn scale(value: &Value) -> TestResult<u32> {
 fn text(value: &Value) -> TestResult<&str> {
     Ok(value.as_str().ok_or("expected string")?)
 }
+fn mode(value: &Value) -> TestResult<RoundingMode> {
+    Ok(match value.get("mode").map(text).transpose()? {
+        None | Some("HALF_UP") => RoundingMode::HalfUp,
+        Some("HALF_EVEN") => RoundingMode::HalfEven,
+        Some("UP") => RoundingMode::Up,
+        Some("DOWN") => RoundingMode::Down,
+        Some("NONE") => RoundingMode::None,
+        Some(other) => return Err(format!("mode {other}").into()),
+    })
+}
 fn decimal(value: &Value) -> TestResult<Decimal> {
     if let Some(raw) = value.as_str() {
         return Ok(raw.parse()?);
@@ -89,18 +99,53 @@ fn shared_money_vectors() -> TestResult<()> {
         serde_json::from_str(include_str!("../../../spec/money/vectors/money.json"))?;
     assert!(!cases.is_empty());
     for c in cases {
-        let amount = Money::new(text(&c["amount"])?, text(&c["currency"])?)?;
+        let built = match c.get("decimals") {
+            None => Money::new(text(&c["amount"])?, text(&c["currency"])?),
+            Some(decimals) => {
+                Money::with_precision(text(&c["amount"])?, text(&c["currency"])?, scale(decimals)?)
+            }
+        };
+        if let Some(error) = c.get("error") {
+            // A case can be refused before the operation runs, by the same contract the operation
+            // reads: an amount outside the width, or a currency scale outside the working range.
+            if built.is_err() {
+                assert_eq!(
+                    built.err().map(MoneyError::code),
+                    Some(text(error)?),
+                    "{}",
+                    c["label"]
+                );
+                continue;
+            }
+        }
+        let amount = built?;
         let actual = match text(&c["op"])? {
             "round" => {
-                let mode = match text(&c["mode"])? {
-                    "HALF_EVEN" => RoundingMode::HalfEven,
-                    "HALF_UP" => RoundingMode::HalfUp,
-                    "DOWN" => RoundingMode::Down,
-                    "UP" => RoundingMode::Up,
-                    "NONE" => RoundingMode::None,
-                    other => return Err(format!("mode {other}").into()),
-                };
-                json!(amount.round(mode)?.amount().to_string())
+                let result = amount.round(mode(&c)?);
+                if let Some(error) = c.get("error") {
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
+                    continue;
+                }
+                json!(result?.amount().to_string())
+            }
+            "multiply" => {
+                let places = c.get("scale").map(scale).transpose()?.unwrap_or(12);
+                let result = amount.multiply(&decimal(&c["factor"])?, places, mode(&c)?);
+                if let Some(error) = c.get("error") {
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
+                    continue;
+                }
+                json!(result?.amount().to_string())
             }
             "allocate" => {
                 let weights = c["weights"]
@@ -117,18 +162,36 @@ fn shared_money_vectors() -> TestResult<()> {
                         .collect::<Vec<_>>()
                 )
             }
-            "divide" => {
-                let mode = match c["mode"].as_str().unwrap_or("HALF_UP") {
-                    "NONE" => RoundingMode::None,
-                    "UP" => RoundingMode::Up,
-                    "HALF_EVEN" => RoundingMode::HalfEven,
-                    "HALF_UP" => RoundingMode::HalfUp,
-                    other => return Err(format!("mode {other}").into()),
-                };
-                let places = c.get("scale").map(scale).transpose()?.unwrap_or(12);
-                let result = amount.divide(&decimal(&c["divisor"])?, places, mode);
+            "roundToIncrement" => {
+                let result = amount.round_to_increment(&decimal(&c["increment"])?, mode(&c)?);
+
                 if let Some(error) = c.get("error") {
-                    assert_eq!(result.err().map(MoneyError::code), Some(text(error)?));
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
+                    continue;
+                }
+
+                let (rounded, difference) = result?;
+
+                json!({
+                    "rounded": rounded.amount().to_string(),
+                    "difference": difference.amount().to_string(),
+                })
+            }
+            "divide" => {
+                let places = c.get("scale").map(scale).transpose()?.unwrap_or(12);
+                let result = amount.divide(&decimal(&c["divisor"])?, places, mode(&c)?);
+                if let Some(error) = c.get("error") {
+                    assert_eq!(
+                        result.err().map(MoneyError::code),
+                        Some(text(error)?),
+                        "{}",
+                        c["label"]
+                    );
                     continue;
                 }
                 json!(result?.amount().to_string())
@@ -137,6 +200,134 @@ fn shared_money_vectors() -> TestResult<()> {
         };
         assert_eq!(actual, c["expected"], "{}", c["label"]);
     }
+    Ok(())
+}
+
+#[test]
+fn wide_increments_keep_the_exact_step_count() -> TestResult<()> {
+    let trillion: Decimal = "1000000000000".parse()?;
+    let cases = [
+        (
+            "0.01",
+            "1000000000000",
+            RoundingMode::Up,
+            "1000000000000",
+            "999999999999.99",
+        ),
+        (
+            "500000000000.01",
+            "1000000000000",
+            RoundingMode::HalfEven,
+            "1000000000000",
+            "499999999999.99",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::HalfUp,
+            "1000000000000",
+            "500000000000",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::HalfEven,
+            "0",
+            "-500000000000",
+        ),
+        (
+            "500000000000",
+            "1000000000000",
+            RoundingMode::Down,
+            "0",
+            "-500000000000",
+        ),
+        (
+            "-0.01",
+            "1000000000000",
+            RoundingMode::Up,
+            "-1000000000000",
+            "-999999999999.99",
+        ),
+        ("0.01", "1000000000000", RoundingMode::Down, "0", "-0.01"),
+        (
+            "1000000000000",
+            "1000000000000",
+            RoundingMode::None,
+            "1000000000000",
+            "0",
+        ),
+        ("-0.12", "0.05", RoundingMode::HalfUp, "-0.1", "0.02"),
+        ("508.625", "0.05", RoundingMode::HalfUp, "508.65", "0.025"),
+        ("1.4999", "1", RoundingMode::HalfUp, "1", "-0.4999"),
+        ("1.5", "1", RoundingMode::HalfUp, "2", "0.5"),
+        ("1.005", "1", RoundingMode::Down, "1", "-0.005"),
+        ("2.5000001", "1", RoundingMode::HalfUp, "3", "0.4999999"),
+    ];
+
+    for (amount, increment, mode, rounded, difference) in cases {
+        let money = Money::new(amount, "USD")?;
+        let (quantised, correction) = money.round_to_increment(&increment.parse()?, mode)?;
+
+        assert_eq!(quantised.amount().to_string(), rounded, "{amount} {mode:?}");
+        assert_eq!(
+            correction.amount().to_string(),
+            difference,
+            "{amount} {mode:?}"
+        );
+        assert_eq!(
+            money
+                .amount()
+                .add(correction.amount())
+                .normalized()
+                .to_string(),
+            quantised.amount().to_string(),
+            "{amount} {mode:?}"
+        );
+    }
+
+    // Quantising away from zero can leave the amount contract even when both inputs fit it.
+    let ceiling = Money::new("99999999999999.999999999999", "USD")?;
+    assert_eq!(
+        ceiling.round_to_increment(&"0.05".parse()?, RoundingMode::HalfEven),
+        Err(MoneyError::RoundingOverflow)
+    );
+    assert_eq!(
+        ceiling.round_to_increment(&"1".parse()?, RoundingMode::Up),
+        Err(MoneyError::RoundingOverflow)
+    );
+    let (stayed, change) = ceiling.round_to_increment(&"1".parse()?, RoundingMode::Down)?;
+    assert_eq!(stayed.amount().to_string(), "99999999999999");
+    assert_eq!(change.amount().to_string(), "-0.999999999999");
+    assert_eq!(stayed.decimals(), 2);
+
+    // An increment with more places than the working scale is refused before any step is counted.
+    assert_eq!(
+        Money::new("1.23", "USD")?
+            .round_to_increment(&"0.0000000000001".parse()?, RoundingMode::HalfUp)
+            .err()
+            .map(MoneyError::code),
+        Some("MONEY_INVALID_SCALE")
+    );
+
+    // The quantised value stays at the scale the currency and the step need, while the correction
+    // keeps the scale where it is exact.
+    let (paid, correction) =
+        Money::new("100.5", "JPY")?.round_to_increment(&"1".parse()?, RoundingMode::HalfUp)?;
+    assert_eq!(paid.amount().to_string(), "101");
+    assert_eq!(paid.decimals(), 0);
+    assert_eq!(paid.minor_units()?, BigInt::from(101));
+    assert_eq!(correction.amount().to_string(), "0.5");
+    assert_eq!(correction.decimals(), 1);
+    assert_eq!(
+        Money::new("0.01", "USD")?.round_to_increment(&trillion, RoundingMode::None),
+        Err(MoneyError::RoundingRequired)
+    );
+    assert_eq!(
+        Money::new("1", "USD")?.round_to_increment(&"0".parse()?, RoundingMode::HalfUp),
+        Err(MoneyError::ZeroIncrement)
+    );
+
     Ok(())
 }
 

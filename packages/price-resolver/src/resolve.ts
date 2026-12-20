@@ -742,7 +742,12 @@ function compareCandidates(
 
   const byAmount = compareAmounts(amountOf(left, amounts), amountOf(right, amounts), currency);
 
-  return byAmount !== 0 ? byAmount : String(left.id).localeCompare(String(right.id));
+  if (byAmount !== 0 || left.id === right.id) {
+    return byAmount;
+  }
+
+  // Distinct spellings may collate equally. Preserve the exact identifier as the final tie-break.
+  return left.id.localeCompare(right.id, 'en') || (left.id < right.id ? -1 : 1);
 }
 
 /**

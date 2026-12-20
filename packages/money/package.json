@@ -1,8 +1,9 @@
 {
   "name": "@ever-co/money",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Exact decimal arithmetic, currency precision, rounding and allocation",
   "license": "Apache-2.0",
+
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ever-co/primitives.git",

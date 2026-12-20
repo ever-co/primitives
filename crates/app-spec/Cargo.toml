@@ -1,0 +1,20 @@
+[package]
+name = "ever-app-spec"
+version = "0.8.0"
+description = "Format, checks and stable issues of the document that describes a web app"
+readme = "README.md"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ever-app-route = { path = "../app-route", version = "0.5.0" }

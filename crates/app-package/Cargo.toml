@@ -1,0 +1,20 @@
+[package]
+name = "ever-app-package"
+version = "0.3.1"
+description = "Reproducible packages of web apps with strict archives and sorted JSON"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ryu-js.workspace = true
+serde.workspace = true
+# Without this feature a decimal number may be read one step beside its nearest value.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+sha2.workspace = true
+unicode-normalization.workspace = true
