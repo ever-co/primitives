@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app-capability", "crates/app-package", "crates/app-policy", "crates/app-route", "crates/app-spec", "crates/catalog-publication", "crates/concurrency", "crates/crypto-envelope", "crates/errors", "crates/formula", "crates/idempotency", "crates/ids", "crates/migration-ownership", "crates/money", "crates/mutation-budget", "crates/otp", "crates/outbound-guard", "crates/pagination", "crates/quantity", "crates/query", "crates/recurrence", "crates/redaction", "crates/regex-safety", "crates/rules", "crates/schedule", "crates/slug", "crates/webhook-signature"]
+members = ["crates/app-capability", "crates/app-package", "crates/app-policy", "crates/app-route", "crates/app-spec", "crates/catalog-publication", "crates/concurrency", "crates/crypto-envelope", "crates/errors", "crates/formula", "crates/idempotency", "crates/ids", "crates/migration-ownership", "crates/money", "crates/mutation-budget", "crates/otp", "crates/outbound-guard", "crates/pagination", "crates/price-resolver", "crates/quantity", "crates/query", "crates/recurrence", "crates/redaction", "crates/regex-safety", "crates/rules", "crates/schedule", "crates/slug", "crates/webhook-signature"]
 
 [workspace.package]
 edition = "2024"
@@ -15,6 +15,8 @@ base64 = { version = "0.23.1", default-features = false, features = ["std"] }
 ctutils = "0.4.9"
 data-encoding = "2.11.1"
 hmac = { version = "0.13.0", features = ["zeroize"] }
+icu_collator = "2.4.1"
+icu_locale_core = "2.4.0"
 jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 jiff-tzdb = "=1.0.0"
 num-bigint = "0.5.1"
