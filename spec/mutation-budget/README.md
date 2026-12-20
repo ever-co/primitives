@@ -23,8 +23,8 @@ TypeScript accepts safe integer inputs and returns a bigint shortfall. It reject
 | `MUTATION_BUDGET_PARTS_INVALID` | Invalid number of parts |
 | `MUTATION_BUDGET_EXHAUSTED` | Valid grant or minimum split exceeds the available rows |
 
-Validate the grant or part count before checking capacity. Exhaustion details contain requested, remaining, total, allocated and shortfall. The shortfall is requested minus remaining and is always positive.
+Validate the grant or part count before checking capacity. Exhaustion details contain requested, remaining, total, allocated and shortfall. The shortfall is requested minus remaining and is always positive. In a refused split, `requested` is the part count the budget could not each give a row to, never one synthetic row, so the shortfall is the rows one more caller would need.
 
 ## Shared examples
 
-Each row in [the accounting cases](vectors/accounting.json) starts a separate budget. Each step holds the operation, input, expected outcome and resulting allocated count. A range is a triple of start, grant and end. Plan results contain a boolean and a decimal string for the exact shortfall. A string refusal omits the common `MUTATION_BUDGET_` prefix.
+Each row in [the accounting cases](vectors/accounting.json) starts a separate budget. Each step holds the operation, input, expected outcome and resulting allocated count. A range is a triple of start, grant and end. Plan results contain a boolean and a decimal string for the exact shortfall. A string refusal omits the common `MUTATION_BUDGET_` prefix. The [exhaustion cases](vectors/exhaustion.json) publish the counts themselves: each row names the refusal code and the detail object it expects, and a shape refusal expects an empty one.
