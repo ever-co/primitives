@@ -1,0 +1,89 @@
+{
+  "claims": [
+    {"product":"store","tables":["stock","stock_item","stock_item_tags"]},
+    {"product":"dispatch","tables":["parcel","stockroom"]}
+  ],
+  "cases": [
+    {
+      "id": "gaps in the ordered history",
+      "steps": [
+        ["register",8,"store",["stock"],null],
+        ["register",2,"dispatch",["parcel"],null],
+        ["register",5,"store",["stock_item"],null],
+        ["history",[],[2,5,8]],
+        ["history",[5],"HISTORY_MISMATCH"],
+        ["history",[2,8],"HISTORY_MISMATCH"],
+        ["history",[2,2],"HISTORY_MISMATCH"],
+        ["history",[2,5,8,8],"HISTORY_MISMATCH"],
+        ["history",[2,5,8],[]],
+        ["history",[2],[5,8]],
+        ["history",[2,5],[8]],
+        ["history",[77],"UNOWNED_MIGRATION"]
+      ]
+    },
+    {
+      "id": "concept registration order",
+      "steps": [
+        ["register",1,"store",["stock_item"],null],
+        ["map","stock","dispatch","CONCEPT_CLAIM_CONFLICT"],
+        ["map","stock","store",null],
+        ["map","stock","store",null],
+        ["map","stock","dispatch","CONCEPT_CLAIM_CONFLICT"],
+        ["register",2,"dispatch",["stock_item"],"CONCEPT_CLAIM_CONFLICT"],
+        ["history",[],[1]]
+      ]
+    },
+    {
+      "id": "all concept matches apply",
+      "steps": [
+        ["map","stock","store",null],
+        ["map","stock_item","dispatch",null],
+        ["register",3,"store",["stock_item_tags"],"CONCEPT_CLAIM_CONFLICT"],
+        ["history",[],[]],
+        ["register",3,"store",["stock","stock"],null],
+        ["register",4,"dispatch",["stockroom"],null],
+        ["history",[],[3,4]]
+      ]
+    },
+    {
+      "id": "atomic claims",
+      "steps": [
+        ["register",2,"store",["stock","unlisted"],"TABLE_UNLISTED"],
+        ["register",4,"dispatch",["stock"],"TABLE_UNLISTED"],
+        ["register",2,"store",["stock"],null],
+        ["register",3,"dispatch",["stock"],"TABLE_CLAIM_CONFLICT"],
+        ["register",2,"dispatch",["parcel"],"DUPLICATE_ORDER"],
+        ["register",3,"outside",["stock"],"PRODUCT_NOT_ALLOWED"],
+        ["register",3,"store",["stock_backup"],"TABLE_UNLISTED"],
+        ["history",[],[2]]
+      ]
+    },
+    {
+      "id": "names and order bounds",
+      "steps": [
+        ["map","stock-1","store","NAME_INVALID"],
+        ["map","stock","outside","PRODUCT_NOT_ALLOWED"],
+        ["register",0,"store",[],"NAME_INVALID"],
+        ["register",0,"store",["bad.name"],"NAME_INVALID"],
+        ["register",-1,"store",["stock"],"ORDER_INVALID"],
+        ["register",9007199254740992,"store",["stock"],"ORDER_INVALID"],
+        ["register",9007199254740991,"store",["stock"],null],
+        ["register",0,"dispatch",["parcel"],null],
+        ["history",[0],[9007199254740991]]
+      ]
+    },
+    {
+      "id": "descriptor bounds",
+      "steps": [
+        ["register",2,"store",["stock"],"BUDGET_MISSING",null],
+        ["register",2,"store",["stock"],"BUDGET_INVALID",0],
+        ["register",2,"store",["stock"],"BUDGET_INVALID",9007199254740992],
+        ["register",2,"store",["stock"],"CHECKSUM_INVALID",5,"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"],
+        ["register",2,"store",["stock"],null,9007199254740991],
+        ["history",[2],"CHECKSUM_MISMATCH","checksum"],
+        ["history",[2],"OWNER_MISMATCH","owner"],
+        ["history",[2],[]]
+      ]
+    }
+  ]
+}
