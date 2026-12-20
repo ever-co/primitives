@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+The codes of the text are in the list: `file_too_large`, `yaml_syntax`, `duplicate_key` and `yaml_alias_limit`, each with its level and sentence, beside `invalid_type` and `out_of_range`, which the text shares with the document. A reader of the text gives them; `checkDocument` gives none. A new text example holds a place that is too deep and a broken syntax after it: the whole text comes first, so it is refused with `yaml_syntax` at `""`.
+
+To upgrade: if your product has its own table of codes or sentences, add these four. A reader of the text that stops at a place that is too deep reads on to the end for the syntax.
+
 ## 0.8.0
 
 Read the document with types: `readDocument` gives an `AppDocument`. The types of both languages are written from the JSON schema, so they have the same fields, and a test finds a schema that was changed without them.

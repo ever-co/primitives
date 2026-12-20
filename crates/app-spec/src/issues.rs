@@ -111,6 +111,10 @@ codes! {
     ServiceUnavailable = "service_unavailable",
     RightsWaiting = "rights_waiting",
     PreviewRightsWithheld = "preview_rights_withheld",
+    FileTooLarge = "file_too_large",
+    YamlSyntax = "yaml_syntax",
+    DuplicateKey = "duplicate_key",
+    YamlAliasLimit = "yaml_alias_limit",
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
