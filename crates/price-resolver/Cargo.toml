@@ -1,0 +1,20 @@
+[package]
+name = "ever-price-resolver"
+version = "0.1.0"
+description = "Exact price selection, list derivation, eligibility and tax preference rules"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-money = { path = "../money", version = "0.1.2" }
+icu_collator.workspace = true
+icu_locale_core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true

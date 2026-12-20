@@ -70,7 +70,8 @@ function generateCatalogContent(packages) {
       const archive = crate.name === 'ever-app-package' && ['serde_json', 'ryu-js', 'sha2', 'unicode-normalization'].includes(dep.name);
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);
       const rules = ['ever-rules', 'ever-formula', 'ever-query'].includes(crate.name) && ['serde_json', 'ryu-js', 'time'].includes(dep.name);
-      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || document || urlParser || retry || calendar || grammar || rules || archive || signedDocument) && dep.kind === null, 'Unexpected dependency ' + dep.name);
+      const pricing = crate.name === 'ever-price-resolver' && ['serde_json', 'time', 'icu_collator', 'icu_locale_core'].includes(dep.name);
+      assert((allowed.has(dep.name) || cursorCodec || slugTables || storageCodec || webhookMac || otp || logFilter || document || urlParser || retry || calendar || grammar || rules || archive || signedDocument || pricing) && dep.kind === null, 'Unexpected dependency ' + dep.name);
       return dep.name + '@' + dep.req;
     }).sort().join(', ') || 'None';
     content += '| [' + crate.name + '](' + dir + '/README.md) | ' + crate.version +
