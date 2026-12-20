@@ -30,6 +30,7 @@
 | [@ever-co/rules](packages/rules/README.md) | 0.1.0 | Scoped business rules, exact decimal comparisons and ordered evaluation traces | @ever-co/money@workspace:^, @ever-co/regex-safety@workspace:^ |
 | [@ever-co/schedule](packages/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence adapter | @ever-co/errors@workspace:^ |
 | [@ever-co/slug](packages/slug/README.md) | 0.1.0 | Explicit slug normalization profiles, strict validation, truncation and stable labels | @ever-co/errors@workspace:^ |
+| [@ever-co/travel-estimate](packages/travel-estimate/README.md) | 0.1.0 | Estimate bounded travel time from distance, speed and a route multiplier | None |
 | [@ever-co/webhook-signature](packages/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | @ever-co/errors@workspace:^ |
 
 ## Rust crates
@@ -64,4 +65,5 @@
 | [ever-rules](crates/rules/README.md) | 0.1.0 | Scoped rule validation, exact comparisons and complete evaluation traces | ever-money@^0.1.2, ever-regex-safety@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-schedule](crates/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence interface | jiff-tzdb@=1.0.0, jiff@^1.1.1 |
 | [ever-slug](crates/slug/README.md) | 0.1.0 | Explicit slug normalization, validation and stable labels | unicode-normalization@=0.1.25 |
+| [ever-travel-estimate](crates/travel-estimate/README.md) | 0.1.0 | Estimate bounded travel time from distance, speed and a route multiplier | None |
 | [ever-webhook-signature](crates/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | hmac@^0.13.0, sha2@^0.11.3 |

@@ -497,6 +497,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-travel-estimate"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-webhook-signature"
 version = "0.1.0"
 dependencies = [
