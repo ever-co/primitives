@@ -1,0 +1,1624 @@
+{
+  "cases": [
+    {
+      "name": "empty",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "0.000000"
+      }
+    },
+    {
+      "name": "fractional units and capture",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1.5",
+            "unitPrice": "19.99",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-1"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "2"
+          }
+        ],
+        "shippingTaxLines": [],
+        "transactions": [
+          {
+            "type": "CAPTURE",
+            "amount": "25"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      }
+    },
+    {
+      "name": "round each line before addition",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "1.005",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "b",
+            "quantity": "1",
+            "unitPrice": "1.005",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "2.020000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "2.020000"
+      }
+    },
+    {
+      "name": "negative half away from zero",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "-1.005",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "-1.010000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "-1.010000"
+      }
+    },
+    {
+      "name": "rounded working product",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "0.5",
+            "unitPrice": "2.009999999999",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "1.010000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "1.010000"
+      }
+    },
+    {
+      "name": "inclusive and exclusive with multiple taxes",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "12",
+            "isTaxInclusive": true
+          },
+          {
+            "id": "b",
+            "quantity": "1",
+            "unitPrice": "10",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [
+          {
+            "id": "i",
+            "amount": "6",
+            "isTaxInclusive": true
+          }
+        ],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-1.20",
+            "netAmount": "1"
+          },
+          {
+            "ownerId": "b",
+            "amount": "0.6",
+            "netAmount": "-0.50"
+          },
+          {
+            "ownerId": "i",
+            "amount": "0",
+            "netAmount": "9"
+          }
+        ],
+        "shippingAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-0.55",
+            "netAmount": "0.5"
+          },
+          {
+            "ownerId": "shipment",
+            "amount": "0.25"
+          }
+        ],
+        "lineTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "1.65"
+          },
+          {
+            "ownerId": "i",
+            "amount": "0.35"
+          },
+          {
+            "ownerId": "b",
+            "amount": "2"
+          }
+        ],
+        "shippingTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "1"
+          }
+        ],
+        "documentAdjustments": [
+          {
+            "ownerId": "all",
+            "amount": "-1.25"
+          },
+          {
+            "ownerId": "all",
+            "amount": "0.75"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "21.250000",
+        "itemDiscountTotal": "2.250000",
+        "itemTaxTotal": "4.000000",
+        "shippingSubtotal": "5.250000",
+        "shippingDiscountTotal": "0.500000",
+        "shippingTaxTotal": "1.000000",
+        "discountTotal": "2.750000",
+        "taxTotal": "4.000000",
+        "grandTotal": "28.750000"
+      }
+    },
+    {
+      "name": "no matching owner",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-3"
+          }
+        ],
+        "shippingAdjustments": [
+          {
+            "ownerId": "cart",
+            "amount": "-2"
+          },
+          {
+            "ownerId": "cart",
+            "amount": "0.5"
+          }
+        ],
+        "lineTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "1"
+          }
+        ],
+        "shippingTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "0.01"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "1.000000",
+        "shippingSubtotal": "0.500000",
+        "shippingDiscountTotal": "2.000000",
+        "shippingTaxTotal": "0.010000",
+        "discountTotal": "2.000000",
+        "taxTotal": "1.000000",
+        "grandTotal": "-0.490000"
+      }
+    },
+    {
+      "name": "zero precision",
+      "input": {
+        "currency": "JPY",
+        "currencyDecimals": 0,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "3.5",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [
+          {
+            "id": "s",
+            "amount": "2.49",
+            "isTaxInclusive": false
+          }
+        ],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "transactions": []
+      },
+      "expected": {
+        "currency": "JPY",
+        "currencyDecimals": 0,
+        "itemSubtotal": "4.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "2.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "6.000000",
+        "creditTotal": "0.000000",
+        "paidTotal": "0.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "6.000000"
+      }
+    },
+    {
+      "name": "three decimals and empty credits",
+      "input": {
+        "currency": "KWD",
+        "currencyDecimals": 3,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "0.0005",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [
+          {
+            "id": "s",
+            "amount": "3.4445",
+            "isTaxInclusive": true
+          }
+        ],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [
+          {
+            "ownerId": "s",
+            "amount": "0.003"
+          }
+        ],
+        "creditLines": []
+      },
+      "expected": {
+        "currency": "KWD",
+        "currencyDecimals": 3,
+        "itemSubtotal": "0.001000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "3.442000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.003000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "3.446000",
+        "creditTotal": "0.000000",
+        "paidTotal": "0.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "3.446000"
+      }
+    },
+    {
+      "name": "maximum six place amount",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 6,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "99999999999999.999999",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 6,
+        "itemSubtotal": "99999999999999.999999",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "99999999999999.999999"
+      }
+    },
+    {
+      "name": "avoid floating conversion",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "3",
+            "unitPrice": "33333333333333.33",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "99999999999999.990000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "99999999999999.990000"
+      }
+    },
+    {
+      "name": "signed credits and overpayment",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "20",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "creditLines": [
+          "12",
+          "-1"
+        ],
+        "transactions": [
+          {
+            "type": "CAPTURE",
+            "amount": "10"
+          },
+          {
+            "type": "AUTHORIZATION",
+            "amount": "20"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "20.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "20.000000",
+        "creditTotal": "11.000000",
+        "paidTotal": "10.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "-1.000000"
+      }
+    },
+    {
+      "name": "transaction signs and categories",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "40",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "transactions": [
+          {
+            "type": "CAPTURE",
+            "amount": "15"
+          },
+          {
+            "type": "CAPTURE",
+            "amount": "-11"
+          },
+          {
+            "type": "CREDIT",
+            "amount": "8"
+          },
+          {
+            "type": "CREDIT",
+            "amount": "-9"
+          },
+          {
+            "type": "MANUAL",
+            "amount": "5"
+          },
+          {
+            "type": "MANUAL",
+            "amount": "-4"
+          },
+          {
+            "type": "REFUND",
+            "amount": "-2"
+          },
+          {
+            "type": "REFUND",
+            "amount": "7"
+          },
+          {
+            "type": "CHARGEBACK",
+            "amount": "-1"
+          },
+          {
+            "type": "VOID",
+            "amount": "-3"
+          },
+          {
+            "type": "VOID",
+            "amount": "4"
+          },
+          {
+            "type": "PENDING",
+            "amount": "50"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "40.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "40.000000",
+        "creditTotal": "0.000000",
+        "paidTotal": "28.000000",
+        "refundedTotal": "10.000000",
+        "outstandingTotal": "22.000000"
+      }
+    },
+    {
+      "name": "working amounts reconcile after posting",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "5",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-3.998"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "5.000000",
+        "itemDiscountTotal": "4.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "4.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "1.000000"
+      }
+    },
+    {
+      "name": "two half discounts post once",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "5",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-0.005"
+          },
+          {
+            "ownerId": "i",
+            "amount": "-0.005"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "5.000000",
+        "itemDiscountTotal": "0.010000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.010000",
+        "taxTotal": "0.000000",
+        "grandTotal": "4.990000"
+      }
+    },
+    {
+      "name": "shipping rounding and fees",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [
+          {
+            "id": "s",
+            "amount": "1.005",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "s2",
+            "amount": "1.005",
+            "isTaxInclusive": false
+          }
+        ],
+        "lineAdjustments": [],
+        "shippingAdjustments": [
+          {
+            "ownerId": "s",
+            "amount": "0.02"
+          },
+          {
+            "ownerId": "s2",
+            "amount": "-0.03"
+          },
+          {
+            "ownerId": "cart",
+            "amount": "-1"
+          }
+        ],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "2.040000",
+        "shippingDiscountTotal": "1.030000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.030000",
+        "taxTotal": "0.000000",
+        "grandTotal": "1.010000"
+      }
+    },
+    {
+      "name": "independent owner namespaces",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "__proto__",
+            "quantity": "1",
+            "unitPrice": "4",
+            "isTaxInclusive": true
+          }
+        ],
+        "shippingMethods": [
+          {
+            "id": "__proto__",
+            "amount": "6",
+            "isTaxInclusive": false
+          }
+        ],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [
+          {
+            "ownerId": "__proto__",
+            "amount": "1"
+          }
+        ],
+        "shippingTaxLines": [
+          {
+            "ownerId": "__proto__",
+            "amount": "2"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "3.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "1.000000",
+        "shippingSubtotal": "6.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "2.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "1.000000",
+        "grandTotal": "12.000000"
+      }
+    },
+    {
+      "name": "fee split at posting precision",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "10",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "b",
+            "quantity": "1",
+            "unitPrice": "10",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "c",
+            "quantity": "1",
+            "unitPrice": "10",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "0.04"
+          },
+          {
+            "ownerId": "b",
+            "amount": "0.03"
+          },
+          {
+            "ownerId": "c",
+            "amount": "0.03"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "expected": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "30.100000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "30.100000"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "name": "duplicate line",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "1",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "2",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "duplicate method",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [
+          {
+            "id": "s",
+            "amount": "1",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "s",
+            "amount": "2",
+            "isTaxInclusive": false
+          }
+        ],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "currency case",
+      "input": {
+        "currency": "usd",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "currency scale above storage",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 7,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "whitespace",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "creditLines": [
+          "1 "
+        ]
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "negative scale",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": -1,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "missing owner name",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [
+          {
+            "ownerId": "",
+            "amount": "1"
+          }
+        ],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "exponent",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "1e2",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "plus sign",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "+1",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "oversized price",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "100000000000000",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "oversized quantity",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1.0000000000001",
+            "unitPrice": "1",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "invalid ignored adjustment",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "two"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "invalid net amount",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [
+          {
+            "ownerId": "a",
+            "amount": "3",
+            "netAmount": "-"
+          }
+        ],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_INVALID_INPUT"
+    },
+    {
+      "name": "unsettled discount",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "20",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-0.005"
+          }
+        ],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "unsettled balance",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "20",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "creditLines": [
+          "0.005"
+        ]
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "unsettled combined discount",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "20",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [
+          {
+            "ownerId": "i",
+            "amount": "-0.004"
+          }
+        ],
+        "shippingAdjustments": [
+          {
+            "ownerId": "s",
+            "amount": "-0.004"
+          }
+        ],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "subtotal overflow",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "1",
+            "unitPrice": "99999999999999.99",
+            "isTaxInclusive": false
+          },
+          {
+            "id": "b",
+            "quantity": "1",
+            "unitPrice": "0.01",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "product overflow",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [
+          {
+            "id": "i",
+            "quantity": "2",
+            "unitPrice": "99999999999999",
+            "isTaxInclusive": false
+          }
+        ],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": []
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "aggregate carry into overflow",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [
+          {
+            "ownerId": "i",
+            "amount": "99999999999999.995"
+          }
+        ],
+        "shippingTaxLines": []
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "negative outstanding overflow",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "lines": [],
+        "shippingMethods": [],
+        "lineAdjustments": [],
+        "shippingAdjustments": [],
+        "lineTaxLines": [],
+        "shippingTaxLines": [],
+        "creditLines": [
+          "99999999999999.99"
+        ],
+        "transactions": [
+          {
+            "type": "CREDIT",
+            "amount": "0.01"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    }
+  ],
+  "mismatches": [
+    {
+      "name": "changed itemSubtotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.010000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed itemDiscountTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "0.010000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed itemTaxTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "0.010000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed shippingSubtotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.010000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed shippingDiscountTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.010000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed shippingTaxTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.010000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed discountTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.010000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed taxTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "0.010000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed grandTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "0.010000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed creditTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.010000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed paidTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "0.010000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed refundedTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.010000",
+        "outstandingTotal": "5.990000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "changed outstandingTotal",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "29.990000",
+        "itemDiscountTotal": "1.000000",
+        "itemTaxTotal": "2.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "1.000000",
+        "taxTotal": "2.000000",
+        "grandTotal": "30.990000",
+        "creditTotal": "0.000000",
+        "paidTotal": "25.000000",
+        "refundedTotal": "0.000000",
+        "outstandingTotal": "0.010000"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "partial ledger",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.000000",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "0.000000",
+        "creditTotal": "0"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "subminor entries",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "1.001",
+        "itemDiscountTotal": "0.000000",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "0.000000",
+        "taxTotal": "0.000000",
+        "grandTotal": "1.001"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    },
+    {
+      "name": "negative discounts",
+      "snapshot": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "itemSubtotal": "0.000000",
+        "itemDiscountTotal": "-1",
+        "itemTaxTotal": "0.000000",
+        "shippingSubtotal": "0.000000",
+        "shippingDiscountTotal": "0.000000",
+        "shippingTaxTotal": "0.000000",
+        "discountTotal": "-1",
+        "taxTotal": "0.000000",
+        "grandTotal": "1"
+      },
+      "code": "TOTALS_NOT_SETTLED"
+    }
+  ]
+}
