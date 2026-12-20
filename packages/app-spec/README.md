@@ -117,7 +117,7 @@ This package judges the document alone. Whether a target can run the app, for ex
 
 `source` may be missing. A product that needs to know where an app comes from has to ask for it.
 
-Limit the size of the file and the number of YAML aliases before you parse it. Only `kind`, `name`, `title` and `spec` are judged, other keys beside them belong to other readers. Fields that start with `x-` are never judged, so nothing may act on them. This also holds for a name of an environment or of a language: `x-prod` is a note of the author and no environment. Use `environmentsOf` instead of reading `environments` yourself.
+Limit the size of the file and the number of YAML aliases before you parse it. A reader of the text refuses it as [the rules of the text](https://github.com/ever-co/primitives/tree/develop/spec/app-spec#the-text) say, with their codes: `file_too_large`, `yaml_syntax`, `duplicate_key` and `yaml_alias_limit` are in the list with their sentences, beside `invalid_type` and `out_of_range`. Only `kind`, `name`, `title` and `spec` are judged, other keys beside them belong to other readers. Fields that start with `x-` are never judged, so nothing may act on them. This also holds for a name of an environment or of a language: `x-prod` is a note of the author and no environment. Use `environmentsOf` instead of reading `environments` yourself.
 
 Check every path again when you open the file, after links are followed. This package cannot see where a link leads.
 
