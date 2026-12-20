@@ -1,0 +1,569 @@
+{
+  "generatedBy": "cargo run --locked --quiet --package ever-advisory-lock --example keys",
+  "keys": [
+    {
+      "domain": "demand_quote_numbering",
+      "key": "5987494949215338942",
+      "member": "primary",
+      "name": "demand_quote_numbering:primary",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_quote_numbering:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_quote_numbering",
+      "key": "-338600102463230026",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_quote_numbering:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_quote_numbering:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_quote_numbering",
+      "key": "7236464160733926159",
+      "member": "tenant-7:org-11",
+      "name": "demand_quote_numbering:tenant-7:org-11",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_quote_numbering:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_quote_numbering",
+      "key": "4966312535026435434",
+      "member": "worker-01",
+      "name": "demand_quote_numbering:worker-01",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_quote_numbering:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_release",
+      "key": "1701541901337523669",
+      "member": "primary",
+      "name": "demand_release:primary",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_release:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_release",
+      "key": "8264212492854282582",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_release:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_release:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_release",
+      "key": "7950577335126899630",
+      "member": "tenant-7:org-11",
+      "name": "demand_release:tenant-7:org-11",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_release:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_release",
+      "key": "8679462091369232163",
+      "member": "worker-01",
+      "name": "demand_release:worker-01",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_release:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_stock_sync",
+      "key": "-2794251830311168226",
+      "member": "primary",
+      "name": "demand_stock_sync:primary",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_stock_sync:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_stock_sync",
+      "key": "8035263039270050524",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_stock_sync:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_stock_sync:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_stock_sync",
+      "key": "5875864829018446470",
+      "member": "tenant-7:org-11",
+      "name": "demand_stock_sync:tenant-7:org-11",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_stock_sync:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_stock_sync",
+      "key": "-6610407624280951120",
+      "member": "worker-01",
+      "name": "demand_stock_sync:worker-01",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_stock_sync:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_warehouse_lock",
+      "key": "2708574780419522698",
+      "member": "primary",
+      "name": "demand_warehouse_lock:primary",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_warehouse_lock:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_warehouse_lock",
+      "key": "-1400320337780658693",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_warehouse_lock:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_warehouse_lock:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_warehouse_lock",
+      "key": "-6449100059072097077",
+      "member": "tenant-7:org-11",
+      "name": "demand_warehouse_lock:tenant-7:org-11",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_warehouse_lock:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_warehouse_lock",
+      "key": "7612455131965960369",
+      "member": "worker-01",
+      "name": "demand_warehouse_lock:worker-01",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_warehouse_lock:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_worker",
+      "key": "5944209722420925198",
+      "member": "primary",
+      "name": "demand_worker:primary",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_worker:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_worker",
+      "key": "-8405685551078528611",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_worker:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_worker:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_worker",
+      "key": "842602095842986799",
+      "member": "tenant-7:org-11",
+      "name": "demand_worker:tenant-7:org-11",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_worker:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "demand_worker",
+      "key": "6573224584952020033",
+      "member": "worker-01",
+      "name": "demand_worker:worker-01",
+      "product": "demand",
+      "sql": "SELECT hashtextextended('demand_worker:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_invoice_numbering",
+      "key": "4940091185093259381",
+      "member": "primary",
+      "name": "gauzy_invoice_numbering:primary",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_invoice_numbering:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_invoice_numbering",
+      "key": "3972264682702380417",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "gauzy_invoice_numbering:2026-12-19T03:00:00Z",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_invoice_numbering:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_invoice_numbering",
+      "key": "6599653437848729331",
+      "member": "tenant-7:org-11",
+      "name": "gauzy_invoice_numbering:tenant-7:org-11",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_invoice_numbering:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_invoice_numbering",
+      "key": "-2750797248649433452",
+      "member": "worker-01",
+      "name": "gauzy_invoice_numbering:worker-01",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_invoice_numbering:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_release",
+      "key": "-8198165411985292339",
+      "member": "primary",
+      "name": "gauzy_release:primary",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_release:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_release",
+      "key": "125759146878314350",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "gauzy_release:2026-12-19T03:00:00Z",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_release:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_release",
+      "key": "-8861734097997238108",
+      "member": "tenant-7:org-11",
+      "name": "gauzy_release:tenant-7:org-11",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_release:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_release",
+      "key": "-1912398175515441402",
+      "member": "worker-01",
+      "name": "gauzy_release:worker-01",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_release:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_timesheet_import",
+      "key": "8314794536454553085",
+      "member": "primary",
+      "name": "gauzy_timesheet_import:primary",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_timesheet_import:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_timesheet_import",
+      "key": "9005131380674307910",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "gauzy_timesheet_import:2026-12-19T03:00:00Z",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_timesheet_import:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_timesheet_import",
+      "key": "6520767547320926574",
+      "member": "tenant-7:org-11",
+      "name": "gauzy_timesheet_import:tenant-7:org-11",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_timesheet_import:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "gauzy_timesheet_import",
+      "key": "4592511911268919477",
+      "member": "worker-01",
+      "name": "gauzy_timesheet_import:worker-01",
+      "product": "gauzy",
+      "sql": "SELECT hashtextextended('gauzy_timesheet_import:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_expense_split",
+      "key": "-5254791198973498765",
+      "member": "primary",
+      "name": "teams_expense_split:primary",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_expense_split:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_expense_split",
+      "key": "-6837167162626414025",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "teams_expense_split:2026-12-19T03:00:00Z",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_expense_split:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_expense_split",
+      "key": "-8064638207178844004",
+      "member": "tenant-7:org-11",
+      "name": "teams_expense_split:tenant-7:org-11",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_expense_split:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_expense_split",
+      "key": "-95541022302061635",
+      "member": "worker-01",
+      "name": "teams_expense_split:worker-01",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_expense_split:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_release",
+      "key": "3948474690566479404",
+      "member": "primary",
+      "name": "teams_release:primary",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_release:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_release",
+      "key": "4460833385150768793",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "teams_release:2026-12-19T03:00:00Z",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_release:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_release",
+      "key": "2252125954866614036",
+      "member": "tenant-7:org-11",
+      "name": "teams_release:tenant-7:org-11",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_release:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_release",
+      "key": "-4163495695399025124",
+      "member": "worker-01",
+      "name": "teams_release:worker-01",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_release:worker-01', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_shift_roster",
+      "key": "-8757626341770611515",
+      "member": "primary",
+      "name": "teams_shift_roster:primary",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_shift_roster:primary', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_shift_roster",
+      "key": "1719023177934870800",
+      "member": "2026-12-19T03:00:00Z",
+      "name": "teams_shift_roster:2026-12-19T03:00:00Z",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_shift_roster:2026-12-19T03:00:00Z', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_shift_roster",
+      "key": "-8493661282952059050",
+      "member": "tenant-7:org-11",
+      "name": "teams_shift_roster:tenant-7:org-11",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_shift_roster:tenant-7:org-11', 4996257056702083384);"
+    },
+    {
+      "domain": "teams_shift_roster",
+      "key": "-8399885225527308547",
+      "member": "worker-01",
+      "name": "teams_shift_roster:worker-01",
+      "product": "teams",
+      "sql": "SELECT hashtextextended('teams_shift_roster:worker-01', 4996257056702083384);"
+    }
+  ],
+  "nameRefusals": [
+    {
+      "code": "LOCK_DOMAIN_INVALID",
+      "domain": "",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_DOMAIN_INVALID",
+      "domain": "Release",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_DOMAIN_INVALID",
+      "domain": "gauzy:release",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_DOMAIN_INVALID",
+      "domain": "1release",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_DOMAIN_INVALID",
+      "domain": "release_name_longer_than_the_thirty_two_byte_limit_of_the_spec",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_MEMBER_INVALID",
+      "domain": "gauzy_release",
+      "member": ""
+    },
+    {
+      "code": "LOCK_MEMBER_INVALID",
+      "domain": "gauzy_release",
+      "member": " padded "
+    },
+    {
+      "code": "LOCK_MEMBER_INVALID",
+      "domain": "gauzy_release",
+      "member": "worker\u0001inside"
+    },
+    {
+      "code": "LOCK_MEMBER_INVALID",
+      "domain": "gauzy_release",
+      "member": "trailing "
+    },
+    {
+      "code": "LOCK_MEMBER_INVALID",
+      "domain": "gauzy_release",
+      "member": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  ],
+  "pairKeys": [
+    {
+      "domain": "demand_shipment_batch",
+      "key1": 3001,
+      "key2": 682101228,
+      "member": "primary",
+      "name": "demand_shipment_batch:primary",
+      "product": "demand",
+      "registeredKey1": 3001
+    },
+    {
+      "domain": "demand_shipment_batch",
+      "key1": 3001,
+      "key2": -987151347,
+      "member": "2026-12-19T03:00:00Z",
+      "name": "demand_shipment_batch:2026-12-19T03:00:00Z",
+      "product": "demand",
+      "registeredKey1": 3001
+    },
+    {
+      "domain": "demand_shipment_batch",
+      "key1": 3001,
+      "key2": 1809019933,
+      "member": "tenant-7:org-11",
+      "name": "demand_shipment_batch:tenant-7:org-11",
+      "product": "demand",
+      "registeredKey1": 3001
+    },
+    {
+      "domain": "demand_shipment_batch",
+      "key1": 3001,
+      "key2": -730706112,
+      "member": "worker-01",
+      "name": "demand_shipment_batch:worker-01",
+      "product": "demand",
+      "registeredKey1": 3001
+    },
+    {
+      "domain": "gauzy_datagrid_export",
+      "key1": 1002,
+      "key2": 1129583286,
+      "member": "primary",
+      "name": "gauzy_datagrid_export:primary",
+      "product": "gauzy",
+      "registeredKey1": 1002
+    },
+    {
+      "domain": "gauzy_datagrid_export",
+      "key1": 1002,
+      "key2": -1772062682,
+      "member": "2026-12-19T03:00:00Z",
+      "name": "gauzy_datagrid_export:2026-12-19T03:00:00Z",
+      "product": "gauzy",
+      "registeredKey1": 1002
+    },
+    {
+      "domain": "gauzy_datagrid_export",
+      "key1": 1002,
+      "key2": 988011494,
+      "member": "tenant-7:org-11",
+      "name": "gauzy_datagrid_export:tenant-7:org-11",
+      "product": "gauzy",
+      "registeredKey1": 1002
+    },
+    {
+      "domain": "gauzy_datagrid_export",
+      "key1": 1002,
+      "key2": -911303272,
+      "member": "worker-01",
+      "name": "gauzy_datagrid_export:worker-01",
+      "product": "gauzy",
+      "registeredKey1": 1002
+    },
+    {
+      "domain": "gauzy_report_build",
+      "key1": 1001,
+      "key2": 1493674910,
+      "member": "primary",
+      "name": "gauzy_report_build:primary",
+      "product": "gauzy",
+      "registeredKey1": 1001
+    },
+    {
+      "domain": "gauzy_report_build",
+      "key1": 1001,
+      "key2": 960374230,
+      "member": "2026-12-19T03:00:00Z",
+      "name": "gauzy_report_build:2026-12-19T03:00:00Z",
+      "product": "gauzy",
+      "registeredKey1": 1001
+    },
+    {
+      "domain": "gauzy_report_build",
+      "key1": 1001,
+      "key2": -1938274598,
+      "member": "tenant-7:org-11",
+      "name": "gauzy_report_build:tenant-7:org-11",
+      "product": "gauzy",
+      "registeredKey1": 1001
+    },
+    {
+      "domain": "gauzy_report_build",
+      "key1": 1001,
+      "key2": -189164195,
+      "member": "worker-01",
+      "name": "gauzy_report_build:worker-01",
+      "product": "gauzy",
+      "registeredKey1": 1001
+    },
+    {
+      "domain": "teams_report_export",
+      "key1": 2001,
+      "key2": 1584731958,
+      "member": "primary",
+      "name": "teams_report_export:primary",
+      "product": "teams",
+      "registeredKey1": 2001
+    },
+    {
+      "domain": "teams_report_export",
+      "key1": 2001,
+      "key2": -645995044,
+      "member": "2026-12-19T03:00:00Z",
+      "name": "teams_report_export:2026-12-19T03:00:00Z",
+      "product": "teams",
+      "registeredKey1": 2001
+    },
+    {
+      "domain": "teams_report_export",
+      "key1": 2001,
+      "key2": 2104162522,
+      "member": "tenant-7:org-11",
+      "name": "teams_report_export:tenant-7:org-11",
+      "product": "teams",
+      "registeredKey1": 2001
+    },
+    {
+      "domain": "teams_report_export",
+      "key1": 2001,
+      "key2": 463583712,
+      "member": "worker-01",
+      "name": "teams_report_export:worker-01",
+      "product": "teams",
+      "registeredKey1": 2001
+    }
+  ],
+  "registryRefusals": [
+    {
+      "code": "LOCK_REGISTRY_DOMAIN_UNKNOWN",
+      "domain": "unallocated_domain",
+      "member": "primary"
+    },
+    {
+      "code": "LOCK_KEY_SPACE_MISMATCH",
+      "domain": "gauzy_report_build",
+      "member": "primary"
+    }
+  ],
+  "seed": "455645525f443138",
+  "version": 1
+}

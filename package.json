@@ -13,7 +13,8 @@
     "typecheck": "nx run-many -t typecheck",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "reports": "node tools/catalog.mjs --write",
-    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && node tools/catalog.mjs && node tools/smoke.mjs && node tools/slug-parity.mjs",
+    "vectors:advisory-lock": "node tools/advisory-lock-vectors.mjs --write",
+    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && node tools/catalog.mjs && node tools/smoke.mjs && node tools/slug-parity.mjs && node tools/advisory-lock-registry.mjs && node tools/advisory-lock-vectors.mjs",
     "affected": "nx affected -t typecheck build",
     "release:private": "node tools/release.mjs"
   },
