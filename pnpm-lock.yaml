@@ -288,6 +288,15 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/invoice-settlement:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
+
   packages/migration-ownership:
     dependencies:
       '@ever-co/errors':
