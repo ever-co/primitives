@@ -65,7 +65,7 @@ function generateCatalogContent(packages) {
       const urlParser = crate.name === 'ever-outbound-guard' && dep.name === 'url';
       const retry = crate.name === 'ever-idempotency' && ['serde_json', 'ryu-js', 'sha2', 'time', 'url'].includes(dep.name);
       const calendar = (crate.name === 'ever-schedule' && ['jiff', 'jiff-tzdb'].includes(dep.name))
-        || (crate.name === 'ever-recurrence' && dep.name === 'time');
+        || (['ever-recurrence', 'ever-number-series'].includes(crate.name) && dep.name === 'time');
       const signedDocument = crate.name === 'ever-app-policy' && ['serde_json', 'sha2'].includes(dep.name);
       const archive = crate.name === 'ever-app-package' && ['serde_json', 'ryu-js', 'sha2', 'unicode-normalization'].includes(dep.name);
       const grammar = crate.name === 'ever-regex-safety' && ['oxc_allocator', 'oxc_regular_expression'].includes(dep.name);

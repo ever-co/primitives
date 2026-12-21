@@ -392,6 +392,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-number-series"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "time",
+]
+
+[[package]]
 name = "ever-order-lifecycle"
 version = "0.1.0"
 dependencies = [
