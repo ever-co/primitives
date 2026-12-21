@@ -498,6 +498,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-return-receipts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-rules"
 version = "0.1.0"
 dependencies = [
