@@ -16,6 +16,7 @@
 | [@ever-co/geo-distance](packages/geo-distance/README.md) | 0.1.0 | Validated geographic points, spherical distances and inclusive radius checks in millimetres | None |
 | [@ever-co/idempotency](packages/idempotency/README.md) | 0.1.0 | Retry plans, request fingerprints and bounded response snapshots | @ever-co/errors@workspace:^ |
 | [@ever-co/ids](packages/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | @ever-co/errors@workspace:^ |
+| [@ever-co/invoice-settlement](packages/invoice-settlement/README.md) | 0.1.0 | Exact invoice balances, overpayments and payment amount validation | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/migration-ownership](packages/migration-ownership/README.md) | 0.1.0 | Explicit migration ownership, shared table claims and applied history checks | @ever-co/errors@workspace:^, @ever-co/mutation-budget@workspace:^ |
 | [@ever-co/money](packages/money/README.md) | 0.1.2 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 | [@ever-co/mutation-budget](packages/mutation-budget/README.md) | 0.1.0 | Per-operation row budgets with atomic reservations, equal splits and plan checks | @ever-co/errors@workspace:^ |

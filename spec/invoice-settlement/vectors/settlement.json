@@ -1,0 +1,942 @@
+{
+  "balances": [
+    {
+      "name": "no receipts",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "100",
+        "payments": []
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "100",
+        "netPaid": "0",
+        "amountDue": "100",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "partial capture",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "100",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "45.1"
+          },
+          {
+            "currency": "EUR",
+            "amount": "4.90"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "100",
+        "netPaid": "50",
+        "amountDue": "50",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "round total once",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "33.333333",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "33.33"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "33.33",
+        "netPaid": "33.33",
+        "amountDue": "0",
+        "credit": "0",
+        "state": "SETTLED"
+      }
+    },
+    {
+      "name": "ignore other currency",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "100",
+        "payments": [
+          {
+            "currency": "USD",
+            "amount": "999"
+          },
+          {
+            "currency": "EUR",
+            "amount": "50"
+          },
+          {
+            "currency": "EUR",
+            "amount": "80"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "100",
+        "netPaid": "130",
+        "amountDue": "0",
+        "credit": "30",
+        "state": "OVERPAID"
+      }
+    },
+    {
+      "name": "refund reopens",
+      "input": {
+        "currency": "JPY",
+        "currencyDecimals": 0,
+        "total": "19.5",
+        "payments": [
+          {
+            "currency": "JPY",
+            "amount": "20"
+          },
+          {
+            "currency": "JPY",
+            "amount": "-1"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "JPY",
+        "roundedTotal": "20",
+        "netPaid": "19",
+        "amountDue": "1",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "negative net",
+      "input": {
+        "currency": "GBP",
+        "currencyDecimals": 2,
+        "total": "1.254",
+        "payments": [
+          {
+            "currency": "GBP",
+            "amount": "-3.99"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "GBP",
+        "roundedTotal": "1.25",
+        "netPaid": "-3.99",
+        "amountDue": "5.24",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "subunit payments add exactly",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "total": "0.015",
+        "payments": [
+          {
+            "currency": "USD",
+            "amount": "0.009"
+          },
+          {
+            "currency": "USD",
+            "amount": "0.011"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "roundedTotal": "0.02",
+        "netPaid": "0.02",
+        "amountDue": "0",
+        "credit": "0",
+        "state": "SETTLED"
+      }
+    },
+    {
+      "name": "half unit credit",
+      "input": {
+        "currency": "KWD",
+        "currencyDecimals": 3,
+        "total": "0.0005",
+        "payments": [
+          {
+            "currency": "KWD",
+            "amount": "0.0015"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "KWD",
+        "roundedTotal": "0.001",
+        "netPaid": "0.0015",
+        "amountDue": "0",
+        "credit": "0.0005",
+        "state": "OVERPAID"
+      }
+    },
+    {
+      "name": "currency override",
+      "input": {
+        "currency": "JPY",
+        "currencyDecimals": 4,
+        "total": "0.00005",
+        "payments": [
+          {
+            "currency": "JPY",
+            "amount": "0.000000000001"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "JPY",
+        "roundedTotal": "0.0001",
+        "netPaid": "0.000000000001",
+        "amountDue": "0.000099999999",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "leading zeroes",
+      "input": {
+        "currency": "BHD",
+        "currencyDecimals": 3,
+        "total": "0006.069500",
+        "payments": [
+          {
+            "currency": "BHD",
+            "amount": "0006.07000"
+          },
+          {
+            "currency": "BHD",
+            "amount": "-0.00"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "BHD",
+        "roundedTotal": "6.07",
+        "netPaid": "6.07",
+        "amountDue": "0",
+        "credit": "0",
+        "state": "SETTLED"
+      }
+    },
+    {
+      "name": "negative tie",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "-1.005",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "-1"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "-1.01",
+        "netPaid": "-1",
+        "amountDue": "0",
+        "credit": "0.01",
+        "state": "OVERPAID"
+      }
+    },
+    {
+      "name": "credit invoice",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 2,
+        "total": "-35.016",
+        "payments": [
+          {
+            "currency": "USD",
+            "amount": "-40"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "roundedTotal": "-35.02",
+        "netPaid": "-40",
+        "amountDue": "4.98",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "negative zero",
+      "input": {
+        "currency": "JPY",
+        "currencyDecimals": 0,
+        "total": "-0.49",
+        "payments": [
+          {
+            "currency": "JPY",
+            "amount": "-0.0000"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "JPY",
+        "roundedTotal": "0",
+        "netPaid": "0",
+        "amountDue": "0",
+        "credit": "0",
+        "state": "SETTLED"
+      }
+    },
+    {
+      "name": "identical entries count twice",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "10",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "5"
+          },
+          {
+            "currency": "EUR",
+            "amount": "5"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "10",
+        "netPaid": "10",
+        "amountDue": "0",
+        "credit": "0",
+        "state": "SETTLED"
+      }
+    },
+    {
+      "name": "full precision",
+      "input": {
+        "currency": "USD",
+        "currencyDecimals": 12,
+        "total": "99999999999999.999999999999",
+        "payments": [
+          {
+            "currency": "USD",
+            "amount": "99999999999999.999999999998"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "USD",
+        "roundedTotal": "99999999999999.999999999999",
+        "netPaid": "99999999999999.999999999998",
+        "amountDue": "0.000000000001",
+        "credit": "0",
+        "state": "OPEN"
+      }
+    },
+    {
+      "name": "wide intermediate cancels",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "0",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "99999999999999.999999999999"
+          },
+          {
+            "currency": "EUR",
+            "amount": "1"
+          },
+          {
+            "currency": "EUR",
+            "amount": "-99999999999999.999999999999"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "EUR",
+        "roundedTotal": "0",
+        "netPaid": "1",
+        "amountDue": "0",
+        "credit": "1",
+        "state": "OVERPAID"
+      }
+    }
+  ],
+  "incoming": [
+    {
+      "name": "positive",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "120.50"
+      },
+      "expected": "120.5"
+    },
+    {
+      "name": "canonical",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "0001.00"
+      },
+      "expected": "1"
+    },
+    {
+      "name": "wrong currency",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "USD",
+        "amount": "1"
+      },
+      "expected": null
+    },
+    {
+      "name": "trailing zeroes",
+      "invoice": {
+        "currency": "JPY",
+        "currencyDecimals": 0
+      },
+      "payment": {
+        "currency": "JPY",
+        "amount": "2.000000"
+      },
+      "expected": "2"
+    },
+    {
+      "name": "fraction",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "0.001"
+      },
+      "expected": null
+    },
+    {
+      "name": "negative",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "-1.23"
+      },
+      "expected": null
+    },
+    {
+      "name": "negative zero",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 0
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "-0.0"
+      },
+      "expected": null
+    },
+    {
+      "name": "zero",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "0"
+      },
+      "expected": null
+    },
+    {
+      "name": "below half",
+      "invoice": {
+        "currency": "KWD",
+        "currencyDecimals": 3
+      },
+      "payment": {
+        "currency": "KWD",
+        "amount": "0.000499"
+      },
+      "expected": null
+    },
+    {
+      "name": "past half",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "0.0051"
+      },
+      "expected": null
+    },
+    {
+      "name": "minimum",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 12
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "0.000000000001"
+      },
+      "expected": "0.000000000001"
+    },
+    {
+      "name": "full width",
+      "invoice": {
+        "currency": "EUR",
+        "currencyDecimals": 12
+      },
+      "payment": {
+        "currency": "EUR",
+        "amount": "99999999999999.999999999999"
+      },
+      "expected": "99999999999999.999999999999"
+    },
+    {
+      "name": "three places",
+      "invoice": {
+        "currency": "BHD",
+        "currencyDecimals": 3
+      },
+      "payment": {
+        "currency": "BHD",
+        "amount": "0.001"
+      },
+      "expected": "0.001"
+    },
+    {
+      "name": "precision override",
+      "invoice": {
+        "currency": "JPY",
+        "currencyDecimals": 2
+      },
+      "payment": {
+        "currency": "JPY",
+        "amount": "0.1"
+      },
+      "expected": "0.1"
+    }
+  ],
+  "errors": [
+    {
+      "name": "lowercase code",
+      "input": {
+        "currency": "eur",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "nonletter code",
+      "input": {
+        "currency": "US1",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "short code",
+      "input": {
+        "currency": "EU",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "leading space",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": " 1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "sign",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "+1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "exponent",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1e2",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "empty",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "missing digit",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1.",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "integer width",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "100000000000000",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "excess precision",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "0.0000000000001",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "negative decimals",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": -1,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "unsupported decimals",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 13,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "fractional decimals",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2.5,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "numeric amount",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": 3
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "foreign malformed",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "JPY",
+            "amount": "x"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "missing amount",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "unknown currency",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "",
+            "amount": "2"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "no list",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": null
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "missing total",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "number",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": 0,
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "0.10"
+          }
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "null payment",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          null
+        ]
+      },
+      "code": "INVOICE_INVALID_INPUT"
+    },
+    {
+      "name": "rounded carry",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "99999999999999.999999999999",
+        "payments": []
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "wide net",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "0",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "99999999999999.999999999999"
+          },
+          {
+            "currency": "EUR",
+            "amount": "1"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "wide refund",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "-99999999999999.999999999999"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "wide credit",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "-1",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "99999999999999.999999999999"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    },
+    {
+      "name": "wide net alone",
+      "input": {
+        "currency": "EUR",
+        "currencyDecimals": 2,
+        "total": "50",
+        "payments": [
+          {
+            "currency": "EUR",
+            "amount": "99999999999999.999999999999"
+          },
+          {
+            "currency": "EUR",
+            "amount": "1"
+          }
+        ]
+      },
+      "code": "MONEY_AMOUNT_OVERFLOW"
+    }
+  ]
+}
