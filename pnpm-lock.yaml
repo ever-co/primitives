@@ -236,6 +236,12 @@ importers:
         specifier: workspace:^
         version: link:../app-route
 
+  packages/bulk:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/cart-totals:
     dependencies:
       '@ever-co/errors':
