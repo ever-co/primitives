@@ -1,0 +1,879 @@
+[
+  {
+    "name": "First contact keeps the configured value",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "2028-03-01T00:00:00.000Z"
+      },
+      "period": "started",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "Zero is a valid starting value",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "NEVER",
+      "lastResetAt": null,
+      "nextValue": 0,
+      "step": 5,
+      "prefix": "",
+      "padding": 0,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 0,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 5,
+        "lastResetAt": null
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 0,
+        "formatted": "0"
+      }
+    }
+  },
+  {
+    "name": "Yearly initialization uses January",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "YEARLY",
+      "lastResetAt": null,
+      "nextValue": 0,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 0,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 1,
+        "lastResetAt": "2028-01-01T00:00:00.000Z"
+      },
+      "period": "started",
+      "issued": {
+        "value": 0,
+        "formatted": "R-0000"
+      }
+    }
+  },
+  {
+    "name": "Monthly initialization on leap day",
+    "input": {
+      "action": "allocate",
+      "at": "2028-02-29T23:59:59.999Z",
+      "policy": "MONTHLY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "📄 / ",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "2028-02-01T00:00:00.000Z"
+      },
+      "period": "started",
+      "issued": {
+        "value": 27,
+        "formatted": "📄 / 0027"
+      }
+    }
+  },
+  {
+    "name": "First two digit year",
+    "input": {
+      "action": "allocate",
+      "at": "0099-01-02T03:04:05.001Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "0099-01-02T00:00:00.000Z"
+      },
+      "period": "started",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "Never keeps a legacy stamp",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "NEVER",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 7,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 34,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "A reset can leave the counter unchanged",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 2,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 2,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 2,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "period": "restarted",
+      "issued": {
+        "value": 1,
+        "formatted": "R-0001"
+      }
+    }
+  },
+  {
+    "name": "One millisecond beyond the previous month",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T00:00:00.000Z",
+      "policy": "MONTHLY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 10,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 11,
+        "lastResetAt": "2028-03-01T00:00:00.000Z"
+      },
+      "period": "restarted",
+      "issued": {
+        "value": 1,
+        "formatted": "R-0001"
+      }
+    }
+  },
+  {
+    "name": "Equal boundary is already current",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-03-01T00:00:00.000Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-03-01T00:00:00.000Z"
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "2028-03-01T00:00:00.000Z"
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "Future stamp stays put",
+    "input": {
+      "action": "allocate",
+      "at": "2028-02-29T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-03-01T23:59:59.000Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "Already inside the month",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "MONTHLY",
+      "lastResetAt": "2028-03-01T01:02:03.004Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-03-01T01:02:03.004Z"
+      },
+      "replacement": {
+        "nextValue": 28,
+        "lastResetAt": "2028-03-01T01:02:03.004Z"
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 27,
+        "formatted": "R-0027"
+      }
+    }
+  },
+  {
+    "name": "Same year preserves the value",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "YEARLY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 2147483645,
+      "step": 2,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 2147483645,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 2147483647,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "period": "unchanged",
+      "issued": {
+        "value": 2147483645,
+        "formatted": "R-2147483645"
+      }
+    }
+  },
+  {
+    "name": "A year can restart an exhausted series",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "YEARLY",
+      "lastResetAt": "2027-12-31T23:59:59.999Z",
+      "nextValue": 2147483647,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 2147483647,
+        "lastResetAt": "2027-12-31T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 2,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "period": "restarted",
+      "issued": {
+        "value": 1,
+        "formatted": "R-0001"
+      }
+    }
+  },
+  {
+    "name": "Administrative reset without allocation",
+    "input": {
+      "action": "reset",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": false
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 1,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "period": "restarted",
+      "issued": null
+    }
+  },
+  {
+    "name": "Advance before first use",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 100
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 100,
+        "lastResetAt": "2028-03-01T00:00:00.000Z"
+      },
+      "period": "started",
+      "issued": null
+    }
+  },
+  {
+    "name": "Advance within new period below old value",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": false,
+      "target": 2
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": "2028-02-29T23:59:59.999Z"
+      },
+      "replacement": {
+        "nextValue": 2,
+        "lastResetAt": "2028-03-01T23:59:59.000Z"
+      },
+      "period": "restarted",
+      "issued": null
+    }
+  },
+  {
+    "name": "Last safe advance by a block",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "NEVER",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 10,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 2147483637
+    },
+    "expected": {
+      "observed": {
+        "nextValue": 27,
+        "lastResetAt": null
+      },
+      "replacement": {
+        "nextValue": 2147483637,
+        "lastResetAt": null
+      },
+      "period": "unchanged",
+      "issued": null
+    }
+  },
+  {
+    "name": "Inactive cannot allocate",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": false
+    },
+    "code": "SERIES_INACTIVE"
+  },
+  {
+    "name": "No manual reset on first use",
+    "input": {
+      "action": "reset",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_RESET_NOT_DUE"
+  },
+  {
+    "name": "No manual reset when disabled by policy",
+    "input": {
+      "action": "reset",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "NEVER",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_RESET_NOT_DUE"
+  },
+  {
+    "name": "No second reset in the period",
+    "input": {
+      "action": "reset",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-03-01T00:00:00.000Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_RESET_NOT_DUE"
+  },
+  {
+    "name": "No advance to the same value",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 27
+    },
+    "code": "SERIES_NOT_FORWARD"
+  },
+  {
+    "name": "No advance back to one at restart",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "2028-02-29T23:59:59.999Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 1
+    },
+    "code": "SERIES_NOT_FORWARD"
+  },
+  {
+    "name": "Allocation overflow",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 2147483646,
+      "step": 2,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_EXHAUSTED"
+  },
+  {
+    "name": "Advance would leave no room for an allocation",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 10,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 2147483638
+    },
+    "code": "SERIES_EXHAUSTED"
+  },
+  {
+    "name": "Negative counter",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": -1,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Oversize counter",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 2147483648,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Missing advance target",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Zero target",
+    "input": {
+      "action": "advance",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true,
+      "target": 0
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Fractional counter",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 3.1,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Zero step",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 0,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Text padding",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": "2",
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Unbounded padding",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 1025,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Wrong active type",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": 0
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Unknown policy",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "WEEKLY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Unknown operation",
+    "input": {
+      "action": "assign",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Non-leap century",
+    "input": {
+      "action": "allocate",
+      "at": "2100-02-29T00:00:00.000Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Rolled midnight",
+    "input": {
+      "action": "allocate",
+      "at": "2027-03-02T24:00:00.000Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Missing milliseconds",
+    "input": {
+      "action": "allocate",
+      "at": "2027-03-02T00:00:00Z",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "UTC offset spelling",
+    "input": {
+      "action": "allocate",
+      "at": "2027-03-02T00:00:00.000+00:00",
+      "policy": "DAILY",
+      "lastResetAt": null,
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "No year zero",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "lastResetAt": "0000-01-01T00:00:00.000Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Invalid stamp even for never",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "NEVER",
+      "lastResetAt": "2027-11-31T00:00:00.000Z",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  },
+  {
+    "name": "Missing stamp",
+    "input": {
+      "action": "allocate",
+      "at": "2028-03-01T23:59:59.999Z",
+      "policy": "DAILY",
+      "nextValue": 27,
+      "step": 1,
+      "prefix": "R-",
+      "padding": 4,
+      "active": true
+    },
+    "code": "SERIES_INVALID_INPUT"
+  }
+]
