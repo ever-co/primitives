@@ -33,6 +33,7 @@
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.1.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
 | [@ever-co/regex-safety](packages/regex-safety/README.md) | 0.1.0 | Structural checks and stable verdicts for bounded, whole-value JavaScript patterns | None |
+| [@ever-co/retry-delay](packages/retry-delay/README.md) | 0.1.0 | Calculate retry delays from an attempt budget, delay steps and optional jitter | @ever-co/errors@workspace:^ |
 | [@ever-co/return-receipts](packages/return-receipts/README.md) | 0.1.0 | Plan exact return receipts and outstanding quantities across all requested lines | @ever-co/errors@workspace:^ |
 | [@ever-co/rules](packages/rules/README.md) | 0.1.0 | Scoped business rules, exact decimal comparisons and ordered evaluation traces | @ever-co/money@workspace:^, @ever-co/regex-safety@workspace:^ |
 | [@ever-co/schedule](packages/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence adapter | @ever-co/errors@workspace:^ |
@@ -76,6 +77,7 @@
 | [ever-recurrence](crates/recurrence/README.md) | 0.1.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
 | [ever-redaction](crates/redaction/README.md) | 0.1.0 | Local masking for JSON records, diagnostic messages and URL metadata | regex@^1.13.2, serde_json@^1, unicode-normalization@=0.1.25 |
 | [ever-regex-safety](crates/regex-safety/README.md) | 0.1.0 | Structural checks for bounded JavaScript whole-value patterns | oxc_allocator@=0.163.0, oxc_regular_expression@=0.163.0 |
+| [ever-retry-delay](crates/retry-delay/README.md) | 0.1.0 | Calculate retry delays from an attempt budget, delay steps and optional jitter | None |
 | [ever-return-receipts](crates/return-receipts/README.md) | 0.1.0 | Plan exact return receipts and outstanding quantities across all requested lines | serde@^1 |
 | [ever-rules](crates/rules/README.md) | 0.1.0 | Scoped rule validation, exact comparisons and complete evaluation traces | ever-money@^0.1.2, ever-regex-safety@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-schedule](crates/schedule/README.md) | 0.1.0 | Five-field cron, wall-clock scheduling and a host recurrence interface | jiff-tzdb@=1.0.0, jiff@^1.1.1 |
