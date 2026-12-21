@@ -1,0 +1,19 @@
+[package]
+name = "ever-number-series"
+version = "0.1.0"
+description = "Plan numbered allocations, advances and UTC period resets"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
