@@ -56,6 +56,7 @@
 | [ever-geo-distance](crates/geo-distance/README.md) | 0.1.0 | Validated geographic points, spherical distances and inclusive radius checks in millimetres | serde@^1 |
 | [ever-idempotency](crates/idempotency/README.md) | 0.1.0 | Retry decisions, canonical request fingerprints and bounded response snapshots | ryu-js@^1.0.4, serde_json@^1, sha2@^0.11.3, time@^0.3.55, url@^2.5.9 |
 | [ever-ids](crates/ids/README.md) | 0.1.0 | Sortable identifiers and UUIDv4 from caller-supplied time and entropy | None |
+| [ever-invoice-settlement](crates/invoice-settlement/README.md) | 0.1.0 | Exact invoice balances, overpayments and payment amount validation | ever-money@^0.1.2, serde@^1 |
 | [ever-migration-ownership](crates/migration-ownership/README.md) | 0.1.0 | Migration and table ownership derived from release descriptors | ever-errors@^0.1.0, ever-mutation-budget@^0.1.0 |
 | [ever-money](crates/money/README.md) | 0.1.2 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
 | [ever-mutation-budget](crates/mutation-budget/README.md) | 0.1.0 | Declared mutation budgets a call can consume, reporting the exhaustion | ever-errors@^0.1.0 |

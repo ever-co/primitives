@@ -357,6 +357,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-invoice-settlement"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-migration-ownership"
 version = "0.1.0"
 dependencies = [
