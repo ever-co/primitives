@@ -582,6 +582,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-unit-conversion"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-webhook-signature"
 version = "0.1.0"
 dependencies = [
