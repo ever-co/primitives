@@ -1,0 +1,848 @@
+[
+  {
+    "name": "Default item",
+    "request": {
+      "items": [
+        {}
+      ]
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 1,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "upsert"
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "name": "Retain valid positions",
+    "request": {
+      "items": [
+        {
+          "op": "create",
+          "sku": "red"
+        },
+        {
+          "op": "invalid"
+        },
+        {
+          "op": "update"
+        },
+        {
+          "op": "delete",
+          "id": "x"
+        },
+        {}
+      ]
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 5,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "create"
+        },
+        {
+          "index": 3,
+          "operation": "delete"
+        },
+        {
+          "index": 4,
+          "operation": "upsert"
+        }
+      ],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 2,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Refuse the request before an atomic write",
+    "request": {
+      "items": [
+        {
+          "op": "create",
+          "sku": "red"
+        },
+        {
+          "op": "invalid"
+        },
+        {
+          "op": "update"
+        },
+        {
+          "op": "delete",
+          "id": "x"
+        },
+        {}
+      ],
+      "atomic": true
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": true,
+      "total": 5,
+      "strategy": "refuse",
+      "pending": [],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 2,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Preview valid positions",
+    "request": {
+      "items": [
+        {
+          "op": "create",
+          "sku": "red"
+        },
+        {
+          "op": "invalid"
+        },
+        {
+          "op": "update"
+        },
+        {
+          "op": "delete",
+          "id": "x"
+        },
+        {}
+      ],
+      "dryRun": true
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": true,
+      "atomic": false,
+      "total": 5,
+      "strategy": "preview",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "create"
+        },
+        {
+          "index": 3,
+          "operation": "delete"
+        },
+        {
+          "index": 4,
+          "operation": "upsert"
+        }
+      ],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 2,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Refuse malformed atomic previews",
+    "request": {
+      "items": [
+        {
+          "op": "create",
+          "sku": "red"
+        },
+        {
+          "op": "invalid"
+        },
+        {
+          "op": "update"
+        },
+        {
+          "op": "delete",
+          "id": "x"
+        },
+        {}
+      ],
+      "dryRun": true,
+      "atomic": true
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": true,
+      "atomic": true,
+      "total": 5,
+      "strategy": "refuse",
+      "pending": [],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 2,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Atomic preview needs no writes",
+    "request": {
+      "items": [
+        {
+          "op": "delete",
+          "id": 0
+        }
+      ],
+      "atomic": true,
+      "dryRun": true
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": true,
+      "atomic": true,
+      "total": 1,
+      "strategy": "preview",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "delete"
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "name": "Replace mode does not imply a different operation",
+    "request": {
+      "items": [
+        {
+          "op": "upsert"
+        },
+        {}
+      ],
+      "mode": "replace",
+      "atomic": true
+    },
+    "limits": {},
+    "expected": {
+      "mode": "replace",
+      "dryRun": false,
+      "atomic": true,
+      "total": 2,
+      "strategy": "atomic",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "upsert"
+        },
+        {
+          "index": 1,
+          "operation": "upsert"
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "name": "Reject every malformed slot",
+    "request": {
+      "items": [
+        null,
+        "bad",
+        [],
+        true,
+        42
+      ]
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 5,
+      "strategy": "refuse",
+      "pending": [],
+      "issues": [
+        {
+          "index": 0,
+          "reason": "invalidItem",
+          "field": null
+        },
+        {
+          "index": 1,
+          "reason": "invalidItem",
+          "field": null
+        },
+        {
+          "index": 2,
+          "reason": "invalidItem",
+          "field": null
+        },
+        {
+          "index": 3,
+          "reason": "invalidItem",
+          "field": null
+        },
+        {
+          "index": 4,
+          "reason": "invalidItem",
+          "field": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "No coercion of operation names",
+    "request": {
+      "items": [
+        {
+          "op": null
+        },
+        {
+          "op": 2
+        },
+        {
+          "op": "Delete"
+        },
+        {
+          "op": {}
+        }
+      ]
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 4,
+      "strategy": "refuse",
+      "pending": [],
+      "issues": [
+        {
+          "index": 0,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 1,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 2,
+          "reason": "invalidOperation",
+          "field": "op"
+        },
+        {
+          "index": 3,
+          "reason": "invalidOperation",
+          "field": "op"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Check presence only",
+    "request": {
+      "items": [
+        {
+          "op": "delete",
+          "id": 0
+        },
+        {
+          "op": "delete",
+          "id": false
+        },
+        {
+          "op": "update",
+          "id": ""
+        },
+        {
+          "op": "update",
+          "id": null
+        }
+      ]
+    },
+    "limits": {},
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 4,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "delete"
+        },
+        {
+          "index": 1,
+          "operation": "delete"
+        },
+        {
+          "index": 2,
+          "operation": "update"
+        }
+      ],
+      "issues": [
+        {
+          "index": 3,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "First missing field follows policy order",
+    "request": {
+      "items": [
+        {
+          "op": "create"
+        },
+        {
+          "op": "create",
+          "sku": 0
+        },
+        {
+          "op": "create",
+          "sku": "x",
+          "units": 3
+        }
+      ]
+    },
+    "limits": {
+      "required": {
+        "create": [
+          "sku",
+          "units"
+        ]
+      }
+    },
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 3,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 2,
+          "operation": "create"
+        }
+      ],
+      "issues": [
+        {
+          "index": 0,
+          "reason": "missingField",
+          "field": "sku"
+        },
+        {
+          "index": 1,
+          "reason": "missingField",
+          "field": "units"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Empty list replaces the default",
+    "request": {
+      "items": [
+        {
+          "op": "delete"
+        },
+        {
+          "op": "update"
+        }
+      ]
+    },
+    "limits": {
+      "required": {
+        "delete": []
+      }
+    },
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 2,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "delete"
+        }
+      ],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "missingField",
+          "field": "id"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Operation-specific identity",
+    "request": {
+      "items": [
+        {
+          "op": "update",
+          "slug": "ok"
+        },
+        {
+          "op": "update",
+          "id": "ok"
+        },
+        {}
+      ]
+    },
+    "limits": {
+      "required": {
+        "update": [
+          "slug"
+        ],
+        "upsert": [
+          "key"
+        ]
+      }
+    },
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 3,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "update"
+        }
+      ],
+      "issues": [
+        {
+          "index": 1,
+          "reason": "missingField",
+          "field": "slug"
+        },
+        {
+          "index": 2,
+          "reason": "missingField",
+          "field": "key"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Exactly the configured limit",
+    "request": {
+      "items": [
+        {},
+        {}
+      ]
+    },
+    "limits": {
+      "cap": 2
+    },
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 2,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 0,
+          "operation": "upsert"
+        },
+        {
+          "index": 1,
+          "operation": "upsert"
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "name": "Do not inherit a required field",
+    "request": {
+      "items": [
+        {},
+        {
+          "constructor": 0
+        }
+      ]
+    },
+    "limits": {
+      "required": {
+        "upsert": [
+          "constructor"
+        ]
+      }
+    },
+    "expected": {
+      "mode": "upsert",
+      "dryRun": false,
+      "atomic": false,
+      "total": 2,
+      "strategy": "individual",
+      "pending": [
+        {
+          "index": 1,
+          "operation": "upsert"
+        }
+      ],
+      "issues": [
+        {
+          "index": 0,
+          "reason": "missingField",
+          "field": "constructor"
+        }
+      ]
+    }
+  },
+  {
+    "name": "No object",
+    "request": null,
+    "limits": {},
+    "code": "BULK_INVALID_REQUEST"
+  },
+  {
+    "name": "No envelope array",
+    "request": [],
+    "limits": {},
+    "code": "BULK_INVALID_REQUEST"
+  },
+  {
+    "name": "No list",
+    "request": {},
+    "limits": {},
+    "code": "BULK_ITEMS_REQUIRED"
+  },
+  {
+    "name": "Text list",
+    "request": {
+      "items": "abc"
+    },
+    "limits": {},
+    "code": "BULK_ITEMS_REQUIRED"
+  },
+  {
+    "name": "Empty list",
+    "request": {
+      "items": [],
+      "mode": "invalid"
+    },
+    "limits": {},
+    "code": "BULK_ITEMS_REQUIRED"
+  },
+  {
+    "name": "Cap before mode",
+    "request": {
+      "items": [
+        null,
+        {}
+      ],
+      "mode": "invalid"
+    },
+    "limits": {
+      "cap": 1
+    },
+    "code": "BULK_LIMIT_EXCEEDED"
+  },
+  {
+    "name": "Invalid mode",
+    "request": {
+      "items": [
+        {}
+      ],
+      "mode": "update",
+      "atomic": 1
+    },
+    "limits": {},
+    "code": "BULK_INVALID_MODE"
+  },
+  {
+    "name": "Null mode",
+    "request": {
+      "items": [
+        {}
+      ],
+      "mode": null
+    },
+    "limits": {},
+    "code": "BULK_INVALID_MODE"
+  },
+  {
+    "name": "Atomic before preview",
+    "request": {
+      "items": [
+        {}
+      ],
+      "atomic": 0,
+      "dryRun": 1
+    },
+    "limits": {},
+    "code": "BULK_INVALID_ATOMIC"
+  },
+  {
+    "name": "Null atomic flag",
+    "request": {
+      "items": [
+        {}
+      ],
+      "atomic": null
+    },
+    "limits": {},
+    "code": "BULK_INVALID_ATOMIC"
+  },
+  {
+    "name": "Preview flag is strict",
+    "request": {
+      "items": [
+        {}
+      ],
+      "dryRun": "false"
+    },
+    "limits": {},
+    "code": "BULK_INVALID_DRY_RUN"
+  },
+  {
+    "name": "Null limits",
+    "request": null,
+    "limits": null,
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Array limits",
+    "request": null,
+    "limits": [],
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Zero cap",
+    "request": null,
+    "limits": {
+      "cap": 0
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Fractional cap",
+    "request": null,
+    "limits": {
+      "cap": 1.5
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Oversized cap",
+    "request": null,
+    "limits": {
+      "cap": 2147483648
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Null cap",
+    "request": null,
+    "limits": {
+      "cap": null
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Unknown requirement",
+    "request": null,
+    "limits": {
+      "required": {
+        "replace": []
+      }
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Array requirements",
+    "request": null,
+    "limits": {
+      "required": []
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Empty field name",
+    "request": null,
+    "limits": {
+      "required": {
+        "update": [
+          ""
+        ]
+      }
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Wrong key type",
+    "request": null,
+    "limits": {
+      "required": {
+        "delete": [
+          1
+        ]
+      }
+    },
+    "code": "BULK_INVALID_LIMITS"
+  },
+  {
+    "name": "Missing list",
+    "request": null,
+    "limits": {
+      "required": {
+        "create": null
+      }
+    },
+    "code": "BULK_INVALID_LIMITS"
+  }
+]
