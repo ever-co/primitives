@@ -273,6 +273,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-cart-totals"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-catalog-publication"
 version = "0.1.0"
 dependencies = [

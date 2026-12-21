@@ -1,0 +1,19 @@
+[package]
+name = "ever-cart-totals"
+version = "0.1.0"
+description = "Exact cart totals and order balances from priced lines, tax, shipping and settled payments"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-money = { path = "../money", version = "0.1.2" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
