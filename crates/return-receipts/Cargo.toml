@@ -1,0 +1,18 @@
+[package]
+name = "ever-return-receipts"
+version = "0.1.0"
+description = "Plan exact return receipts and outstanding quantities across all requested lines"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
