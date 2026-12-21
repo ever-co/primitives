@@ -236,6 +236,15 @@ importers:
         specifier: workspace:^
         version: link:../app-route
 
+  packages/cart-totals:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
+
   packages/catalog-publication:
     dependencies:
       '@ever-co/errors':
