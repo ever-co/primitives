@@ -377,6 +377,12 @@ importers:
 
   packages/regex-safety: {}
 
+  packages/return-receipts:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/rules:
     dependencies:
       '@ever-co/money':
