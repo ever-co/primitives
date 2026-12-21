@@ -40,6 +40,7 @@
 | [@ever-co/slug](packages/slug/README.md) | 0.1.0 | Explicit slug normalization profiles, strict validation, truncation and stable labels | @ever-co/errors@workspace:^ |
 | [@ever-co/tax-basis](packages/tax-basis/README.md) | 0.1.0 | Exact per-unit, net and compound tax calculations for ordered parts | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/travel-estimate](packages/travel-estimate/README.md) | 0.1.0 | Estimate bounded travel time from distance, speed and a route multiplier | None |
+| [@ever-co/unit-conversion](packages/unit-conversion/README.md) | 0.1.0 | Convert signed decimal quantities between units with exact factors and target rounding | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/webhook-signature](packages/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | @ever-co/errors@workspace:^ |
 
 ## Rust crates
@@ -84,4 +85,5 @@
 | [ever-slug](crates/slug/README.md) | 0.1.0 | Explicit slug normalization, validation and stable labels | unicode-normalization@=0.1.25 |
 | [ever-tax-basis](crates/tax-basis/README.md) | 0.1.0 | Exact per-unit, net and compound tax calculations for ordered parts | ever-money@^0.1.2, serde@^1 |
 | [ever-travel-estimate](crates/travel-estimate/README.md) | 0.1.0 | Estimate bounded travel time from distance, speed and a route multiplier | None |
+| [ever-unit-conversion](crates/unit-conversion/README.md) | 0.1.0 | Convert signed decimal quantities between units with exact factors and target rounding | ever-money@^0.1.2 |
 | [ever-webhook-signature](crates/webhook-signature/README.md) | 0.1.0 | Timestamped webhook signatures with raw byte verification and rotating secrets | hmac@^0.13.0, sha2@^0.11.3 |

@@ -433,6 +433,15 @@ importers:
 
   packages/travel-estimate: {}
 
+  packages/unit-conversion:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
+
   packages/webhook-signature:
     dependencies:
       '@ever-co/errors':
