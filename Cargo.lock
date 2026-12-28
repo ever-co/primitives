@@ -374,6 +374,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-job-attempts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-migration-ownership"
 version = "0.1.0"
 dependencies = [
