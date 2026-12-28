@@ -27,6 +27,7 @@
 | [@ever-co/order-lifecycle](packages/order-lifecycle/README.md) | 0.1.0 | Guarded order status transitions and timestamp selection | @ever-co/errors@workspace:^ |
 | [@ever-co/otp](packages/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | @ever-co/errors@workspace:^ |
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
+| [@ever-co/outbox-heads](packages/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | @ever-co/errors@workspace:^ |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
 | [@ever-co/price-resolver](packages/price-resolver/README.md) | 0.1.0 | Price candidate eligibility, derivation, tie-break and resolution reporting | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
