@@ -401,6 +401,12 @@ importers:
         specifier: workspace:^
         version: link:../pagination
 
+  packages/receipt-value:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/recurrence: {}
 
   packages/redaction: {}

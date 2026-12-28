@@ -33,6 +33,7 @@
 | [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
 | [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
+| [@ever-co/receipt-value](packages/receipt-value/README.md) | 0.1.0 | Allocate a posted value across partial receipts by cumulative quantity | @ever-co/errors@workspace:^ |
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.2.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
 | [@ever-co/regex-safety](packages/regex-safety/README.md) | 0.1.0 | Structural checks and stable verdicts for bounded, whole-value JavaScript patterns | None |
