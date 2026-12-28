@@ -17,6 +17,67 @@ test('rejects undeclared imports, product namespaces, deep links, and unused dep
   expect(checkPackage({ ...pkg, dependencies: { '@ever-co/money': '0.1.0' } }, ['@ever-co/money'], known)).toEqual([]);
 });
 
+describe('built package dependencies', () => {
+  const pkg = { name: '@ever-co/receipt', nx: { tags: ['layer:primitive'] },
+    dependencies: { '@ever-co/money': '^0.1.0' } };
+  const layers = new Map([['@ever-co/money', 'primitive'], ['@ever-co/errors', 'primitive']]);
+  let checkOutput, checkDistribution;
+  beforeAll(async () => { ({ checkOutput, checkDistribution } = await import('./check-output.mjs')); });
+
+  test('the smoke check discovers a declaration-only dependency in a nested directory', () => {
+    const { mkdirSync, mkdtempDisposableSync, writeFileSync } = require('node:fs');
+    const { join } = require('node:path');
+    const tmp = mkdtempDisposableSync(join(require('node:os').tmpdir(), 'built-package-'));
+    try {
+      const current = { ...pkg, dir: tmp.path };
+      const dist = join(tmp.path, 'dist');
+      mkdirSync(join(dist, 'types'), { recursive: true });
+      expect(checkDistribution(current, layers)).toEqual(['No built files for ' + pkg.name]);
+      writeFileSync(join(dist, 'index.js'), 'export const count = 1;');
+      expect(checkDistribution(current, layers)).toEqual([]);
+      writeFileSync(join(dist, 'types', 'index.d.ts'), "export type { ErrorData } from '@ever-co/errors';");
+      expect(checkDistribution(current, layers)).toContain(
+        '@ever-co/receipt: undeclared dependency @ever-co/errors');
+    } finally { tmp.remove(); }
+  });
+
+  test.each([
+    ['index.js', "export { DomainError } from '@ever-co/errors';"],
+    ['index.cjs', "require('@ever-co/errors');"],
+    ['index.d.ts', "import type { ErrorData } from '@ever-co/errors';"],
+    ['index.d.cts', "type Data = import('@ever-co/errors').ErrorData;"],
+  ])('checks dependencies introduced only in %s', (file, source) => {
+    expect(checkOutput(pkg, layers, [[file, source]])).toContain(
+      '@ever-co/receipt: undeclared dependency @ever-co/errors');
+  });
+
+  test('keeps unused dependency checks on source when the compiler erases an import', () => {
+    expect(checkPackage(pkg, [], layers)).toContain('@ever-co/receipt: unused dependency @ever-co/money');
+    expect(checkOutput(pkg, layers, [['index.js', 'export const count = 1;']])).toEqual([]);
+  });
+
+  test('permits local chunks but rejects paths outside the distribution', () => {
+    const files = [['index.js', "import './parts/a.js';"], ['parts/a.js', "import '../b.js';"],
+      ['b.js', "export * from '@ever-co/money';"]];
+    expect(checkOutput(pkg, layers, files)).toEqual([]);
+    expect(checkOutput(pkg, layers, [['parts\\a.cjs', "require('../b.cjs');"]])).toEqual([]);
+    expect(checkOutput(pkg, layers, [['parts\\a.cjs', "require('../../src/x.cjs');"]]))
+      .toEqual([expect.stringContaining('outside dist')]);
+    expect(checkOutput(pkg, layers, [['parts/a.js', "import '../../src/internal.js';"]]))
+      .toEqual([expect.stringContaining('outside dist')]);
+    expect(checkOutput(pkg, layers, [['index.cjs', "require('..');"]]))
+      .toEqual([expect.stringContaining('outside dist')]);
+    expect(checkOutput(pkg, layers, [['index.js', "import '.missing';"]]))
+      .toContain('@ever-co/receipt: undeclared dependency .missing');
+  });
+
+  test('checks forbidden subpaths and nonliteral imports before loading a package', () => {
+    const result = checkOutput(pkg, layers, [['index.js', "import '@ever-co/money/dist/x'; import(path);"]]);
+    expect(result).toContain('@ever-co/receipt: non-public subpath @ever-co/money/dist/x');
+    expect(result.some(e => e.includes('Nonliteral dependency'))).toBe(true);
+  });
+});
+
 describe('auditImports', () => {
   test('import declarations in occurrence order', () => {
     const source = `
