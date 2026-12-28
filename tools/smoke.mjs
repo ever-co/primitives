@@ -4,9 +4,18 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkDistribution } from './check-output.mjs';
+import { layerOf } from './check-package.mjs';
 import { packages } from './workspace.mjs';
 
-for (const pkg of packages()) {
+const all = packages();
+const layers = new Map(all.map(pkg => [pkg.name, layerOf(pkg)]));
+for (const pkg of all) {
+  const issues = checkDistribution(pkg, layers);
+  assert.deepEqual(issues, [], issues.join('\n'));
+}
+
+for (const pkg of all) {
   const from = pathToFileURL(resolve(pkg.dir, 'package.json'));
   const esm = await import(new URL(pkg.exports['.'].import.default, from));
   const require = createRequire(from);
