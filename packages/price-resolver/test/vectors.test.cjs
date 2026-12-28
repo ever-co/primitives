@@ -15,7 +15,7 @@ const VECTOR_DIRECTORY = '../../../spec/price-resolver/vectors';
 
 /** Every vector file and how many rows the specification says it holds. */
 const FILES = [
-  ['functions.json', 44],
+  ['functions.json', 47],
   ['edges.json', 14],
   ['eligibility.json', 26],
   ['windows.json', 12],
@@ -27,7 +27,7 @@ const FILES = [
   ['precedence.json', 18],
   ['references.json', 12],
   ['tax.json', 18],
-  ['margin.json', 11],
+  ['margin.json', 15],
   ['validation.json', 22],
 ];
 

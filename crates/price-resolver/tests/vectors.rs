@@ -111,7 +111,7 @@ macro_rules! vectors {
     };
 }
 
-vectors!(functions, 44);
+vectors!(functions, 47);
 vectors!(edges, 14);
 vectors!(eligibility, 26);
 vectors!(windows, 12);
@@ -123,5 +123,5 @@ vectors!(bases, 12);
 vectors!(precedence, 18);
 vectors!(references, 12);
 vectors!(tax, 18);
-vectors!(margin, 11);
+vectors!(margin, 15);
 vectors!(validation, 22);

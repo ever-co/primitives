@@ -428,5 +428,29 @@
     "note": "a floor that is not a decimal is refused, not rounded",
     "input": { "call": "minimumPriceForMargin", "args": ["8", "25%", "USD"] },
     "expect": { "throws": "PRICE_INVALID_DECIMAL" }
+  },
+  {
+    "id": "MM09",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "a repeating floor retains twelve decimal places",
+    "input": { "call": "minimumPriceForMargin", "args": ["1", "0.1", "USD"] },
+    "expect": { "result": "1.111111111111" }
+  },
+  {
+    "id": "MM10",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "the last working digit rounds up on a repeating quotient",
+    "input": { "call": "minimumPriceForMargin", "args": ["2", "0.25", "USD"] },
+    "expect": { "result": "2.666666666667" }
+  },
+  {
+    "id": "MM11",
+    "rule": "C43",
+    "anchor": "PPS:1794-1809",
+    "note": "the smallest cost and margin expose the twelfth decimal place",
+    "input": { "call": "minimumPriceForMargin", "args": ["0.000001", "0.000001", "USD"] },
+    "expect": { "result": "0.000001000001" }
   }
 ]

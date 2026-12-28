@@ -264,5 +264,117 @@
         { "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }
       ]
     }
+  },
+  {
+    "id": "MG12",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "one ninth above cost exceeds the six-place price by a fraction of a storage unit",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "1.111111",
+            "costAmount": "1",
+            "minMarginPercent": "0.1"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "1.111111",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG13",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "the next storage unit clears the same repeating floor",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "1.111112",
+            "costAmount": "1",
+            "minMarginPercent": "0.1"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "1.111112",
+      "notices": []
+    }
+  },
+  {
+    "id": "MG14",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "a difference in the twelfth decimal place still triggers the margin notice",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "0.000001",
+            "costAmount": "0.000001",
+            "minMarginPercent": "0.000001"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "0.000001",
+      "notices": [{ "candidateId": "R1", "code": "MARGIN_BELOW_MINIMUM" }]
+    }
+  },
+  {
+    "id": "MG15",
+    "rule": "C44",
+    "anchor": "PPS:1853-1858",
+    "note": "the next storage unit clears the smallest positive cost and margin",
+    "input": {
+      "request": {
+        "currency": "USD",
+        "at": "2026-06-15T12:00:00.000Z",
+        "lists": [],
+        "candidates": [
+          {
+            "id": "R1",
+            "currency": "USD",
+            "amount": "0.000002",
+            "costAmount": "0.000001",
+            "minMarginPercent": "0.000001"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "kind": "RESOLVED",
+      "priceId": "R1",
+      "amount": "0.000002",
+      "notices": []
+    }
   }
 ]

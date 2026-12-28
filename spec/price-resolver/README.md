@@ -320,7 +320,9 @@ Every rule the primitive implements, in the order it applies, with the pinned so
 42. **The preference port is asked about the keys the request states, in the fixed order currency →
     region → channel**, and stops at the first answer. `PPREF:99-130`.
 43. **The margin floor is `cost / (1 − minMarginPercent)`** and refuses `PRICE_BELOW_MIN_MARGIN` when the
-    divisor is not positive: no price satisfies a 100 % margin. `minimumPriceForMargin` `PPS:1794-1809`.
+    divisor is zero or negative. Keep the floor at the twelve-place working scale when comparing a
+    six-place price. Rounding the floor to storage scale first can hide a shortfall.
+    `minimumPriceForMargin` `PPS:1794-1809`.
 44. **At resolution time the margin guard reports and never refuses**: `MARGIN_BELOW_MINIMUM` when the
     resolved amount is below the floor, `MARGIN_UNCHECKED` when the floor could not be computed.
     `marginNotice` `PPS:1828-1860`.
@@ -360,7 +362,7 @@ be tested against it without this package.
 
 | File               | Rule                                                                                             | Vectors |
 | ------------------ | ------------------------------------------------------------------------------------------------ | ------- |
-| `functions.json`   | C3, C5, C10, C11, C17, C43 (the interval tests and the margin floor, each at its edge)           | 44      |
+| `functions.json`   | C3, C5, C10, C11, C17, C43 (the interval tests and the margin floor, each at its edge)           | 47      |
 | `edges.json`       | C10, C11, C17, C35 (precise windows, empty intervals, tied identifiers)                          | 14      |
 | `eligibility.json` | C8, C9, C12, C13, C14, C15, C16, C18, C19, C20, C48                                              | 26      |
 | `windows.json`     | C3, C10, C17 (row and list window edges, `null` bounds both sides)                               | 12      |
@@ -372,9 +374,9 @@ be tested against it without this package.
 | `precedence.json`  | C35, C36, C37, C38, C39 (a case per step of the tie-break, the two overrides, the sale tie)      | 18      |
 | `references.json`  | C40 (`originalAmount`, including its suppression)                                                | 12      |
 | `tax.json`         | C41, C42 (row, list, currency, region, channel, none)                                            | 18      |
-| `margin.json`      | C34, C43, C44 (below the floor, at it, uncomputable, notice order)                               | 11      |
+| `margin.json`      | C34, C43, C44 (below the floor, at it, uncomputable, notice order)                               | 15      |
 | `validation.json`  | C2, C3, C5, C7, C47                                                                              | 22      |
-|                    |                                                                                                  | **241** |
+|                    |                                                                                                  | **248** |
 
 A row is one of:
 
