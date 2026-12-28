@@ -1,0 +1,659 @@
+[
+  {
+    "name": "record a replay without optional detail",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW",
+        "hasPayload": true
+      },
+      "changes": {
+        "status": "REPLAYED",
+        "replayedAtMs": 0
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "separate the deciding actor and the fresh job identity",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0,
+      "actorId": "staff-4",
+      "replayedJobId": "second-9"
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW",
+        "hasPayload": true
+      },
+      "changes": {
+        "status": "REPLAYED",
+        "replayedAtMs": 0,
+        "replayedByUserId": "staff-4"
+      },
+      "metadataPatch": {
+        "replayedJobId": "second-9"
+      }
+    }
+  },
+  {
+    "name": "replay with only a fresh job",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0,
+      "replayedJobId": "abc"
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW",
+        "hasPayload": true
+      },
+      "changes": {
+        "status": "REPLAYED",
+        "replayedAtMs": 0
+      },
+      "metadataPatch": {
+        "replayedJobId": "abc"
+      }
+    }
+  },
+  {
+    "name": "actor without a new job at the safe upper bound",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 9007199254740991,
+      "actorId": "actor"
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW",
+        "hasPayload": true
+      },
+      "changes": {
+        "status": "REPLAYED",
+        "replayedAtMs": 9007199254740991,
+        "replayedByUserId": "actor"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "discard without stored input",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 255
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "Drop"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "preserve the actor separately from the reason",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": " \tDrop\n ",
+      "maxReasonUnits": 255,
+      "actorId": "staff-4"
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "Drop"
+      },
+      "metadataPatch": {
+        "discardedByUserId": "staff-4"
+      }
+    }
+  },
+  {
+    "name": "trim a byte order mark and nonbreaking spaces",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "\ufeff\u00a0Drop\u3000",
+      "maxReasonUnits": 255
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "Drop"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "retain next line which ECMAScript does not trim",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "\u0085",
+      "maxReasonUnits": 255
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "\u0085"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "preserve a newline within the text",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "\nA\nB\n",
+      "maxReasonUnits": 255
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "A\nB"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "no second trim after bounding",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": " a b ",
+      "maxReasonUnits": 2
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "a "
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "a complete supplementary character fits",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "a🍊z",
+      "maxReasonUnits": 3
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "a🍊"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "a limit before the pair keeps only the prefix",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "a🍊z",
+      "maxReasonUnits": 1
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "a"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "count code units rather than graphemes",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "é",
+      "maxReasonUnits": 1
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "e"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "honor an explicit limit of 128",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxAB  ",
+      "maxReasonUnits": 128
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxA"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "refuse a split at 128",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🍊",
+      "maxReasonUnits": 128
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "honor an explicit limit of 255",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxAB  ",
+      "maxReasonUnits": 255
+    },
+    "expected": {
+      "expected": {
+        "status": "NEW"
+      },
+      "changes": {
+        "status": "DISCARDED",
+        "discardedAtMs": -1,
+        "discardedReason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxA"
+      },
+      "metadataPatch": {}
+    }
+  },
+  {
+    "name": "refuse a split at 255",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🍊",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "never record a replay without input",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "cannot replay after REPLAYED",
+    "snapshot": {
+      "status": "REPLAYED",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "cannot discard after REPLAYED",
+    "snapshot": {
+      "status": "REPLAYED",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "cannot replay after DISCARDED",
+    "snapshot": {
+      "status": "DISCARDED",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "cannot discard after DISCARDED",
+    "snapshot": {
+      "status": "DISCARDED",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "reject an unknown status",
+    "snapshot": {
+      "status": "WAITING",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "reject an unknown operation",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "cancel",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "refuse a reason made entirely of spaces",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": " \n\ufeff\u00a0\u3000",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "refuse an empty reason",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "refuse a zero limit",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 0
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "refuse a negative limit",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": false
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": -1
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "refuse a fractional limit",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 2.5
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "refuse an unsafe limit",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 9007199254740992
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "refuse a padded job identifier",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0,
+      "replayedJobId": " abc "
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "refuse an empty actor",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 255,
+      "actorId": ""
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  },
+  {
+    "name": "reject a fractional instant",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 1.75
+    },
+    "code": "JOB_DEAD_LETTER_TIME_INVALID"
+  },
+  {
+    "name": "reject an unsafe instant",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -9007199254740992,
+      "reason": "Drop",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_TIME_INVALID"
+  },
+  {
+    "name": "require a present flag even for discard",
+    "snapshot": {
+      "status": "NEW"
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": -1,
+      "reason": "Drop",
+      "maxReasonUnits": 255
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "reject a string in place of the presence flag",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": "true"
+    },
+    "decision": {
+      "kind": "replay",
+      "atMs": 0
+    },
+    "code": "JOB_DEAD_LETTER_STATE_INVALID"
+  },
+  {
+    "name": "require a caller limit",
+    "snapshot": {
+      "status": "NEW",
+      "hasPayload": true
+    },
+    "decision": {
+      "kind": "discard",
+      "atMs": 10,
+      "reason": "Reason"
+    },
+    "code": "JOB_DEAD_LETTER_TEXT_INVALID"
+  }
+]
