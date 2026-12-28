@@ -15,11 +15,23 @@ export declare const RecurrenceFrequency: {
 export type RecurrenceFrequency = typeof RecurrenceFrequency[keyof typeof RecurrenceFrequency];
 export declare const RECURRENCE_LAST_DAY_OF_MONTH = -1;
 export declare const MAX_PREVIEW = 10000;
+export declare const RECURRENCE_LAST_WEEKDAY_OF_MONTH = -1;
+declare const WEEKDAYS: readonly ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+export type Weekday = typeof WEEKDAYS[number];
+export interface MonthlyWeekday {
+  readonly weekday: Weekday;
+  readonly position: -1 | 1 | 2 | 3 | 4 | 5;
+}
 export interface RecurrenceRule {
   readonly frequency: RecurrenceFrequency;
   readonly interval?: number;
   readonly startOn: string;
   readonly dayOfMonth?: number | null;
+  readonly weekdays?: readonly Weekday[] | null;
+  readonly startWeekOn?: Weekday | null;
+  readonly weekdayOfMonth?: MonthlyWeekday | null;
+  readonly skipMissingDay?: boolean | null;
+  readonly skipDates?: readonly string[] | null;
   readonly endOn?: string | null;
   readonly maxOccurrences?: number | null;
 }
@@ -48,6 +60,7 @@ export declare function occurrencesBetween(rule: RecurrenceRule, fromDay: string
 export declare function nextOccurrences(rule: RecurrenceRule, afterDay: string, count: number): string[];
 /** Count and end day bound occurrence creation. They do not shorten an accounting period. */
 export declare function recurrencePeriodAt(rule: RecurrenceRule, index: number): RecurrencePeriod;
+export {};
 ```
 
 ## dist/index.d.ts
@@ -65,11 +78,23 @@ export declare const RecurrenceFrequency: {
 export type RecurrenceFrequency = typeof RecurrenceFrequency[keyof typeof RecurrenceFrequency];
 export declare const RECURRENCE_LAST_DAY_OF_MONTH = -1;
 export declare const MAX_PREVIEW = 10000;
+export declare const RECURRENCE_LAST_WEEKDAY_OF_MONTH = -1;
+declare const WEEKDAYS: readonly ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+export type Weekday = typeof WEEKDAYS[number];
+export interface MonthlyWeekday {
+  readonly weekday: Weekday;
+  readonly position: -1 | 1 | 2 | 3 | 4 | 5;
+}
 export interface RecurrenceRule {
   readonly frequency: RecurrenceFrequency;
   readonly interval?: number;
   readonly startOn: string;
   readonly dayOfMonth?: number | null;
+  readonly weekdays?: readonly Weekday[] | null;
+  readonly startWeekOn?: Weekday | null;
+  readonly weekdayOfMonth?: MonthlyWeekday | null;
+  readonly skipMissingDay?: boolean | null;
+  readonly skipDates?: readonly string[] | null;
   readonly endOn?: string | null;
   readonly maxOccurrences?: number | null;
 }
@@ -98,4 +123,5 @@ export declare function occurrencesBetween(rule: RecurrenceRule, fromDay: string
 export declare function nextOccurrences(rule: RecurrenceRule, afterDay: string, count: number): string[];
 /** Count and end day bound occurrence creation. They do not shorten an accounting period. */
 export declare function recurrencePeriodAt(rule: RecurrenceRule, index: number): RecurrencePeriod;
+export {};
 ```

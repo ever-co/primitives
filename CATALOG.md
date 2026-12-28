@@ -33,7 +33,7 @@
 | [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
 | [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
-| [@ever-co/recurrence](packages/recurrence/README.md) | 0.1.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
+| [@ever-co/recurrence](packages/recurrence/README.md) | 0.2.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
 | [@ever-co/redaction](packages/redaction/README.md) | 0.1.0 | Privacy filters for structured records, error messages and delivery logs | None |
 | [@ever-co/regex-safety](packages/regex-safety/README.md) | 0.1.0 | Structural checks and stable verdicts for bounded, whole-value JavaScript patterns | None |
 | [@ever-co/retry-delay](packages/retry-delay/README.md) | 0.1.0 | Calculate retry delays from an attempt budget, delay steps and optional jitter | @ever-co/errors@workspace:^ |
@@ -81,7 +81,7 @@
 | [ever-proration](crates/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | ever-money@^0.1.2, serde@^1 |
 | [ever-quantity](crates/quantity/README.md) | 0.1.1 | Exact base units and checked stock changes | None |
 | [ever-query](crates/query/README.md) | 0.1.0 | Typed query parsing, pagination, field selection and scoped resolvers | ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
-| [ever-recurrence](crates/recurrence/README.md) | 0.1.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
+| [ever-recurrence](crates/recurrence/README.md) | 0.2.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
 | [ever-redaction](crates/redaction/README.md) | 0.1.0 | Local masking for JSON records, diagnostic messages and URL metadata | regex@^1.13.2, serde_json@^1, unicode-normalization@=0.1.25 |
 | [ever-regex-safety](crates/regex-safety/README.md) | 0.1.0 | Structural checks for bounded JavaScript whole-value patterns | oxc_allocator@=0.163.0, oxc_regular_expression@=0.163.0 |
 | [ever-retry-delay](crates/retry-delay/README.md) | 0.1.0 | Calculate retry delays from an attempt budget, delay steps and optional jitter | None |
