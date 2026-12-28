@@ -390,6 +390,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-json-list-budget"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-migration-ownership"
 version = "0.1.0"
 dependencies = [
