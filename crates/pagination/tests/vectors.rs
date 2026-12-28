@@ -43,7 +43,7 @@ fn shared_wire_examples() -> Result<(), Box<dyn std::error::Error>> {
     let cases: Vec<Case> = serde_json::from_str(include_str!(
         "../../../spec/pagination/vectors/pagination.json"
     ))?;
-    assert_eq!(cases.len(), 52);
+    assert_eq!(cases.len(), 64);
     for case in cases {
         match case {
             Case::Row {
