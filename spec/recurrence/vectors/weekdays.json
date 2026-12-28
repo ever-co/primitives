@@ -1,0 +1,286 @@
+[
+  {
+    "rule": {
+      "frequency": "DAILY",
+      "startOn": "2028-02-28",
+      "maxOccurrences": 3,
+      "skipDates": [
+        "2028-02-29",
+        "2028-02-29"
+      ]
+    },
+    "slots": [
+      "2028-02-28",
+      "2028-02-29",
+      "2028-03-01"
+    ],
+    "visible": [
+      "2028-02-28",
+      "2028-03-01"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "WEEKLY",
+      "startOn": "2025-01-01",
+      "weekdays": [
+        "MONDAY",
+        "WEDNESDAY",
+        "MONDAY"
+      ],
+      "interval": 2,
+      "maxOccurrences": 4
+    },
+    "slots": [
+      "2025-01-01",
+      "2025-01-13",
+      "2025-01-15",
+      "2025-01-27"
+    ],
+    "visible": [
+      "2025-01-01",
+      "2025-01-13",
+      "2025-01-15",
+      "2025-01-27"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "WEEKLY",
+      "startOn": "2025-01-01",
+      "weekdays": [
+        "SUNDAY",
+        "THURSDAY"
+      ],
+      "interval": 2,
+      "startWeekOn": "SUNDAY",
+      "maxOccurrences": 4
+    },
+    "slots": [
+      "2025-01-02",
+      "2025-01-12",
+      "2025-01-16",
+      "2025-01-26"
+    ],
+    "visible": [
+      "2025-01-02",
+      "2025-01-12",
+      "2025-01-16",
+      "2025-01-26"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "WEEKLY",
+      "startOn": "2025-01-01",
+      "weekdays": [
+        "SUNDAY",
+        "THURSDAY"
+      ],
+      "interval": 2,
+      "startWeekOn": "MONDAY",
+      "maxOccurrences": 4
+    },
+    "slots": [
+      "2025-01-02",
+      "2025-01-05",
+      "2025-01-16",
+      "2025-01-19"
+    ],
+    "visible": [
+      "2025-01-02",
+      "2025-01-05",
+      "2025-01-16",
+      "2025-01-19"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "startOn": "2025-01-31",
+      "skipMissingDay": true,
+      "maxOccurrences": 4
+    },
+    "slots": [
+      "2025-01-31",
+      "2025-03-31",
+      "2025-05-31",
+      "2025-07-31"
+    ],
+    "visible": [
+      "2025-01-31",
+      "2025-03-31",
+      "2025-05-31",
+      "2025-07-31"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "startOn": "2025-01-01",
+      "weekdayOfMonth": {
+        "weekday": "FRIDAY",
+        "position": -1
+      },
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-28"
+    ],
+    "visible": [
+      "2025-01-31",
+      "2025-02-28",
+      "2025-03-28"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "startOn": "2025-01-02",
+      "weekdayOfMonth": {
+        "weekday": "WEDNESDAY",
+        "position": 1
+      },
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2025-02-05",
+      "2025-03-05",
+      "2025-04-02"
+    ],
+    "visible": [
+      "2025-02-05",
+      "2025-03-05",
+      "2025-04-02"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "startOn": "2025-01-01",
+      "weekdayOfMonth": {
+        "weekday": "FRIDAY",
+        "position": 5
+      },
+      "skipDates": [
+        "2025-05-30"
+      ],
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2025-01-31",
+      "2025-05-30",
+      "2025-08-29"
+    ],
+    "visible": [
+      "2025-01-31",
+      "2025-08-29"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "QUARTERLY",
+      "startOn": "2025-06-30",
+      "weekdayOfMonth": {
+        "weekday": "TUESDAY",
+        "position": 2
+      },
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2025-09-09",
+      "2025-12-09",
+      "2026-03-10"
+    ],
+    "visible": [
+      "2025-09-09",
+      "2025-12-09",
+      "2026-03-10"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "HALF_YEARLY",
+      "startOn": "2025-04-01",
+      "dayOfMonth": 31,
+      "skipMissingDay": true,
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2025-10-31",
+      "2026-10-31",
+      "2027-10-31"
+    ],
+    "visible": [
+      "2025-10-31",
+      "2026-10-31",
+      "2027-10-31"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "YEARLY",
+      "startOn": "2096-02-29",
+      "skipMissingDay": true,
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "2096-02-29",
+      "2104-02-29",
+      "2108-02-29"
+    ],
+    "visible": [
+      "2096-02-29",
+      "2104-02-29",
+      "2108-02-29"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "interval": 2,
+      "startOn": "0001-01-01",
+      "weekdayOfMonth": {
+        "weekday": "MONDAY",
+        "position": 1
+      },
+      "maxOccurrences": 3
+    },
+    "slots": [
+      "0001-01-01",
+      "0001-03-05",
+      "0001-05-07"
+    ],
+    "visible": [
+      "0001-01-01",
+      "0001-03-05",
+      "0001-05-07"
+    ]
+  },
+  {
+    "rule": {
+      "frequency": "YEARLY",
+      "startOn": "2000-02-01",
+      "dayOfMonth": 30,
+      "skipMissingDay": true,
+      "maxOccurrences": 3
+    },
+    "slots": [],
+    "visible": []
+  },
+  {
+    "rule": {
+      "frequency": "MONTHLY",
+      "startOn": "9999-12-30",
+      "weekdayOfMonth": {
+        "weekday": "MONDAY",
+        "position": 1
+      },
+      "maxOccurrences": 3
+    },
+    "slots": [],
+    "visible": []
+  }
+]

@@ -1,6 +1,6 @@
 {
   "name": "@ever-co/recurrence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Calendar-day recurrence rules, bounded previews and accounting periods",
   "license": "Apache-2.0",
   "repository": {
