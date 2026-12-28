@@ -20,6 +20,7 @@
 | [@ever-co/invoice-settlement](packages/invoice-settlement/README.md) | 0.1.0 | Exact invoice balances, overpayments and payment amount validation | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/job-attempts](packages/job-attempts/README.md) | 0.1.0 | Plan conditional completion and stale recovery for individual job attempts | @ever-co/errors@workspace:^ |
 | [@ever-co/job-dead-letters](packages/job-dead-letters/README.md) | 0.1.0 | Plan replay and discard records for failed jobs without rewriting their identity | @ever-co/errors@workspace:^ |
+| [@ever-co/json-list-budget](packages/json-list-budget/README.md) | 0.1.0 | Select the largest prefix or suffix that fits a compact JSON array byte limit | @ever-co/errors@workspace:^ |
 | [@ever-co/migration-ownership](packages/migration-ownership/README.md) | 0.1.0 | Explicit migration ownership, shared table claims and applied history checks | @ever-co/errors@workspace:^, @ever-co/mutation-budget@workspace:^ |
 | [@ever-co/money](packages/money/README.md) | 0.1.2 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 | [@ever-co/mutation-budget](packages/mutation-budget/README.md) | 0.1.0 | Per-operation row budgets with atomic reservations, equal splits and plan checks | @ever-co/errors@workspace:^ |

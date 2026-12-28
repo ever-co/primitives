@@ -315,6 +315,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/json-list-budget:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/migration-ownership:
     dependencies:
       '@ever-co/errors':
