@@ -75,6 +75,7 @@
 | [ever-order-lifecycle](crates/order-lifecycle/README.md) | 0.1.0 | Guarded order status transitions and timestamp selection | serde@^1 |
 | [ever-otp](crates/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | ctutils@^0.4.9, data-encoding@^2.11.1, hmac@^0.13.0, sha1@^0.11.0, sha2@^0.11.3, zeroize@^1.9.2 |
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
+| [ever-outbox-heads](crates/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | None |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |
 | [ever-price-resolver](crates/price-resolver/README.md) | 0.1.0 | Exact price selection, list derivation, eligibility and tax preference rules | ever-money@^0.1.2, icu_collator@^2.4.1, icu_locale_core@^2.4.0, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-proration](crates/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | ever-money@^0.1.2, serde@^1 |
