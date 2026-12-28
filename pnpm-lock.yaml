@@ -303,6 +303,12 @@ importers:
         specifier: workspace:^
         version: link:../money
 
+  packages/job-attempts:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/migration-ownership:
     dependencies:
       '@ever-co/errors':
