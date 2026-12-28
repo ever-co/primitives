@@ -1,0 +1,16 @@
+[package]
+name = "ever-json-list-budget"
+version = "0.1.0"
+description = "Select the largest prefix or suffix that fits a compact JSON array byte limit"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

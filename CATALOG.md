@@ -71,6 +71,7 @@
 | [ever-invoice-settlement](crates/invoice-settlement/README.md) | 0.1.0 | Exact invoice balances, overpayments and payment amount validation | ever-money@^0.1.2, serde@^1 |
 | [ever-job-attempts](crates/job-attempts/README.md) | 0.1.0 | Plan conditional completion and stale recovery for individual job attempts | None |
 | [ever-job-dead-letters](crates/job-dead-letters/README.md) | 0.1.0 | Plan replay and discard records for failed jobs without rewriting their identity | None |
+| [ever-json-list-budget](crates/json-list-budget/README.md) | 0.1.0 | Select the largest prefix or suffix that fits a compact JSON array byte limit | None |
 | [ever-migration-ownership](crates/migration-ownership/README.md) | 0.1.0 | Migration and table ownership derived from release descriptors | ever-errors@^0.1.0, ever-mutation-budget@^0.1.0 |
 | [ever-money](crates/money/README.md) | 0.1.2 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
 | [ever-mutation-budget](crates/mutation-budget/README.md) | 0.1.0 | Declared mutation budgets a call can consume, reporting the exhaustion | ever-errors@^0.1.0 |
