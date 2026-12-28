@@ -1,0 +1,731 @@
+[
+  {
+    "name": "reader order before time and emoji by first appearance",
+    "rows": [
+      {
+        "recordId": "b",
+        "emoji": "👍",
+        "actorId": "ana",
+        "occurredAtMs": 3
+      },
+      {
+        "recordId": "b",
+        "emoji": "👍",
+        "actorId": "bo",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "🎉",
+        "actorId": "bo",
+        "occurredAtMs": 2
+      },
+      {
+        "recordId": "a",
+        "emoji": "👀",
+        "actorId": "ana",
+        "occurredAtMs": 0
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "b",
+        "emoji": "👍",
+        "rowIndexes": [
+          1,
+          0
+        ],
+        "viewerIndex": 0
+      },
+      {
+        "recordId": "b",
+        "emoji": "🎉",
+        "rowIndexes": [
+          2
+        ],
+        "viewerIndex": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "👀",
+        "rowIndexes": [
+          3
+        ],
+        "viewerIndex": 3
+      }
+    ]
+  },
+  {
+    "name": "duplicate rows keep the earliest and its original index",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 2
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "bo",
+        "occurredAtMs": 3
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "bo",
+        "occurredAtMs": 3
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "rowIndexes": [
+          1,
+          2
+        ],
+        "viewerIndex": 1
+      }
+    ]
+  },
+  {
+    "name": "other records and absent actors or keys do not open groups",
+    "rows": [
+      {
+        "recordId": "c",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": null,
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "",
+        "actorId": "ana",
+        "occurredAtMs": 0
+      },
+      {
+        "recordId": "b",
+        "emoji": null,
+        "actorId": "bo",
+        "occurredAtMs": 3
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": []
+  },
+  {
+    "name": "nothing to summarize",
+    "rows": [],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": []
+  },
+  {
+    "name": "no targets",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [],
+    "viewerId": "ana",
+    "expected": []
+  },
+  {
+    "name": "equal time preserves input order across emoji and actors",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "z",
+        "actorId": "zoe",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "a",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "z",
+        "actorId": "zoe",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "z",
+        "actorId": "bea",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "a"
+    ],
+    "viewerId": "zoe",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "z",
+        "rowIndexes": [
+          0,
+          3
+        ],
+        "viewerIndex": 0
+      },
+      {
+        "recordId": "a",
+        "emoji": "a",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "unknown times sort after the largest exact integer",
+    "rows": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": null
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "zoe",
+        "occurredAtMs": 9007199254740991
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "bea",
+        "occurredAtMs": null
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "zoe",
+        "occurredAtMs": null
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "rowIndexes": [
+          1,
+          0,
+          2
+        ],
+        "viewerIndex": 0
+      }
+    ]
+  },
+  {
+    "name": "negative times and zero are known",
+    "rows": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": null
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 0
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "zoe",
+        "occurredAtMs": -9007199254740991
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "rowIndexes": [
+          2,
+          1
+        ],
+        "viewerIndex": 1
+      }
+    ]
+  },
+  {
+    "name": "a reader without an actor still sees each count",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "bo",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "a"
+    ],
+    "viewerId": null,
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "rowIndexes": [
+          0,
+          1
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "last occurrence places a repeated target once",
+    "rows": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a",
+      "b"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": 0
+      }
+    ]
+  },
+  {
+    "name": "opaque IDs and emoji cannot bleed into a neighboring group",
+    "rows": [
+      {
+        "recordId": "a:b",
+        "emoji": "c",
+        "actorId": "ana",
+        "occurredAtMs": 0
+      },
+      {
+        "recordId": "a",
+        "emoji": "b:c",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "a",
+      "a:b"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "b:c",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": 1
+      },
+      {
+        "recordId": "a:b",
+        "emoji": "c",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": 0
+      }
+    ]
+  },
+  {
+    "name": "do not normalize presentation selectors or spaces",
+    "rows": [
+      {
+        "recordId": "b",
+        "emoji": "❤",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "❤️",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": " ",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "b",
+        "emoji": "❤",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": 0
+      },
+      {
+        "recordId": "b",
+        "emoji": "❤️",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": " ",
+        "rowIndexes": [
+          2
+        ],
+        "viewerIndex": 2
+      }
+    ]
+  },
+  {
+    "name": "unrelated rows keep original indexes",
+    "rows": [
+      {
+        "recordId": "outside",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": null,
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "ok",
+        "actorId": "bo",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "bo",
+        "occurredAtMs": -1
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "rowIndexes": [
+          3
+        ],
+        "viewerIndex": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "ok",
+        "rowIndexes": [
+          2
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "several unknown times stay stable without a viewer",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "+",
+        "actorId": "ana",
+        "occurredAtMs": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "-",
+        "actorId": "ana",
+        "occurredAtMs": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "+",
+        "actorId": "ana",
+        "occurredAtMs": null
+      }
+    ],
+    "recordIds": [
+      "a"
+    ],
+    "viewerId": "",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "+",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "-",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "one actor may use different records and emoji",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "😀",
+        "actorId": "ana",
+        "occurredAtMs": 2
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "b",
+        "emoji": "like",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": 1
+      },
+      {
+        "recordId": "b",
+        "emoji": "😀",
+        "rowIndexes": [
+          2
+        ],
+        "viewerIndex": 2
+      },
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": 0
+      }
+    ]
+  },
+  {
+    "name": "missing actors do not decide emoji order",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "first",
+        "actorId": "",
+        "occurredAtMs": 0
+      },
+      {
+        "recordId": "a",
+        "emoji": "first",
+        "actorId": "bea",
+        "occurredAtMs": 2
+      },
+      {
+        "recordId": "a",
+        "emoji": "second",
+        "actorId": "zoe",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "b",
+      "a"
+    ],
+    "viewerId": "ana",
+    "expected": [
+      {
+        "recordId": "a",
+        "emoji": "second",
+        "rowIndexes": [
+          2
+        ],
+        "viewerIndex": null
+      },
+      {
+        "recordId": "a",
+        "emoji": "first",
+        "rowIndexes": [
+          1
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "unrecognized viewer and object-like IDs",
+    "rows": [
+      {
+        "recordId": "constructor",
+        "emoji": "toString",
+        "actorId": "__proto__",
+        "occurredAtMs": 1
+      }
+    ],
+    "recordIds": [
+      "constructor"
+    ],
+    "viewerId": "other",
+    "expected": [
+      {
+        "recordId": "constructor",
+        "emoji": "toString",
+        "rowIndexes": [
+          0
+        ],
+        "viewerIndex": null
+      }
+    ]
+  },
+  {
+    "name": "reject out-of-range time 9007199254740992",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": 9007199254740992
+      }
+    ],
+    "recordIds": [
+      "a"
+    ],
+    "viewerId": null,
+    "code": "REACTION_INPUT_INVALID"
+  },
+  {
+    "name": "reject out-of-range time -9007199254740992",
+    "rows": [
+      {
+        "recordId": "a",
+        "emoji": "like",
+        "actorId": "ana",
+        "occurredAtMs": -9007199254740992
+      }
+    ],
+    "recordIds": [
+      "a"
+    ],
+    "viewerId": null,
+    "code": "REACTION_INPUT_INVALID"
+  }
+]
