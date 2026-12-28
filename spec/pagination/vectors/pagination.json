@@ -111,6 +111,42 @@
     "cursor": "eyJ2IjoxLCJ1IjoiMjAwMC0wMi0yOSAwMDowMDowMC4wIiwiaSI6IjZCMUUwRjJBLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMCJ9"
   },
   {
+    "op": "keyset",
+    "updatedAt": "0001-01-01 00:00:00.000",
+    "id": "00000000-0000-0000-0000-000000000000",
+    "cursor": "eyJ2IjoxLCJ1IjoiMDAwMS0wMS0wMSAwMDowMDowMC4wMDAiLCJpIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIn0"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.01",
+    "id": "AbcdeF00-0000-4000-8000-000000000001",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMSIsImkiOiJBYmNkZUYwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQ"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.0010",
+    "id": "AbcdeF00-0000-4000-8000-000000000001",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwIiwiaSI6IkFiY2RlRjAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSJ9"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.00100",
+    "id": "AbcdeF00-0000-4000-8000-000000000001",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMCIsImkiOiJBYmNkZUYwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQ"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.001000",
+    "id": "AbcdeF00-0000-4000-8000-000000000001",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDAiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0"
+  },
+  {
+    "op": "keyset",
+    "updatedAt": "2026-03-01 10:15:00.001001",
+    "id": "AbcdeF00-0000-4000-8000-000000000001",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0"
+  },
+  {
     "op": "invalidRow",
     "cursor": "",
     "error": "QUERY_CURSOR_INVALID"
@@ -258,6 +294,36 @@
   {
     "op": "invalidKeyset",
     "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4xMjM0NTY3IiwiaSI6IjZiMWUwZjJhLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMCJ9",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMDAwMC0wMS0wMSAwMDowMDowMC4wMDAiLCJpIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIn0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMi0yOSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwiZXh0cmEiOnRydWV9",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCJ2IjoxLCJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ1IjoiMjAyNi0wMy0wMSAxMDoxNTowMC4wMDEwMDEiLCJpIjoiQWJjZGVGMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwidiI6MX0",
+    "error": "QUERY_CURSOR_INVALID"
+  },
+  {
+    "op": "invalidKeyset",
+    "cursor": "eyJ2IjoxLCAidSI6IjIwMjYtMDMtMDEgMTA6MTU6MDAuMDAxMDAxIiwiaSI6IkFiY2RlRjAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSJ9",
     "error": "QUERY_CURSOR_INVALID"
   },
   {
