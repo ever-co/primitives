@@ -356,6 +356,12 @@ importers:
 
   packages/outbound-guard: {}
 
+  packages/outbox-heads:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/pagination:
     dependencies:
       '@ever-co/errors':
