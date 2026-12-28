@@ -83,6 +83,7 @@
 | [ever-proration](crates/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | ever-money@^0.1.2, serde@^1 |
 | [ever-quantity](crates/quantity/README.md) | 0.1.1 | Exact base units and checked stock changes | None |
 | [ever-query](crates/query/README.md) | 0.1.0 | Typed query parsing, pagination, field selection and scoped resolvers | ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
+| [ever-reaction-summary](crates/reaction-summary/README.md) | 0.1.0 | Group reactions by record and emoji with one row per actor in first-use order | None |
 | [ever-receipt-value](crates/receipt-value/README.md) | 0.1.0 | Allocate a posted value across partial receipts by cumulative quantity | num-bigint@^0.5.1, serde@^1 |
 | [ever-recurrence](crates/recurrence/README.md) | 0.2.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |
 | [ever-redaction](crates/redaction/README.md) | 0.1.0 | Local masking for JSON records, diagnostic messages and URL metadata | regex@^1.13.2, serde_json@^1, unicode-normalization@=0.1.25 |

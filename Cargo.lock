@@ -511,6 +511,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-reaction-summary"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-receipt-value"
 version = "0.1.0"
 dependencies = [
