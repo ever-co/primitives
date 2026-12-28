@@ -511,6 +511,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-receipt-value"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-recurrence"
 version = "0.2.0"
 dependencies = [
