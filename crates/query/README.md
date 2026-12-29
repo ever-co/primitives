@@ -2,6 +2,27 @@
 
 Parse JSON requests into typed filters, sort keys, page requests and field selections shared across transports.
 
+## Offset connections
+
+Read only the authorized slice in stable order. Return an empty slice without issuing a row query when `take` is zero. Use the same scope for the count. The `base64` crate handles the padded standard alphabet for decimal positions.
+
+```rust
+use ever_query::{connection_from_offset_page, resolve_connection_window};
+use serde_json::json;
+
+# fn example() -> Result<(), ever_query::QueryError> {
+let window = resolve_connection_window(&json!({"first":2,"after":"MA=="}))?;
+assert_eq!((window.skip, window.take), (1, 2));
+let rows = ["blue", "green"];
+let page = connection_from_offset_page(&rows, Some(3), window.skip, Some(window.take))?;
+assert!(!page.page_info.has_next_page);
+# Ok(())
+# }
+# example().unwrap();
+```
+
+## Parse a query
+
 ```rust
 use ever_query::{Schema, Scope, parse_query};
 use serde_json::json;

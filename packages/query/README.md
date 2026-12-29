@@ -26,4 +26,20 @@ Use a separate `DynamicQueryFields` instance for each scope and expose it as `sc
 
 Catch `ApiQueryError` to map stable codes to transport errors. Keep diagnostics private. Check whether the caller may see the optional `allowed` list before exposing it. Use `@ever-co/pagination` for cursor encoding and `@ever-co/errors` for scalar error details.
 
+## Return an offset connection
+
+Resolve the requested slice before reading the store. A zero width means the page is empty. Some drivers interpret a zero limit as unlimited, so skip the row fetch in that case.
+
+```ts
+import { connectionFromOffsetPage, resolveConnectionWindow } from '@ever-co/query';
+
+const rows = ['amber', 'blue', 'green'];
+const { skip, take } = resolveConnectionWindow({ first: 2, after: 'MA==' });
+const items = rows.slice(skip, skip + take);
+const page = connectionFromOffsetPage({ items, total: rows.length }, skip, take);
+// page.nodes is ['blue', 'green'] and page.pageInfo.hasNextPage is false.
+```
+
+Authorize and scope the rows and the total together. Use a stable order with a unique tie breaker. Inserts and removals can shift offsets between requests. Keep these positional cursors separate from keyset cursors.
+
 See the [shared contract](../../spec/query/README.md) for wire formats, projection semantics and limits.

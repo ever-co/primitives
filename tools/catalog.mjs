@@ -54,7 +54,8 @@ function generateCatalogContent(packages) {
     assert.equal(twin?.version, crate.version, 'Mismatched or missing TypeScript twin for ' + crate.name);
     assert(globSync('spec/' + name + '/vectors/*.json').length > 0);
     const deps = crate.dependencies.filter(dep => dep.kind !== 'dev').map(dep => {
-      const cursorCodec = crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name);
+      const cursorCodec = (crate.name === 'ever-pagination' && ['base64', 'serde_json'].includes(dep.name)) ||
+        (crate.name === 'ever-query' && dep.name === 'base64');
       const slugTables = crate.name === 'ever-slug' && dep.name === 'unicode-normalization';
       const storageCodec = crate.name === 'ever-crypto-envelope' && ['aes-gcm', 'base64'].includes(dep.name);
       const webhookMac = crate.name === 'ever-webhook-signature' && ['hmac', 'sha2'].includes(dep.name);
