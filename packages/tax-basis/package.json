@@ -1,6 +1,6 @@
 {
   "name": "@ever-co/tax-basis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Exact per-unit, net and compound tax calculations for ordered parts",
   "license": "Apache-2.0",
   "repository": {

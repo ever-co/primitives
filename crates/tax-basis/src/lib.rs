@@ -2,6 +2,9 @@
 // Copyright 2026 Ever Co. LTD
 #![doc = include_str!("../README.md")]
 
+mod balance;
+pub use balance::{TaxShareBalance, TaxUnitShare, balance_tax_shares};
+
 use ever_money::{Decimal, Money, MoneyError, RoundingMode::HalfUp, STORAGE_SCALE, WORKING_SCALE};
 use serde::{Deserialize, Serialize};
 use std::fmt;
