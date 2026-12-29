@@ -5,11 +5,16 @@
 
 mod fields;
 mod filter;
+mod offset_connection;
 mod page;
 mod sort;
 
 pub use fields::{apply_projection, parse_expand, parse_fields};
 pub use filter::{operators, parse_filter};
+pub use offset_connection::{
+    ConnectionWindow, OffsetConnection, OffsetEdge, OffsetPageInfo, connection_from_offset_page,
+    encode_offset_cursor, read_cursor_offset, resolve_connection_window,
+};
 pub use page::{page_number_from_offset, parse_page, parse_search};
 pub use sort::{format_sort_keys, parse_legacy_order, parse_sort};
 

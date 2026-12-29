@@ -25,6 +25,17 @@ for (const pkg of all) {
   assert.deepEqual(Object.keys(esm).sort(), Object.keys(cjs).sort(), pkg.name);
   // Both entry points must share constructors, error guards and registries in Node.
   for (const key of Object.keys(esm)) assert.equal(esm[key], fromRequire[key], pkg.name + '.' + key);
+  if (pkg.name === '@ever-co/query') {
+    // A caller may build a window through one entry point and handle errors through the other.
+    assert.deepEqual(fromRequire.resolveConnectionWindow({ before: esm.encodeOffsetCursor(0) }),
+      { skip: 0, take: 0 });
+    for (const [producer, consumer] of [[esm, fromRequire], [fromRequire, esm]]) {
+      assert.throws(() => producer.resolveConnectionWindow({ after: 'MDA=' }),
+        error => consumer.isApiQueryError(error) && error.code === 'PAGINATION_CURSOR_INVALID');
+      const unrelated = Object.assign(new Error(), { name: 'ApiQueryError', code: 'PAGINATION_CURSOR_INVALID' });
+      assert.equal(consumer.isApiQueryError(unrelated), false);
+    }
+  }
   if (pkg.name === '@ever-co/money') {
     const dollars = esm.Money.of('10.5', 'USD');
     assert.equal(dollars.add(fromRequire.Money.of('2.25', 'USD')).amount, '12.75');

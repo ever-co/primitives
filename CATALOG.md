@@ -33,7 +33,7 @@
 | [@ever-co/price-resolver](packages/price-resolver/README.md) | 0.1.0 | Price candidate eligibility, derivation, tie-break and resolution reporting | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
-| [@ever-co/query](packages/query/README.md) | 0.1.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
+| [@ever-co/query](packages/query/README.md) | 0.2.0 | Schema-driven query parsing, pagination, field selection and scoped resolvers | @ever-co/errors@workspace:^, @ever-co/pagination@workspace:^ |
 | [@ever-co/reaction-summary](packages/reaction-summary/README.md) | 0.1.0 | Group reactions by record and emoji with one row per actor in first-use order | @ever-co/errors@workspace:^ |
 | [@ever-co/receipt-value](packages/receipt-value/README.md) | 0.1.0 | Allocate a posted value across partial receipts by cumulative quantity | @ever-co/errors@workspace:^ |
 | [@ever-co/recurrence](packages/recurrence/README.md) | 0.2.0 | Calendar-day recurrence rules, bounded previews and accounting periods | None |
@@ -84,7 +84,7 @@
 | [ever-price-resolver](crates/price-resolver/README.md) | 0.1.0 | Exact price selection, list derivation, eligibility and tax preference rules | ever-money@^0.1.2, icu_collator@^2.4.1, icu_locale_core@^2.4.0, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-proration](crates/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | ever-money@^0.1.2, serde@^1 |
 | [ever-quantity](crates/quantity/README.md) | 0.1.1 | Exact base units and checked stock changes | None |
-| [ever-query](crates/query/README.md) | 0.1.0 | Typed query parsing, pagination, field selection and scoped resolvers | ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
+| [ever-query](crates/query/README.md) | 0.2.0 | Typed query parsing, pagination, field selection and scoped resolvers | base64@^0.23.1, ever-pagination@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-reaction-summary](crates/reaction-summary/README.md) | 0.1.0 | Group reactions by record and emoji with one row per actor in first-use order | None |
 | [ever-receipt-value](crates/receipt-value/README.md) | 0.1.0 | Allocate a posted value across partial receipts by cumulative quantity | num-bigint@^0.5.1, serde@^1 |
 | [ever-recurrence](crates/recurrence/README.md) | 0.2.0 | Anchored civil recurrence rules and accounting periods | serde@^1, time@^0.3.55 |

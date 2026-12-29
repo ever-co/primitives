@@ -24,6 +24,28 @@ Call `validateQueryStringLength` on the raw URL query before decoding. Bound the
 
 Use a separate `DynamicQueryFields` instance for each scope and expose it as `schema.dynamicFields`. A resolver is synchronous and trusted. Keep it alive until translation finishes. Call the release function when done. A newer registration survives a repeated release.
 
-Catch `ApiQueryError` to map stable codes to transport errors. Keep diagnostics private. Check whether the caller may see the optional `allowed` list before exposing it. Use `@ever-co/pagination` for cursor encoding and `@ever-co/errors` for scalar error details.
+Map stable `ApiQueryError` codes to transport errors. Keep diagnostics private. Check whether the caller may see the optional `allowed` list before exposing it. Use `@ever-co/errors` for scalar error details and `@ever-co/pagination` for keyset cursors.
+
+### Upgrading from 0.1
+
+`isApiQueryError` checks the constructor from the loaded module. If a list adapter still depends on 0.1, handle its errors with that copy's guard at the adapter boundary. Use the 0.2 guard for the new connection calls. Loading different versions or separate module instances can give you distinct constructors. Rethrow unrecognized errors. A matching name or code alone does not establish the error type.
+
+Add `PAGINATION_CURSOR_INVALID`, `PAGINATION_DIRECTION_CONFLICT`, `PAGINATION_ANCHOR_REQUIRED` and `PAGINATION_STYLE_CONFLICT` to exhaustive error switches.
+
+## Return an offset connection
+
+Resolve the requested slice before reading the store. A zero width means the page is empty. Some drivers interpret a zero limit as unlimited, so skip the row fetch in that case.
+
+```ts
+import { connectionFromOffsetPage, resolveConnectionWindow } from '@ever-co/query';
+
+const rows = ['amber', 'blue', 'green'];
+const { skip, take } = resolveConnectionWindow({ first: 2, after: 'MA==' });
+const items = rows.slice(skip, skip + take);
+const page = connectionFromOffsetPage({ items, total: rows.length }, skip, take);
+// page.nodes is ['blue', 'green'] and page.pageInfo.hasNextPage is false.
+```
+
+Authorize and scope the rows and the total together. Use a stable order with a unique tie breaker. Inserts and removals can shift offsets between requests. Keep these positional cursors separate from keyset cursors.
 
 See the [shared contract](../../spec/query/README.md) for wire formats, projection semantics and limits.

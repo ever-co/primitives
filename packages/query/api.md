@@ -110,7 +110,7 @@ export declare const API_QUERY_LIMITS: {
   /** Characters in one opaque cursor. A cursor is minted by this server and is never long. */
   readonly cursorLength: 512;
 };
-export type ApiQueryErrorCode = 'VALIDATION_FAILED' | 'VALIDATION_INVALID_ENUM' | 'VALIDATION_INVALID_DATE_RANGE' | 'VALIDATION_MONEY_PRECISION' | 'VALIDATION_URI_TOO_LONG' | 'QUERY_UNKNOWN_FILTER_FIELD' | 'QUERY_UNSUPPORTED_OPERATOR' | 'QUERY_FILTER_DEPTH_EXCEEDED' | 'QUERY_NESTING_LIMIT_EXCEEDED' | 'QUERY_SORT_NOT_ALLOWED' | 'QUERY_FIELD_NOT_SELECTABLE' | 'QUERY_EXPAND_NOT_ALLOWED' | 'QUERY_EXPAND_DEPTH_EXCEEDED' | 'QUERY_PAGE_LIMIT_EXCEEDED' | 'QUERY_CURSOR_INVALID' | 'QUERY_CURSOR_SORT_MISMATCH';
+export type ApiQueryErrorCode = 'PAGINATION_DIRECTION_CONFLICT' | 'PAGINATION_ANCHOR_REQUIRED' | 'PAGINATION_STYLE_CONFLICT' | 'PAGINATION_CURSOR_INVALID' | 'VALIDATION_FAILED' | 'VALIDATION_INVALID_ENUM' | 'VALIDATION_INVALID_DATE_RANGE' | 'VALIDATION_MONEY_PRECISION' | 'VALIDATION_URI_TOO_LONG' | 'QUERY_UNKNOWN_FILTER_FIELD' | 'QUERY_UNSUPPORTED_OPERATOR' | 'QUERY_FILTER_DEPTH_EXCEEDED' | 'QUERY_NESTING_LIMIT_EXCEEDED' | 'QUERY_SORT_NOT_ALLOWED' | 'QUERY_FIELD_NOT_SELECTABLE' | 'QUERY_EXPAND_NOT_ALLOWED' | 'QUERY_EXPAND_DEPTH_EXCEEDED' | 'QUERY_PAGE_LIMIT_EXCEEDED' | 'QUERY_CURSOR_INVALID' | 'QUERY_CURSOR_SORT_MISMATCH';
 export declare class ApiQueryError extends DomainError<ApiQueryErrorCode> {
   readonly allowed: readonly string[] | undefined;
   constructor(code: ApiQueryErrorCode, message: string, context?: Readonly<Record<string, unknown>>);
@@ -120,6 +120,42 @@ export declare function validateQueryStringLength(rawQueryString?: string | null
 export declare function formatSortKeys(sort: readonly SortKey[] | undefined): string;
 export declare function resolveDefaultPageSize(defaultPageSize?: number, maxPageSize?: number): number;
 export declare function resolveMaxPageSize(maxPageSize?: number): number;
+export interface ConnectionPageSelection {
+  readonly first?: number | null;
+  readonly after?: string | null;
+  readonly last?: number | null;
+  readonly before?: string | null;
+  readonly limit?: number | null;
+  readonly offset?: number | null;
+}
+export interface OffsetConnection<T> {
+  readonly nodes: readonly T[];
+  readonly edges: readonly {
+    readonly node: T;
+    readonly cursor: string;
+  }[];
+  readonly totalCount: number;
+  readonly pageInfo: {
+    readonly hasNextPage: boolean;
+    readonly hasPreviousPage: boolean;
+    readonly startCursor: string | null;
+    readonly endCursor: string | null;
+  };
+}
+/** A zero-based row index encoded as standard, padded Base64. */
+export declare function encodeOffsetCursor(offset: number): string;
+/** Reject alternate encodings, including leading zeroes, omitted padding and unused bits. */
+export declare function readCursorOffset(cursor: unknown): number;
+/** Resolve an exclusive cursor or an offset before fetching a slice in display order. */
+export declare function resolveConnectionWindow(selection?: ConnectionPageSelection | null): {
+  skip: number;
+  take: number;
+};
+/** Wrap an already sliced, authorized page. Supply the original width for short pages. */
+export declare function connectionFromOffsetPage<T>(page?: {
+  readonly items?: readonly T[];
+  readonly total?: number;
+} | null, skip?: number, take?: number): OffsetConnection<T>;
 /** What a resolver answers about one of its fields on one resource. */
 export interface DynamicQueryField {
   /** The value kind, which decides the operators a filter on the field accepts. */
@@ -330,7 +366,7 @@ export declare const API_QUERY_LIMITS: {
   /** Characters in one opaque cursor. A cursor is minted by this server and is never long. */
   readonly cursorLength: 512;
 };
-export type ApiQueryErrorCode = 'VALIDATION_FAILED' | 'VALIDATION_INVALID_ENUM' | 'VALIDATION_INVALID_DATE_RANGE' | 'VALIDATION_MONEY_PRECISION' | 'VALIDATION_URI_TOO_LONG' | 'QUERY_UNKNOWN_FILTER_FIELD' | 'QUERY_UNSUPPORTED_OPERATOR' | 'QUERY_FILTER_DEPTH_EXCEEDED' | 'QUERY_NESTING_LIMIT_EXCEEDED' | 'QUERY_SORT_NOT_ALLOWED' | 'QUERY_FIELD_NOT_SELECTABLE' | 'QUERY_EXPAND_NOT_ALLOWED' | 'QUERY_EXPAND_DEPTH_EXCEEDED' | 'QUERY_PAGE_LIMIT_EXCEEDED' | 'QUERY_CURSOR_INVALID' | 'QUERY_CURSOR_SORT_MISMATCH';
+export type ApiQueryErrorCode = 'PAGINATION_DIRECTION_CONFLICT' | 'PAGINATION_ANCHOR_REQUIRED' | 'PAGINATION_STYLE_CONFLICT' | 'PAGINATION_CURSOR_INVALID' | 'VALIDATION_FAILED' | 'VALIDATION_INVALID_ENUM' | 'VALIDATION_INVALID_DATE_RANGE' | 'VALIDATION_MONEY_PRECISION' | 'VALIDATION_URI_TOO_LONG' | 'QUERY_UNKNOWN_FILTER_FIELD' | 'QUERY_UNSUPPORTED_OPERATOR' | 'QUERY_FILTER_DEPTH_EXCEEDED' | 'QUERY_NESTING_LIMIT_EXCEEDED' | 'QUERY_SORT_NOT_ALLOWED' | 'QUERY_FIELD_NOT_SELECTABLE' | 'QUERY_EXPAND_NOT_ALLOWED' | 'QUERY_EXPAND_DEPTH_EXCEEDED' | 'QUERY_PAGE_LIMIT_EXCEEDED' | 'QUERY_CURSOR_INVALID' | 'QUERY_CURSOR_SORT_MISMATCH';
 export declare class ApiQueryError extends DomainError<ApiQueryErrorCode> {
   readonly allowed: readonly string[] | undefined;
   constructor(code: ApiQueryErrorCode, message: string, context?: Readonly<Record<string, unknown>>);
@@ -340,6 +376,42 @@ export declare function validateQueryStringLength(rawQueryString?: string | null
 export declare function formatSortKeys(sort: readonly SortKey[] | undefined): string;
 export declare function resolveDefaultPageSize(defaultPageSize?: number, maxPageSize?: number): number;
 export declare function resolveMaxPageSize(maxPageSize?: number): number;
+export interface ConnectionPageSelection {
+  readonly first?: number | null;
+  readonly after?: string | null;
+  readonly last?: number | null;
+  readonly before?: string | null;
+  readonly limit?: number | null;
+  readonly offset?: number | null;
+}
+export interface OffsetConnection<T> {
+  readonly nodes: readonly T[];
+  readonly edges: readonly {
+    readonly node: T;
+    readonly cursor: string;
+  }[];
+  readonly totalCount: number;
+  readonly pageInfo: {
+    readonly hasNextPage: boolean;
+    readonly hasPreviousPage: boolean;
+    readonly startCursor: string | null;
+    readonly endCursor: string | null;
+  };
+}
+/** A zero-based row index encoded as standard, padded Base64. */
+export declare function encodeOffsetCursor(offset: number): string;
+/** Reject alternate encodings, including leading zeroes, omitted padding and unused bits. */
+export declare function readCursorOffset(cursor: unknown): number;
+/** Resolve an exclusive cursor or an offset before fetching a slice in display order. */
+export declare function resolveConnectionWindow(selection?: ConnectionPageSelection | null): {
+  skip: number;
+  take: number;
+};
+/** Wrap an already sliced, authorized page. Supply the original width for short pages. */
+export declare function connectionFromOffsetPage<T>(page?: {
+  readonly items?: readonly T[];
+  readonly total?: number;
+} | null, skip?: number, take?: number): OffsetConnection<T>;
 /** What a resolver answers about one of its fields on one resource. */
 export interface DynamicQueryField {
   /** The value kind, which decides the operators a filter on the field accepts. */
