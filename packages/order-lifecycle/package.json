@@ -1,7 +1,7 @@
 {
   "name": "@ever-co/order-lifecycle",
-  "version": "0.1.0",
-  "description": "Guarded order status transitions and timestamp selection",
+  "version": "0.2.0",
+  "description": "Exact payment and fulfillment statuses, guarded order transitions and timestamp selection",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -45,6 +45,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@ever-co/errors": "workspace:^"
+    "@ever-co/errors": "workspace:^",
+    "@ever-co/money": "workspace:^"
   }
 }

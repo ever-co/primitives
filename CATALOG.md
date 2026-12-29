@@ -26,7 +26,7 @@
 | [@ever-co/money](packages/money/README.md) | 0.1.2 | Exact decimal arithmetic, currency precision, rounding and allocation | @ever-co/errors@workspace:^ |
 | [@ever-co/mutation-budget](packages/mutation-budget/README.md) | 0.1.0 | Per-operation row budgets with atomic reservations, equal splits and plan checks | @ever-co/errors@workspace:^ |
 | [@ever-co/number-series](packages/number-series/README.md) | 0.1.0 | Plan numbered allocations, advances and UTC period resets | @ever-co/errors@workspace:^ |
-| [@ever-co/order-lifecycle](packages/order-lifecycle/README.md) | 0.1.0 | Guarded order status transitions and timestamp selection | @ever-co/errors@workspace:^ |
+| [@ever-co/order-lifecycle](packages/order-lifecycle/README.md) | 0.2.0 | Exact payment and fulfillment statuses, guarded order transitions and timestamp selection | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/otp](packages/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | @ever-co/errors@workspace:^ |
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/outbox-heads](packages/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | @ever-co/errors@workspace:^ |
@@ -80,7 +80,7 @@
 | [ever-money](crates/money/README.md) | 0.1.2 | Exact decimal amounts, currency precision, rounding and allocation | ever-errors@^0.1.0, num-bigint@^0.5.1 |
 | [ever-mutation-budget](crates/mutation-budget/README.md) | 0.1.0 | Declared mutation budgets a call can consume, reporting the exhaustion | ever-errors@^0.1.0 |
 | [ever-number-series](crates/number-series/README.md) | 0.1.0 | Plan numbered allocations, advances and UTC period resets | serde@^1, time@^0.3.55 |
-| [ever-order-lifecycle](crates/order-lifecycle/README.md) | 0.1.0 | Guarded order status transitions and timestamp selection | serde@^1 |
+| [ever-order-lifecycle](crates/order-lifecycle/README.md) | 0.2.0 | Exact payment and fulfillment statuses, guarded order transitions and timestamp selection | ever-money@^0.1.2, serde@^1 |
 | [ever-otp](crates/otp/README.md) | 0.1.0 | Portable authenticator verification, enrollment and single-use recovery code helpers | ctutils@^0.4.9, data-encoding@^2.11.1, hmac@^0.13.0, sha1@^0.11.0, sha2@^0.11.3, zeroize@^1.9.2 |
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
 | [ever-outbox-heads](crates/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | None |
