@@ -236,6 +236,8 @@ importers:
         specifier: workspace:^
         version: link:../app-route
 
+  packages/app-token: {}
+
   packages/bulk:
     dependencies:
       '@ever-co/errors':
