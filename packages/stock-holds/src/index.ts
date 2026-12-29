@@ -58,3 +58,16 @@ export function checkStockHold(
   const basis = stage === 'preview' ? sellable : stock < 0n ? 0n : stock;
   return limit !== null && needed - basis > limit ? 'BACKORDER_LIMIT_EXCEEDED' : 'PERMITTED';
 }
+
+/** Apply a signed delta to a reserved total after the host has authorized the change. */
+export function adjustReservedStock(reserved: string, delta: string): string {
+  const total = units(reserved) + units(delta, true);
+  if (total < 0n) {
+    throw new DomainError('STOCK_HOLD_UNDERFLOW', 'The release exceeds the reserved quantity');
+  }
+  if (total >= 10n ** 20n) {
+    throw new DomainError('STOCK_HOLD_OVERFLOW', 'The reserved quantity exceeds the storage range');
+  }
+  const digits = total.toString().padStart(7, '0');
+  return digits.slice(0, -6) + '.' + digits.slice(-6);
+}

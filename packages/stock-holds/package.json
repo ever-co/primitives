@@ -1,7 +1,7 @@
 {
   "name": "@ever-co/stock-holds",
-  "version": "0.1.0",
-  "description": "Check a new stock hold against safety stock and backorder limits",
+  "version": "0.2.0",
+  "description": "Check stock holds and apply exact changes to reserved quantities",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

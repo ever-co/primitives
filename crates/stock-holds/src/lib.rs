@@ -142,3 +142,42 @@ pub fn check_stock_hold(
         Permitted
     })
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReservedStockError {
+    InvalidInput,
+    Underflow,
+    Overflow,
+}
+
+impl ReservedStockError {
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::InvalidInput => StockHoldError.code(),
+            Self::Underflow => "STOCK_HOLD_UNDERFLOW",
+            Self::Overflow => "STOCK_HOLD_OVERFLOW",
+        }
+    }
+}
+
+impl fmt::Display for ReservedStockError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.write_str(self.code())
+    }
+}
+
+impl std::error::Error for ReservedStockError {}
+
+/// Apply a signed delta to a reserved total after the host has authorized the change.
+pub fn adjust_reserved_stock(reserved: &str, delta: &str) -> Result<String, ReservedStockError> {
+    let before = units(reserved, false).map_err(|_| ReservedStockError::InvalidInput)?;
+    let change = units(delta, true).map_err(|_| ReservedStockError::InvalidInput)?;
+    let total = before + change;
+    if total < 0 {
+        return Err(ReservedStockError::Underflow);
+    }
+    if total >= 10_i128.pow(20) {
+        return Err(ReservedStockError::Overflow);
+    }
+    Ok(format!("{}.{:06}", total / 1_000_000, total % 1_000_000))
+}

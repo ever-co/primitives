@@ -18,6 +18,8 @@ export type StockHoldStage = 'preview' | 'locked' | 'lockedAllowNegative';
 export type StockHoldDecision = 'PERMITTED' | 'INSUFFICIENT_AVAILABLE' | 'BACKORDER_LIMIT_EXCEEDED' | 'NEGATIVE_ON_HAND';
 /** Evaluate one new hold. A request may require stock but cannot enable backorders. */
 export declare function checkStockHold(level: StockHoldLevel | null, requested: string, stage: StockHoldStage, requireStock: boolean): StockHoldDecision;
+/** Apply a signed delta to a reserved total after the host has authorized the change. */
+export declare function adjustReservedStock(reserved: string, delta: string): string;
 ```
 
 ## dist/index.d.ts
@@ -38,4 +40,6 @@ export type StockHoldStage = 'preview' | 'locked' | 'lockedAllowNegative';
 export type StockHoldDecision = 'PERMITTED' | 'INSUFFICIENT_AVAILABLE' | 'BACKORDER_LIMIT_EXCEEDED' | 'NEGATIVE_ON_HAND';
 /** Evaluate one new hold. A request may require stock but cannot enable backorders. */
 export declare function checkStockHold(level: StockHoldLevel | null, requested: string, stage: StockHoldStage, requireStock: boolean): StockHoldDecision;
+/** Apply a signed delta to a reserved total after the host has authorized the change. */
+export declare function adjustReservedStock(reserved: string, delta: string): string;
 ```

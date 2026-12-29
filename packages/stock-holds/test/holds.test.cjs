@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
-const { checkStockHold } = require('../dist/index.cjs');
+const { adjustReservedStock, checkStockHold } = require('../dist/index.cjs');
 const { cases, invalid } = require('../../../spec/stock-holds/vectors/holds.json');
 const stages = ['preview', 'locked', 'lockedAllowNegative'];
 const refusal = expect.objectContaining({ code: 'STOCK_HOLD_INVALID_INPUT' });
@@ -41,4 +41,28 @@ test('never infers permission from incomplete or mistyped policy', () => {
   expect(() => checkStockHold(limited, 1, 'preview', false)).toThrow(refusal);
   expect(() => checkStockHold(limited, '1', 'other', false)).toThrow(refusal);
   expect(() => checkStockHold(limited, '1', 'locked', null)).toThrow(refusal);
+});
+
+const adjustments = require('../../../spec/stock-holds/vectors/adjustments.json');
+
+test.each(adjustments.valid)('adjusts %s by %s to %s', (reserved, delta, expected) => {
+  expect(adjustReservedStock(reserved, delta)).toBe(expected);
+});
+
+test.each(adjustments.refused)('refuses adjustment %#', (reserved, delta, code) => {
+  expect(() => adjustReservedStock(reserved, delta)).toThrow(expect.objectContaining({ code }));
+});
+
+test('refuses non-text quantities before doing any arithmetic', () => {
+  for (const value of [undefined, null, 0, 0.1, 1n, true, {}, ['1']]) {
+    expect(() => adjustReservedStock(value, '1')).toThrow(refusal);
+    expect(() => adjustReservedStock('1', value)).toThrow(refusal);
+  }
+});
+
+test('a permitted hold can exceed the storage range even at an unlimited level', () => {
+  const level = { ...limited, isUnlimited: true, reserved: '99999999999999.999999' };
+  expect(checkStockHold(level, '0.000001', 'locked', false)).toBe('PERMITTED');
+  expect(() => adjustReservedStock(level.reserved, '0.000001'))
+    .toThrow(expect.objectContaining({ code: 'STOCK_HOLD_OVERFLOW' }));
 });

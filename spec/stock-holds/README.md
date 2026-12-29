@@ -23,3 +23,13 @@ Invalid quantities return the error code `STOCK_HOLD_INVALID_INPUT`. Validate th
 For example, ten on hand, six reserved, one protected and a limit of two allow five more in preview. A request for six fails that preview. The locked rule alone would allow six against the same snapshot. A failed preview ends the attempt. A passing preview must be checked again against the actual locked row. The stage inputs in the examples are independent observations.
 
 This decision never reserves inventory. The host checks scope, identifies the level, reads the current policies, checks storage capacity, and commits the reservation and ledger entry together. Existing releases, transfers, consumption and corrections have their own rules. A decision about a new hold cannot replace their validation.
+
+## Updating a reserved total
+
+After the host authorizes a change under the lock, pass the current reserved quantity and a **signed delta** to `adjustReservedStock` or `adjust_reserved_stock`. A positive delta adds a hold. A negative delta removes units. A zero delta returns the same amount at the output scale. Use one unit for all inputs.
+
+Both operands follow the decimal syntax above. The initial total must be unsigned. A delta may have a leading minus only for a nonzero magnitude. Validate both operands before checking the sum. Invalid text gives `STOCK_HOLD_INVALID_INPUT`. A result below zero gives `STOCK_HOLD_UNDERFLOW`. A result above 99999999999999.999999 gives `STOCK_HOLD_OVERFLOW`, even when supply is unlimited.
+
+Return the exact sum with six fractional digits. Adding 0.2 to 0.1 yields `0.300000` and removing 0.2 returns `0.100000`. See the [adjustment examples](vectors/adjustments.json). Keep decimal text or equivalent exact units across reads and writes. Converting either input through a floating-point number can change it before the operation starts.
+
+The result describes one aggregate. The host still checks the specific hold's remaining quantity, ownership, expiry and revision, prevents duplicate application, and commits the balance and movement together. For a new hold, use the same locked snapshot and requested amount for the decision and the adjustment. On retry read a fresh snapshot and repeat both steps.
