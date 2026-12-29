@@ -11,6 +11,7 @@
 | [@ever-co/cart-totals](packages/cart-totals/README.md) | 0.1.0 | Exact cart totals and order balances from priced lines, tax, shipping and settled payments | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/catalog-publication](packages/catalog-publication/README.md) | 0.1.0 | Channel publication history and product and variant visibility rules | @ever-co/errors@workspace:^ |
 | [@ever-co/concurrency](packages/concurrency/README.md) | 0.1.0 | Version preconditions and conditional write outcomes with numeric entity tags | @ever-co/errors@workspace:^ |
+| [@ever-co/coupon-eligibility](packages/coupon-eligibility/README.md) | 0.1.0 | Check coupon windows and usage limits before redemption | @ever-co/errors@workspace:^ |
 | [@ever-co/crypto-envelope](packages/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | @ever-co/errors@workspace:^ |
 | [@ever-co/errors](packages/errors/README.md) | 0.1.0 | Typed domain failures with stable codes and portable diagnostic data | None |
 | [@ever-co/formula](packages/formula/README.md) | 0.1.0 | Typed formulas with exact decimals, bounded evaluation and extensible functions | @ever-co/regex-safety@workspace:^, @ever-co/rules@workspace:^ |
@@ -63,6 +64,7 @@
 | [ever-cart-totals](crates/cart-totals/README.md) | 0.1.0 | Exact cart totals and order balances from priced lines, tax, shipping and settled payments | ever-money@^0.1.2, serde@^1 |
 | [ever-catalog-publication](crates/catalog-publication/README.md) | 0.1.0 | Channel publication history and product and variant visibility rules | None |
 | [ever-concurrency](crates/concurrency/README.md) | 0.1.0 | Safe version checks and ordered conditional write predicates | ever-errors@^0.1.0 |
+| [ever-coupon-eligibility](crates/coupon-eligibility/README.md) | 0.1.0 | Check coupon windows and usage limits before redemption | serde@^1 |
 | [ever-crypto-envelope](crates/crypto-envelope/README.md) | 0.1.0 | Authenticated AES-256-GCM storage envelopes with explicit wire formats | aes-gcm@^0.11.1, base64@^0.23.1 |
 | [ever-errors](crates/errors/README.md) | 0.1.0 | Stable domain error codes and scalar JSON details | serde@^1 |
 | [ever-formula](crates/formula/README.md) | 0.1.0 | Typed expressions, exact arithmetic and deterministic form conditions | ever-money@^0.1.2, ever-rules@^0.1.0, ryu-js@^1.0.4, serde@^1, serde_json@^1, time@^0.3.55 |

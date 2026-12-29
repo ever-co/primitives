@@ -263,6 +263,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/coupon-eligibility:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/crypto-envelope:
     dependencies:
       '@ever-co/errors':
