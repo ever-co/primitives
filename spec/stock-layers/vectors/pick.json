@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {"name":"same size, distinct layers","requested":"15","available":["10","10"],"picks":["10","5"],"uncovered":"0"},
+    {"name":"input order","requested":"12","available":["10","5"],"picks":["10","2"],"uncovered":"0"},
+    {"name":"opposite order","requested":"12","available":["5","10"],"picks":["5","7"],"uncovered":"0"},
+    {"name":"exact prefix","requested":"14","available":["7","7","7"],"picks":["7","7"],"uncovered":"0"},
+    {"name":"full list","requested":"100","available":["33.333333","33.333333","33.333334"],"picks":["33.333333","33.333333","33.333334"],"uncovered":"0"},
+    {"name":"canonical text","requested":"10.500000","available":["5.0","5.000","2.0"],"picks":["5","5","0.5"],"uncovered":"0"},
+    {"name":"empty","requested":"9.0100","available":[],"picks":[],"uncovered":"9.01"},
+    {"name":"shortage","requested":"8.070001","available":["2.0500","4"],"picks":["2.05","4"],"uncovered":"2.020001"},
+    {"name":"smallest amount","requested":"0.000001","available":["0.1"],"picks":["0.000001"],"uncovered":"0"},
+    {"name":"borrow from whole","requested":"1","available":["0.000001","1"],"picks":["0.000001","0.999999"],"uncovered":"0"},
+    {"name":"millionths above safe integers","requested":"9007199254.740993","available":["9007199254.740992","0.4"],"picks":["9007199254.740992","0.000001"],"uncovered":"0"},
+    {"name":"maximum quantity","requested":"99999999999999.999999","available":["99999999999999.999998"],"picks":["99999999999999.999998"],"uncovered":"0.000001"},
+    {"name":"large total not needed","requested":"0.000002","available":["99999999999999.999999","99999999999999.999999"],"picks":["0.000002"],"uncovered":"0"},
+    {"name":"small pick at the end","requested":"1000","available":["999.99999","0.000005","0.003"],"picks":["999.99999","0.000005","0.000005"],"uncovered":"0"}
+  ],
+  "invalid": ["","0","0.0","-0","-1","+1","1e2"," 1","1 ","1\n","０.1","01","00.1",".1","1.","1,2","1.1.1","0.0000001","1.0000000","100000000000000"]
+}

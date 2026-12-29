@@ -458,6 +458,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/stock-layers:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/tax-basis:
     dependencies:
       '@ever-co/errors':
