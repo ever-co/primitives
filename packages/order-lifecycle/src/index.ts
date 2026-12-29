@@ -2,6 +2,7 @@
 // Copyright 2026 Ever Co. LTD
 
 import { DomainError } from '@ever-co/errors';
+import { compareDecimalStrings, DECIMAL_SYNTAX_PATTERN, subtractDecimalStrings } from '@ever-co/money';
 
 const states = [
   'DRAFT', 'PENDING', 'REQUIRES_ACTION', 'CONFIRMED', 'PROCESSING', 'COMPLETED', 'CANCELED', 'ARCHIVED',
@@ -104,4 +105,89 @@ export function planOrderTransition(
     case 'CANCELED': return { status: to, timestampField: 'canceledAt' };
     default: return { status: to };
   }
+}
+
+/** Exact payment totals and attempts from one order revision. */
+export interface OrderPaymentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly grandTotal: string;
+  readonly creditTotal: string;
+  readonly authorized: string;
+  readonly voided: string;
+  readonly captured: string;
+  readonly refunded: string;
+  readonly hasRequiresMoreSession: boolean;
+  readonly hasPendingSession: boolean;
+  readonly hasFailedAttempt: boolean;
+}
+
+/** Cumulative line quantities in a common unit from the same revision. */
+export interface OrderFulfillmentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly orderedQuantity: string;
+  readonly writtenOffQuantity: string;
+  readonly dismissedQuantity: string;
+  readonly fulfilledQuantity: string;
+  readonly receivedReturnQuantity: string;
+}
+
+// Aggregate totals can exceed a single stored amount. Match the decimal kernel's portable scale limit.
+function decimal(value: string, field: string): string {
+  if (typeof value !== 'string') invalid(field);
+  const text = value.trim();
+  const point = text.indexOf('.');
+  if (!DECIMAL_SYNTAX_PATTERN.test(text) || (point !== -1 && text.length - point - 1 > 4096)) invalid(field);
+  return text;
+}
+
+/** Classify payments without rounding, choosing ledger entries or changing the order. */
+export function deriveOrderPaymentStatus(facts: OrderPaymentFacts): OrderPaymentStatus {
+  if (!facts || typeof facts !== 'object' || Array.isArray(facts)) invalid('facts');
+  const { orderStatus, hasRequiresMoreSession, hasPendingSession, hasFailedAttempt } = facts;
+  if (!states.includes(orderStatus)) invalid('orderStatus');
+  if (typeof hasRequiresMoreSession !== 'boolean') invalid('hasRequiresMoreSession');
+  if (typeof hasPendingSession !== 'boolean') invalid('hasPendingSession');
+  if (typeof hasFailedAttempt !== 'boolean') invalid('hasFailedAttempt');
+  const payable = subtractDecimalStrings(decimal(facts.grandTotal, 'grandTotal'), decimal(facts.creditTotal, 'creditTotal'));
+  const authorization = subtractDecimalStrings(decimal(facts.authorized, 'authorized'), decimal(facts.voided, 'voided'));
+  const captured = decimal(facts.captured, 'captured');
+  const refunded = decimal(facts.refunded, 'refunded');
+  const captureSign = compareDecimalStrings(captured, '0');
+  if (orderStatus === 'CANCELED' && captureSign === 0) return 'CANCELED';
+  if (captureSign > 0) {
+    if (compareDecimalStrings(refunded, captured) >= 0) return 'REFUNDED';
+    if (compareDecimalStrings(refunded, '0') > 0) return 'PARTIALLY_REFUNDED';
+    if (compareDecimalStrings(payable, '0') > 0) {
+      return compareDecimalStrings(captured, payable) >= 0 ? 'CAPTURED' : 'PARTIALLY_CAPTURED';
+    }
+  }
+  if (captureSign === 0) {
+    const authorizationSign = compareDecimalStrings(authorization, '0');
+    if (authorizationSign > 0 && compareDecimalStrings(payable, '0') > 0) {
+      return compareDecimalStrings(authorization, payable) >= 0 ? 'AUTHORIZED' : 'PARTIALLY_AUTHORIZED';
+    }
+    if (authorizationSign === 0 && hasFailedAttempt &&
+        (orderStatus === 'PENDING' || orderStatus === 'REQUIRES_ACTION')) return 'FAILED';
+  }
+  return hasRequiresMoreSession || hasPendingSession ? 'AWAITING' : 'NOT_PAID';
+}
+
+/** Classify fulfillment after write-offs and dismissals. A received return takes priority. */
+export function deriveOrderFulfillmentStatus(facts: OrderFulfillmentFacts): OrderFulfillmentStatus {
+  if (!facts || typeof facts !== 'object' || Array.isArray(facts)) invalid('facts');
+  const { orderStatus } = facts;
+  if (!states.includes(orderStatus)) invalid('orderStatus');
+  const ordered = decimal(facts.orderedQuantity, 'orderedQuantity');
+  const writtenOff = decimal(facts.writtenOffQuantity, 'writtenOffQuantity');
+  const dismissed = decimal(facts.dismissedQuantity, 'dismissedQuantity');
+  const fulfilled = decimal(facts.fulfilledQuantity, 'fulfilledQuantity');
+  const received = decimal(facts.receivedReturnQuantity, 'receivedReturnQuantity');
+  if (orderStatus === 'CANCELED') return 'CANCELED';
+  const target = subtractDecimalStrings(subtractDecimalStrings(ordered, writtenOff), dismissed);
+  const sign = compareDecimalStrings(target, '0');
+  if (compareDecimalStrings(received, '0') > 0) {
+    return sign > 0 && compareDecimalStrings(received, target) >= 0 ? 'RETURNED' : 'PARTIALLY_RETURNED';
+  }
+  if (sign === 0 || (sign > 0 && compareDecimalStrings(fulfilled, target) >= 0)) return 'FULFILLED';
+  return compareDecimalStrings(fulfilled, '0') > 0 ? 'PARTIALLY_FULFILLED' : 'NOT_FULFILLED';
 }

@@ -31,6 +31,32 @@ export declare function orderSuccessors(from: OrderStatus): readonly OrderStatus
 export declare function canTransitionOrder(from: OrderStatus, to: OrderStatus, context: OrderTransitionContext): boolean;
 /** Select the field to stamp. The host owns the clock, revision check and write. */
 export declare function planOrderTransition(from: OrderStatus, to: OrderStatus, context: OrderTransitionContext): OrderTransition;
+/** Exact payment totals and attempts from one order revision. */
+export interface OrderPaymentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly grandTotal: string;
+  readonly creditTotal: string;
+  readonly authorized: string;
+  readonly voided: string;
+  readonly captured: string;
+  readonly refunded: string;
+  readonly hasRequiresMoreSession: boolean;
+  readonly hasPendingSession: boolean;
+  readonly hasFailedAttempt: boolean;
+}
+/** Cumulative line quantities in a common unit from the same revision. */
+export interface OrderFulfillmentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly orderedQuantity: string;
+  readonly writtenOffQuantity: string;
+  readonly dismissedQuantity: string;
+  readonly fulfilledQuantity: string;
+  readonly receivedReturnQuantity: string;
+}
+/** Classify payments without rounding, choosing ledger entries or changing the order. */
+export declare function deriveOrderPaymentStatus(facts: OrderPaymentFacts): OrderPaymentStatus;
+/** Classify fulfillment after write-offs and dismissals. A received return takes priority. */
+export declare function deriveOrderFulfillmentStatus(facts: OrderFulfillmentFacts): OrderFulfillmentStatus;
 export {};
 ```
 
@@ -65,5 +91,31 @@ export declare function orderSuccessors(from: OrderStatus): readonly OrderStatus
 export declare function canTransitionOrder(from: OrderStatus, to: OrderStatus, context: OrderTransitionContext): boolean;
 /** Select the field to stamp. The host owns the clock, revision check and write. */
 export declare function planOrderTransition(from: OrderStatus, to: OrderStatus, context: OrderTransitionContext): OrderTransition;
+/** Exact payment totals and attempts from one order revision. */
+export interface OrderPaymentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly grandTotal: string;
+  readonly creditTotal: string;
+  readonly authorized: string;
+  readonly voided: string;
+  readonly captured: string;
+  readonly refunded: string;
+  readonly hasRequiresMoreSession: boolean;
+  readonly hasPendingSession: boolean;
+  readonly hasFailedAttempt: boolean;
+}
+/** Cumulative line quantities in a common unit from the same revision. */
+export interface OrderFulfillmentFacts {
+  readonly orderStatus: OrderStatus;
+  readonly orderedQuantity: string;
+  readonly writtenOffQuantity: string;
+  readonly dismissedQuantity: string;
+  readonly fulfilledQuantity: string;
+  readonly receivedReturnQuantity: string;
+}
+/** Classify payments without rounding, choosing ledger entries or changing the order. */
+export declare function deriveOrderPaymentStatus(facts: OrderPaymentFacts): OrderPaymentStatus;
+/** Classify fulfillment after write-offs and dismissals. A received return takes priority. */
+export declare function deriveOrderFulfillmentStatus(facts: OrderFulfillmentFacts): OrderFulfillmentStatus;
 export {};
 ```
