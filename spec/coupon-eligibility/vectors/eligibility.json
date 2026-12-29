@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {"name":"unknown code","coupon":null,"at":100,"customer":"pending","result":"COUPON_INVALID"},
+    {"name":"no promotion before inactive","coupon":{"linked":false,"active":false,"usageCount":0,"perCustomerLimit":2},"at":100,"customer":"pending","result":"COUPON_NOT_LINKED"},
+    {"name":"inactive before expiry","coupon":{"linked":true,"active":false,"usageCount":0,"endsAt":90},"at":100,"customer":"pending","result":"COUPON_INACTIVE"},
+    {"name":"before opening","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":100,"endsAt":101,"perCustomerLimit":2},"at":99,"customer":"pending","result":"COUPON_EXPIRED"},
+    {"name":"opening millisecond","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":100,"endsAt":101,"perCustomerLimit":2},"at":100,"customer":1,"result":"ELIGIBLE"},
+    {"name":"last millisecond","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":100,"endsAt":101,"perCustomerLimit":2},"at":100,"customer":"anonymous","result":"ELIGIBLE"},
+    {"name":"closing instant before total cap","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":100,"endsAt":101,"perCustomerLimit":2,"usageLimit":0},"at":101,"customer":"pending","result":"COUPON_EXPIRED"},
+    {"name":"empty window","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":100,"endsAt":100},"at":100,"customer":"anonymous","result":"COUPON_EXPIRED"},
+    {"name":"reversed window","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":101,"endsAt":97},"at":100,"customer":1,"result":"COUPON_EXPIRED"},
+    {"name":"before epoch","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":-100,"endsAt":0},"at":-1,"customer":"anonymous","result":"ELIGIBLE"},
+    {"name":"zero total blocks","coupon":{"linked":true,"active":true,"usageCount":0,"usageLimit":0,"perCustomerLimit":2},"at":100,"customer":"pending","result":"COUPON_LIMIT_EXCEEDED"},
+    {"name":"exact total before customer count","coupon":{"linked":true,"active":true,"usageCount":2,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":"pending","result":"COUPON_LIMIT_EXCEEDED"},
+    {"name":"exceeds both","coupon":{"linked":true,"active":true,"usageCount":3,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":3,"result":"COUPON_LIMIT_EXCEEDED"},
+    {"name":"no constraints","coupon":{"linked":true,"active":true,"usageCount":0,"usageLimit":null,"perCustomerLimit":null,"startsAt":null,"endsAt":null},"at":100,"customer":"pending","result":"ELIGIBLE"},
+    {"name":"no customer","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":"anonymous","result":"ELIGIBLE"},
+    {"name":"zero per customer skips lookup","coupon":{"linked":true,"active":true,"usageCount":0,"perCustomerLimit":0},"at":100,"customer":"pending","result":"ELIGIBLE"},
+    {"name":"read usage only if needed","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":"pending","result":"NEEDS_CUSTOMER_COUNT"},
+    {"name":"no live uses","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":0,"result":"ELIGIBLE"},
+    {"name":"one remaining","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":1,"result":"ELIGIBLE"},
+    {"name":"exact per customer","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":2,"result":"COUPON_CUSTOMER_LIMIT_EXCEEDED"},
+    {"name":"excess per customer","coupon":{"linked":true,"active":true,"usageCount":1,"perCustomerLimit":2,"usageLimit":2},"at":100,"customer":3,"result":"COUPON_CUSTOMER_LIMIT_EXCEEDED"},
+    {"name":"maximum safe use count","coupon":{"linked":true,"active":true,"usageCount":9007199254740991,"perCustomerLimit":9007199254740991},"at":8640000000000000,"customer":9007199254740990,"result":"ELIGIBLE"},
+    {"name":"earliest opening","coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":-8640000000000000},"at":-8640000000000000,"customer":"anonymous","result":"ELIGIBLE"}
+  ],
+  "invalid": [
+    {"coupon":{"linked":true,"active":true,"usageCount":-1},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"usageLimit":-1},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"perCustomerLimit":-1},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":9007199254740992},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"perCustomerLimit":9007199254740992},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"usageLimit":9007199254740992},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"startsAt":8640000000000001},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0,"endsAt":-8640000000000001},"at":100,"customer":"anonymous"},
+    {"coupon":{"linked":false,"active":true,"usageCount":-1},"at":100,"customer":"anonymous"},
+    {"coupon":null,"at":-8640000000000001,"customer":"anonymous"},
+    {"coupon":null,"at":8640000000000001,"customer":"anonymous"},
+    {"coupon":{"linked":true,"active":true,"usageCount":0},"at":100,"customer":-1},
+    {"coupon":{"linked":true,"active":true,"usageCount":0},"at":100,"customer":9007199254740992}
+  ]
+}
