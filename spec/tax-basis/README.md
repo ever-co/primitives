@@ -23,6 +23,20 @@ Apply a resolved list of tax parts to one net amount. The caller chooses the rat
 4. Multiply by the signed `factorPercent` divided by 100. Use the money library's twelve-place working precision after each multiplication. Round the charge to the currency scale, with ties away from zero. Add this rounded charge to both the tax total and the running amount.
 5. Return the ordered basis, base and amount for each part, plus their summed tax. Monetary results carry six decimal places. An empty chain returns zero. Retain zero-value parts.
 
+## Balance exact tax shares
+
+Use `balanceTaxShares(roundedTotal, shares)` or `balance_tax_shares` when a document total is rounded once. The host chooses how to round the combined amount. Supply that result and the exact signed share of each line in the same minor unit. Preserve the order of the lines.
+
+All integers are decimal strings. Use `0` or digits with no leading zero, with a minus sign only for negative values. Each share has a signed `numerator`, a positive `denominator` and an optional `room`. Room is the nonnegative number of **additional** units the line can take. Omitted or null room is unlimited. Invalid integers or ranges raise `TAX_INVALID_INPUT`.
+
+1. Truncate each share toward zero. Subtract the sum of those whole units from the requested total.
+2. Only shares with the sign of this difference may absorb it. A zero share never changes. A whole share with that sign can still receive a unit.
+3. Rank eligible lines by decreasing absolute fractional remainder. Compare fractions exactly. Break ties by decreasing absolute share, then by earlier input position.
+4. In that order, give one unit of the required sign to each line that still has room. Repeat in the same order until the total is met or no line can take another unit.
+5. Return the resulting integer strings in `parts`, in input order. Return the signed gap in `unassigned`. It includes the full requested amount if there are no lines. The parts plus this gap must equal the requested total.
+
+The host decides how to handle a nonzero gap before posting. Keep line-by-line rounding and lump-sum allocation separate. See [the balance vectors](vectors/balance.json).
+
 ## Failure behavior
 
 Invalid shape, flags, scale and decimal syntax raise `TAX_INVALID_INPUT`. A net containing a fraction of a minor unit raises `TAX_UNROUNDED_NET`. A different fixed currency raises `TAX_CURRENCY_MISMATCH`. Money overflow and representation errors retain their money codes. A failed calculation never returns a partial result.

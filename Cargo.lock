@@ -616,9 +616,10 @@ dependencies = [
 
 [[package]]
 name = "ever-tax-basis"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ever-money",
+ "num-bigint",
  "serde",
  "serde_json",
 ]

@@ -1,6 +1,6 @@
 [package]
 name = "ever-tax-basis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Exact per-unit, net and compound tax calculations for ordered parts"
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +13,7 @@ workspace = true
 
 [dependencies]
 ever-money = { path = "../money", version = "0.1.2" }
+num-bigint.workspace = true
 serde.workspace = true
 
 [dev-dependencies]

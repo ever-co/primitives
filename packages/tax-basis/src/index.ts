@@ -4,6 +4,8 @@
 import { DomainError } from '@ever-co/errors';
 import { Money, formatDecimalUnits, parseDecimalString } from '@ever-co/money';
 
+export { balanceTaxShares, type TaxUnitShare, type TaxShareBalance } from './balance.js';
+
 export type TaxBasis = 'NET' | 'RUNNING_TOTAL' | 'PER_UNIT';
 
 /** The caller supplies posting parts in calculation order, including within a rate. */
