@@ -31,6 +31,7 @@
 | [@ever-co/outbound-guard](packages/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | None |
 | [@ever-co/outbox-heads](packages/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | @ever-co/errors@workspace:^ |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
+| [@ever-co/payment-collection](packages/payment-collection/README.md) | 0.1.0 | Exact payment collection limits and status updates | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/price-resolver](packages/price-resolver/README.md) | 0.1.0 | Price candidate eligibility, derivation, tie-break and resolution reporting | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/proration](packages/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
 | [@ever-co/quantity](packages/quantity/README.md) | 0.1.1 | Exact unsigned base units and deterministic stock holds, releases and consumption | @ever-co/errors@workspace:^ |
@@ -85,6 +86,7 @@
 | [ever-outbound-guard](crates/outbound-guard/README.md) | 0.1.0 | Public outbound URL policy with injected address resolution | url@^2.5.9 |
 | [ever-outbox-heads](crates/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | None |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |
+| [ever-payment-collection](crates/payment-collection/README.md) | 0.1.0 | Exact payment collection limits and status updates | ever-money@^0.1.2, serde@^1 |
 | [ever-price-resolver](crates/price-resolver/README.md) | 0.1.0 | Exact price selection, list derivation, eligibility and tax preference rules | ever-money@^0.1.2, icu_collator@^2.4.1, icu_locale_core@^2.4.0, serde@^1, serde_json@^1, time@^0.3.55 |
 | [ever-proration](crates/proration/README.md) | 0.1.0 | Balanced credits and charges for a change partway through a billing period | ever-money@^0.1.2, serde@^1 |
 | [ever-quantity](crates/quantity/README.md) | 0.1.1 | Exact base units and checked stock changes | None |

@@ -489,6 +489,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-payment-collection"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-price-resolver"
 version = "0.1.0"
 dependencies = [
