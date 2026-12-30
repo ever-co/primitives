@@ -42,7 +42,9 @@ export interface PaymentCollectionPatch {
 }
 
 function invalid(field: string): never {
-  throw new DomainError('PAYMENT_COLLECTION_INVALID_INPUT', 'Invalid payment collection input', { field });
+  throw new DomainError('PAYMENT_COLLECTION_INVALID_INPUT', 'Invalid payment collection input', {
+    field,
+  });
 }
 
 function read(record: unknown, key: string): unknown {
@@ -81,7 +83,12 @@ function snapshot(input: PaymentCollectionSnapshot) {
 type Balances = ReturnType<typeof snapshot>;
 
 function active(b: Balances): boolean {
-  return b.authorized.isPositive() || b.captured.isPositive() || b.refunded.isPositive() || b.canceled.isPositive();
+  return (
+    b.authorized.isPositive() ||
+    b.captured.isPositive() ||
+    b.refunded.isPositive() ||
+    b.canceled.isPositive()
+  );
 }
 
 function derive(b: Balances): PaymentCollectionStatus {
@@ -103,7 +110,9 @@ export function paymentCollectionHasActivity(input: PaymentCollectionSnapshot): 
 }
 
 /** Compute the collection status from gross amounts. Refunds do not reopen captured capacity. */
-export function derivePaymentCollectionStatus(input: PaymentCollectionSnapshot): PaymentCollectionStatus {
+export function derivePaymentCollectionStatus(
+  input: PaymentCollectionSnapshot,
+): PaymentCollectionStatus {
   return derive(snapshot(input));
 }
 
@@ -138,7 +147,10 @@ export function planPaymentCollectionChange(
       return { refundedAmount: b.refunded.amount, status: derive(b) };
     case 'CANCEL':
       b.canceled = increase(
-        b.canceled, by, b.authorized.subtract(b.captured), 'PAYMENT_CANCEL_EXCEEDS_AUTHORIZED',
+        b.canceled,
+        by,
+        b.authorized.subtract(b.captured),
+        'PAYMENT_CANCEL_EXCEEDS_AUTHORIZED',
       );
       return { canceledAmount: b.canceled.amount, status: derive(b) };
     default:
