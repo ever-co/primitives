@@ -140,11 +140,17 @@ impl Balances {
 }
 
 fn increase(current: &mut Money, by: &str, ceiling: &Money, limit: Error) -> Result<String, Error> {
-    let next = current.add(&amount(by, current.currency())?)?;
-    if next.amount().compare(ceiling.amount()).is_gt() {
+    let delta = amount(by, current.currency())?;
+    // Check the ceiling before constructing a sum that could exceed the money width.
+    if current.amount().compare(ceiling.amount()).is_gt()
+        || delta
+            .amount()
+            .compare(ceiling.subtract(current)?.amount())
+            .is_gt()
+    {
         return Err(limit);
     }
-    *current = next;
+    *current = current.add(&delta)?;
     Ok(current.amount().to_string())
 }
 

@@ -38,7 +38,8 @@ An `AWAIT` or `FAIL` hint yields the status alone, respectively `AWAITING` or `F
 Ignore either hint after any activity by returning null.
 
 Malformed inputs yield `PAYMENT_COLLECTION_INVALID_INPUT`. A Rust caller must first decode the typed
-shape. Arithmetic beyond the money width yields `MONEY_AMOUNT_OVERFLOW` before the ceiling check.
+shape. Check remaining capacity before adding. This preserves the movement-specific refusal even
+when the proposed cumulative amount would exceed fourteen integer digits.
 The caller must validate the individual payment, provider state and permitted operation. These
 calculations check the aggregate ceilings independently and assume a consistent host snapshot.
 They never initiate a payment, perform a write, choose a timestamp or retry a request.

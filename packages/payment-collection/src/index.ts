@@ -117,9 +117,11 @@ export function derivePaymentCollectionStatus(
 }
 
 function increase(current: Money, by: Money, ceiling: Money, code: string): Money {
-  const next = current.add(by);
-  if (next.greaterThan(ceiling)) throw new DomainError(code, 'Payment collection limit exceeded');
-  return next;
+  // Compare the remaining capacity before adding two individually valid amounts.
+  if (current.greaterThan(ceiling) || by.greaterThan(ceiling.subtract(current))) {
+    throw new DomainError(code, 'Payment collection limit exceeded');
+  }
+  return current.add(by);
 }
 
 /** Check one aggregate movement or session hint. A null result means no write. */
