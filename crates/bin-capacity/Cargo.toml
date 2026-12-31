@@ -1,0 +1,19 @@
+[package]
+name = "ever-bin-capacity"
+version = "0.1.0"
+description = "Compare a signed storage request with a bin limit and report the exact remaining capacity"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+num-bigint.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
