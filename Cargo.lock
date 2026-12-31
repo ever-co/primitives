@@ -507,6 +507,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-pick-wave"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-price-resolver"
 version = "0.1.0"
 dependencies = [
