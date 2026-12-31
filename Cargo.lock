@@ -507,6 +507,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-pick-list"
+version = "0.1.0"
+dependencies = [
+ "ever-pick-wave",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-pick-wave"
 version = "0.1.0"
 dependencies = [
