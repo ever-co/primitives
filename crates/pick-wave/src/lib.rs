@@ -50,32 +50,66 @@ states!(PickLineStatus {
     Canceled => "CANCELED",
 });
 
+// Omitted fields defer a read. Explicit null and non-array values are malformed.
+fn supplied<'de, D, T>(input: D) -> Result<Option<Vec<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Vec::<T>::deserialize(input).map(Some)
+}
+
 /// One fact per row, including canceled rows, from a single scoped snapshot.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
 pub enum PickWaveRequest {
     Release {
         status: PickWaveStatus,
-        binned: Vec<bool>,
+        #[serde(
+            default,
+            deserialize_with = "supplied",
+            skip_serializing_if = "Option::is_none"
+        )]
+        binned: Option<Vec<bool>>,
     },
     Start {
         status: PickWaveStatus,
     },
     Complete {
         status: PickWaveStatus,
-        lists: Vec<PickListStatus>,
-        lines: Vec<PickLineStatus>,
+        #[serde(
+            default,
+            deserialize_with = "supplied",
+            skip_serializing_if = "Option::is_none"
+        )]
+        lists: Option<Vec<PickListStatus>>,
+        #[serde(
+            default,
+            deserialize_with = "supplied",
+            skip_serializing_if = "Option::is_none"
+        )]
+        lines: Option<Vec<PickLineStatus>>,
     },
     CloseShort {
         status: PickWaveStatus,
     },
     Close {
         status: PickWaveStatus,
-        lists: Vec<PickListStatus>,
+        #[serde(
+            default,
+            deserialize_with = "supplied",
+            skip_serializing_if = "Option::is_none"
+        )]
+        lists: Option<Vec<PickListStatus>>,
     },
     Cancel {
         status: PickWaveStatus,
-        lines: Vec<PickLineStatus>,
+        #[serde(
+            default,
+            deserialize_with = "supplied",
+            skip_serializing_if = "Option::is_none"
+        )]
+        lines: Option<Vec<PickLineStatus>>,
     },
 }
 
@@ -90,8 +124,17 @@ pub enum PickWaveRefusal {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PickWaveFacts {
+    Binned,
+    Lists,
+    Lines,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum PickWaveDecision {
+    Need { need: PickWaveFacts },
     Allowed { next: PickWaveStatus },
     Refused(PickWaveRefusal),
 }
@@ -103,10 +146,10 @@ fn open_lists(lists: &[PickListStatus]) -> usize {
         .count()
 }
 
-/// Decide one move. The caller checks the revision and owns every write.
+/// Request missing facts or decide one move. The caller checks the revision and owns every write.
 #[must_use]
 pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
-    use PickWaveDecision::{Allowed, Refused};
+    use PickWaveDecision::{Allowed, Need, Refused};
     use PickWaveRefusal::*;
     use PickWaveRequest::*;
     use PickWaveStatus::*;
@@ -116,6 +159,11 @@ pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
             status: Draft,
             binned,
         } => {
+            let Some(binned) = binned else {
+                return Need {
+                    need: PickWaveFacts::Binned,
+                };
+            };
             let count = binned.iter().filter(|&&assigned| !assigned).count();
             if count > 0 {
                 Refused(PickLineUnbinned { count })
@@ -129,6 +177,11 @@ pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
             lists,
             lines,
         } => {
+            let Some(lists) = lists else {
+                return Need {
+                    need: PickWaveFacts::Lists,
+                };
+            };
             if lists.is_empty() {
                 return Refused(WaveNoList);
             }
@@ -136,6 +189,11 @@ pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
             if count > 0 {
                 return Refused(PickListOpen { count });
             }
+            let Some(lines) = lines else {
+                return Need {
+                    need: PickWaveFacts::Lines,
+                };
+            };
             let partial = lines
                 .iter()
                 .any(|line| matches!(line, PickLineStatus::Short | PickLineStatus::Skipped));
@@ -152,6 +210,11 @@ pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
             status: Picked | PartiallyPicked,
             lists,
         } => {
+            let Some(lists) = lists else {
+                return Need {
+                    need: PickWaveFacts::Lists,
+                };
+            };
             let count = open_lists(lists);
             if count > 0 {
                 Refused(PickListOpen { count })
@@ -163,6 +226,11 @@ pub fn decide_pick_wave(request: &PickWaveRequest) -> PickWaveDecision {
             status: Draft | Released | InProgress,
             lines,
         } => {
+            let Some(lines) = lines else {
+                return Need {
+                    need: PickWaveFacts::Lines,
+                };
+            };
             let count = lines
                 .iter()
                 .filter(|line| {

@@ -19,7 +19,9 @@ test.each([
   { status: 'DRAFT', action: 'release', binned: Array(2) },
   { status: 'IN_PROGRESS', action: 'complete', lists: ['PICKED'], lines: 'SHORT' },
   { status: 'RELEASED', action: 'cancel', lines: [undefined] },
-  { status: 'PICKED', action: 'close', lists: null },
+  { status: 'PICKED', action: 'close', lists: undefined },
+  { status: 'DRAFT', action: 'release', binned: null },
+  { status: 'DRAFT', action: 'release', binned: undefined },
 ])('invalid request %p', input => {
   expect(() => decidePickWave(input)).toThrow(expect.objectContaining({ code: 'PICK_WAVE_INVALID_INPUT' }));
 });

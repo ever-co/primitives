@@ -33,10 +33,20 @@
   {"name":"cancel again","input":{"action":"cancel","status":"CANCELED","lines":[]},"expected":{"reason":"WAVE_ILLEGAL_TRANSITION"}},
   {"name":"unknown state","input":{"status":"READY","action":"start"},"code":"PICK_WAVE_INVALID_INPUT"},
   {"name":"unknown action","input":{"status":"IN_PROGRESS","action":"skip"},"code":"PICK_WAVE_INVALID_INPUT"},
-  {"name":"missing flags","input":{"status":"DRAFT","action":"release"},"code":"PICK_WAVE_INVALID_INPUT"},
   {"name":"no truthy flags","input":{"status":"DRAFT","action":"release","binned":[true,1]},"code":"PICK_WAVE_INVALID_INPUT"},
-  {"name":"missing line states","input":{"status":"IN_PROGRESS","action":"complete","lists":["PICKED"]},"code":"PICK_WAVE_INVALID_INPUT"},
   {"name":"unknown list state","input":{"status":"PICKED","action":"close","lists":["SHORT"]},"code":"PICK_WAVE_INVALID_INPUT"},
   {"name":"unknown line state","input":{"status":"IN_PROGRESS","action":"cancel","lines":["ASSIGNED"]},"code":"PICK_WAVE_INVALID_INPUT"},
-  {"name":"validate facts before deciding","input":{"status":"DRAFT","action":"complete","lists":[],"lines":[null]},"code":"PICK_WAVE_INVALID_INPUT"}
+  {"name":"validate facts before deciding","input":{"status":"DRAFT","action":"complete","lists":[],"lines":[null]},"code":"PICK_WAVE_INVALID_INPUT"},
+  {"name":"bins still unread","input":{"action":"release","status":"DRAFT"},"expected":{"need":"binned"}},
+  {"name":"check release before reading bins","input":{"action":"release","status":"RELEASED"},"expected":{"reason":"WAVE_ILLEGAL_TRANSITION"}},
+  {"name":"lists before lines","input":{"action":"complete","status":"IN_PROGRESS"},"expected":{"need":"lists"}},
+  {"name":"empty list set needs no lines","input":{"action":"complete","status":"IN_PROGRESS","lists":[]},"expected":{"reason":"WAVE_NO_LIST"}},
+  {"name":"open list needs no lines","input":{"action":"complete","status":"IN_PROGRESS","lists":["ASSIGNED","PICKED"]},"expected":{"reason":"PICK_LIST_OPEN","count":1}},
+  {"name":"terminal lists need line outcomes","input":{"action":"complete","status":"IN_PROGRESS","lists":["PICKED","CANCELED"]},"expected":{"need":"lines"}},
+  {"name":"known line states still need lists","input":{"action":"complete","status":"IN_PROGRESS","lines":["SHORT"]},"expected":{"need":"lists"}},
+  {"name":"check closure lists","input":{"action":"close","status":"PARTIALLY_PICKED"},"expected":{"need":"lists"}},
+  {"name":"check cancellation outcomes","input":{"action":"cancel","status":"RELEASED"},"expected":{"need":"lines"}},
+  {"name":"check cancellation status before lines","input":{"action":"cancel","status":"PICKED"},"expected":{"reason":"WAVE_ILLEGAL_TRANSITION"}},
+  {"name":"null is not an unread list set","input":{"action":"close","status":"PICKED","lists":null},"code":"PICK_WAVE_INVALID_INPUT"},
+  {"name":"null is not an unread line set","input":{"action":"cancel","status":"DRAFT","lines":null},"code":"PICK_WAVE_INVALID_INPUT"}
 ]

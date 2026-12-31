@@ -17,7 +17,7 @@ struct Case {
 fn shared_cases() -> Result<(), Box<dyn std::error::Error>> {
     let cases: Vec<Case> =
         serde_json::from_str(include_str!("../../../spec/pick-wave/vectors/moves.json"))?;
-    assert_eq!(cases.len(), 40);
+    assert_eq!(cases.len(), 50);
     for case in cases {
         match from_value::<PickWaveRequest>(case.input.clone()) {
             Ok(request) => {
