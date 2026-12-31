@@ -1,0 +1,18 @@
+[package]
+name = "ever-pick-wave"
+version = "0.1.0"
+description = "Decide pick wave transitions from list and line facts and count the rows that block a move"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
