@@ -273,6 +273,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-bin-capacity"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-bulk"
 version = "0.1.0"
 dependencies = [

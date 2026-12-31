@@ -236,6 +236,12 @@ importers:
         specifier: workspace:^
         version: link:../app-route
 
+  packages/bin-capacity:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/bulk:
     dependencies:
       '@ever-co/errors':
