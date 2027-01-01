@@ -269,6 +269,12 @@ importers:
         specifier: workspace:^
         version: link:../errors
 
+  packages/content-screening:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/coupon-eligibility:
     dependencies:
       '@ever-co/errors':
