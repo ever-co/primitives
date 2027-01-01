@@ -44,4 +44,6 @@ A category that no checker judged is never taken as clean: the outcome is `unava
 | `self-harm`     | self-harm, or encouragement of it                 |
 | `illicit`       | drugs, weapons for sale or other unlawful goods   |
 
+`readMotion(bytes)` tells whether a PNG, JPEG, GIF or WebP picture moves: `still`, `animated`, or `unknown` when it cannot be read. A checker usually judges only the first image of an animated picture, and everybody sees the rest. When a page shows a picture exactly as it was sent, take only the ones that are `still`.
+
 An answer with another shape throws `SCREENING_UNREADABLE_ANSWER`. Treat it like a checker that did not answer. A policy or a reading that cannot be used throws `SCREENING_INVALID_INPUT`.

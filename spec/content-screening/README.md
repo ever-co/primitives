@@ -32,8 +32,17 @@ A policy names the categories that matter, each with a review limit, a refusal l
 
 The decision names the categories that led to it, in the order of the table above.
 
+## Moving pictures
+
+A PNG, JPEG, GIF or WebP picture is one of these:
+
+- `animated`: a PNG with an `acTL` chunk, a GIF with a second image, or a WebP whose header announces an animation or that has an `ANIM` or `ANMF` chunk.
+- `still`: exactly one image, read to the end. A JPEG is always still.
+- `unknown`: anything else, a picture cut short included.
+
 ## Vectors
 
 - `decisions.json`: a policy and readings, with the decision or the error code.
 - `answers.json`: an answer of each kind, with the scores or the error code.
+- `motion.json`: a picture in base64, with whether it moves.
 - `judgement-schema.json` and `instructions.txt`: what a model is asked.

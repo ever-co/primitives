@@ -12,12 +12,14 @@ const {
   readLabels,
   readLikelihoods,
   readModeration,
+  readMotion,
 } = require('../dist/index.cjs');
 
 const vectors = join(__dirname, '../../../spec/content-screening/vectors');
 const text = (name) => readFileSync(join(vectors, name), 'utf8').replaceAll('\r', '');
 const decisions = JSON.parse(text('decisions.json'));
 const answers = JSON.parse(text('answers.json'));
+const pictures = JSON.parse(text('motion.json'));
 
 const READERS = {
   moderation: ({ modality, answer }) => readModeration('checker', modality, answer),
@@ -41,6 +43,10 @@ test.each(answers)('reads $kind: $name', ({ kind, expected, code, ...input }) =>
   } else {
     expect(read()).toEqual({ checker: 'checker', scores: expected });
   }
+});
+
+test.each(pictures)('$name is $motion', ({ base64, motion }) => {
+  expect(readMotion(Buffer.from(base64, 'base64'))).toBe(motion);
 });
 
 test('a model is asked the same in every language', () => {

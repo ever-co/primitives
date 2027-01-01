@@ -24,4 +24,6 @@ assert_eq!(decide(&policy, &[])?.outcome, Outcome::Unavailable);
 
 A category that no checker judged is never taken as clean: the outcome is `unavailable`, and the content stays hidden until it was judged. A refusal stands even when another checker did not answer.
 
+`read_motion` tells whether a PNG, JPEG, GIF or WebP picture moves. A checker usually judges only the first image of an animated picture, and everybody sees the rest. When a page shows a picture exactly as it was sent, take only the ones that are `Motion::Still`.
+
 `read_moderation`, `read_likelihoods`, `read_labels` and `read_judgement` read the answers of the four kinds of checkers. The TypeScript package `@ever-co/content-screening` decides the same from the same [shared cases](../../spec/content-screening/README.md).
