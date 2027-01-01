@@ -33,6 +33,7 @@
 | [@ever-co/outbox-heads](packages/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | @ever-co/errors@workspace:^ |
 | [@ever-co/pagination](packages/pagination/README.md) | 0.1.0 | Opaque row and timestamp cursors with portable sort fingerprints and bounded page sizes | @ever-co/errors@workspace:^ |
 | [@ever-co/payment-collection](packages/payment-collection/README.md) | 0.1.0 | Exact payment collection limits and status updates | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
+| [@ever-co/pick-line](packages/pick-line/README.md) | 0.1.0 | Decide pick, substitution and skip outcomes at six decimal places | @ever-co/errors@workspace:^, @ever-co/pick-wave@workspace:^ |
 | [@ever-co/pick-list](packages/pick-list/README.md) | 0.1.0 | Decide pick list transitions and count picked, short and pending lines | @ever-co/errors@workspace:^, @ever-co/pick-wave@workspace:^ |
 | [@ever-co/pick-wave](packages/pick-wave/README.md) | 0.1.0 | Decide pick wave transitions from list and line facts and count the rows that block a move | @ever-co/errors@workspace:^ |
 | [@ever-co/price-resolver](packages/price-resolver/README.md) | 0.1.0 | Price candidate eligibility, derivation, tie-break and resolution reporting | @ever-co/errors@workspace:^, @ever-co/money@workspace:^ |
@@ -91,6 +92,7 @@
 | [ever-outbox-heads](crates/outbox-heads/README.md) | 0.1.0 | Select due outbox entries in partition order without bypassing a waiting head | None |
 | [ever-pagination](crates/pagination/README.md) | 0.1.0 | Opaque sorted row and database timestamp positions | base64@^0.23.1, serde@^1, serde_json@^1 |
 | [ever-payment-collection](crates/payment-collection/README.md) | 0.1.0 | Exact payment collection limits and status updates | ever-money@^0.1.2, serde@^1 |
+| [ever-pick-line](crates/pick-line/README.md) | 0.1.0 | Decide pick, substitution and skip outcomes at six decimal places | ever-pick-wave@^0.1.0, serde@^1 |
 | [ever-pick-list](crates/pick-list/README.md) | 0.1.0 | Decide pick list transitions and count picked, short and pending lines | ever-pick-wave@^0.1.0, serde@^1 |
 | [ever-pick-wave](crates/pick-wave/README.md) | 0.1.0 | Decide pick wave transitions from list and line facts and count the rows that block a move | serde@^1 |
 | [ever-price-resolver](crates/price-resolver/README.md) | 0.1.0 | Exact price selection, list derivation, eligibility and tax preference rules | ever-money@^0.1.2, icu_collator@^2.4.1, icu_locale_core@^2.4.0, serde@^1, serde_json@^1, time@^0.3.55 |

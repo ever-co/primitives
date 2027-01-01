@@ -398,6 +398,15 @@ importers:
         specifier: workspace:^
         version: link:../money
 
+  packages/pick-line:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/pick-wave':
+        specifier: workspace:^
+        version: link:../pick-wave
+
   packages/pick-list:
     dependencies:
       '@ever-co/errors':

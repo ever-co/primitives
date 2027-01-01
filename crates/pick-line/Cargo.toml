@@ -1,0 +1,19 @@
+[package]
+name = "ever-pick-line"
+version = "0.1.0"
+description = "Decide pick, substitution and skip outcomes at six decimal places"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ever-pick-wave = { path = "../pick-wave", version = "0.1.0" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
