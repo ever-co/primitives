@@ -315,6 +315,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-content-screening"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-coupon-eligibility"
 version = "0.1.0"
 dependencies = [
