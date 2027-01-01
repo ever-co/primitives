@@ -78,7 +78,15 @@ export declare function judgementSchema(): Record<string, unknown>;
  * the four levels, and nothing else.
  */
 export declare function readJudgement(checker: string, answer: unknown): Reading;
-export type { Category, Decision, Limits, Modality, Outcome, Policy, Reading };
+/** Whether a picture shows one image, several in turn, or cannot be told. */
+type Motion = 'still' | 'animated' | 'unknown';
+/**
+ * Reads whether a PNG, JPEG, GIF or WebP picture moves. A checker that is shown a moving picture
+ * usually judges its first image only: take nothing but `still` when what is shown has to be what
+ * was checked.
+ */
+export declare function readMotion(bytes: Uint8Array): Motion;
+export type { Category, Decision, Limits, Modality, Motion, Outcome, Policy, Reading };
 ```
 
 ## dist/index.d.ts
@@ -159,5 +167,13 @@ export declare function judgementSchema(): Record<string, unknown>;
  * the four levels, and nothing else.
  */
 export declare function readJudgement(checker: string, answer: unknown): Reading;
-export type { Category, Decision, Limits, Modality, Outcome, Policy, Reading };
+/** Whether a picture shows one image, several in turn, or cannot be told. */
+type Motion = 'still' | 'animated' | 'unknown';
+/**
+ * Reads whether a PNG, JPEG, GIF or WebP picture moves. A checker that is shown a moving picture
+ * usually judges its first image only: take nothing but `still` when what is shown has to be what
+ * was checked.
+ */
+export declare function readMotion(bytes: Uint8Array): Motion;
+export type { Category, Decision, Limits, Modality, Motion, Outcome, Policy, Reading };
 ```

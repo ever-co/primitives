@@ -1,0 +1,92 @@
+[
+  {
+    "name": "a PNG",
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+    "motion": "still"
+  },
+  {
+    "name": "a PNG whose comment names the animation chunk",
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAADHRFWHRDb21tZW50AGFjVEzG7PoNAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+    "motion": "still"
+  },
+  {
+    "name": "a PNG with a second image",
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAoAZAAAb+bn6wAAAApJREFUeJxjYAAAAAIAAUivpHEAAAAaZmNUTAAAAAEAAAABAAAAAQAAAAAAAAAAAAoAZAAA9JUNPwAAAA5mZEFUAAAAAnicY/gPAAEBAQDDJ73EAAAAAElFTkSuQmCC",
+    "motion": "animated"
+  },
+  {
+    "name": "a PNG cut short",
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQQ==",
+    "motion": "unknown"
+  },
+  {
+    "name": "a JPEG",
+    "base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==",
+    "motion": "still"
+  },
+  {
+    "name": "a GIF with one image",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///yH5BAAKAAAALAAAAAABAAEAAAICRAEAOw==",
+    "motion": "still"
+  },
+  {
+    "name": "a GIF whose comment holds the bytes that start an image",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///yH+AywsOwAsAAAAAAEAAQAAAgJEAQA7",
+    "motion": "still"
+  },
+  {
+    "name": "a GIF with two images",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///yH5BAAKAAAALAAAAAABAAEAAAICRAEAIfkEAAoAAAAsAAAAAAEAAQAAAgJEAQA7",
+    "motion": "animated"
+  },
+  {
+    "name": "a GIF whose images bring their own colours",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAIAAAAD///8CAkQBACwAAAAAAQABAIAAAAD///8CAkQBADs=",
+    "motion": "animated"
+  },
+  {
+    "name": "a GIF without an image",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///zs=",
+    "motion": "unknown"
+  },
+  {
+    "name": "a GIF cut short",
+    "base64": "R0lGODlhAQABAIAAAAAAAP///yH5BAAKAAAALAAAAAABAAEAAAICRAEA",
+    "motion": "unknown"
+  },
+  {
+    "name": "a WebP",
+    "base64": "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA",
+    "motion": "still"
+  },
+  {
+    "name": "a WebP with a transparency header",
+    "base64": "UklGRjQAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA",
+    "motion": "still"
+  },
+  {
+    "name": "a WebP with two images",
+    "base64": "UklGRpAAAABXRUJQVlA4WAoAAAACAAAAAAAAAAAAQU5JTQYAAAAAAAAAAABBTk1GLgAAAAAAAAAAAAAAAAAAAGQAAABWUDggFgAAADABAJ0BKgEAAQAOwP4lpAADcAAAAABBTk1GLgAAAAAAAAAAAAAAAAAAAGQAAABWUDggFgAAADABAJ0BKgEAAQAOwP4lpAADcAAAAAA=",
+    "motion": "animated"
+  },
+  {
+    "name": "a WebP that hides its second image from its header",
+    "base64": "UklGRmoAAABXRUJQVlA4WAoAAAAAAAAAAAAAAAAAVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAAQU5NRi4AAAAAAAAAAAAAAAAAAABkAAAAVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA",
+    "motion": "animated"
+  },
+  {
+    "name": "a WebP cut short",
+    "base64": "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEA",
+    "motion": "unknown"
+  },
+  {
+    "name": "no picture",
+    "base64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+    "motion": "unknown"
+  },
+  {
+    "name": "nothing",
+    "base64": "",
+    "motion": "unknown"
+  }
+]
