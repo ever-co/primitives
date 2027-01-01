@@ -5,6 +5,7 @@
 
 mod answers;
 mod judgement;
+mod motion;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -12,6 +13,7 @@ use std::fmt;
 
 pub use answers::{Modality, read_labels, read_likelihoods, read_moderation};
 pub use judgement::{JUDGEMENT_INSTRUCTIONS, judgement_schema, read_judgement};
+pub use motion::{Motion, read_motion};
 
 /// The highest score, and the highest limit.
 pub const MAX_SCORE: u16 = 1000;

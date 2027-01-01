@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Ever Co. LTD
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ever_content_screening::{
-    Category, Decision, JUDGEMENT_INSTRUCTIONS, Modality, Policy, Reading, ScreeningError, decide,
-    judgement_schema, read_judgement, read_labels, read_likelihoods, read_moderation,
+    Category, Decision, JUDGEMENT_INSTRUCTIONS, Modality, Motion, Policy, Reading, ScreeningError,
+    decide, judgement_schema, read_judgement, read_labels, read_likelihoods, read_moderation,
+    read_motion,
 };
 use serde::Deserialize;
 use serde_json::{Value, from_str, from_value};
@@ -82,6 +84,25 @@ fn shared_answers() -> Check {
             }
             Err(error) => assert_eq!(Some(error.code()), case.code.as_deref(), "{}", case.name),
         }
+    }
+    Ok(())
+}
+
+#[derive(Deserialize)]
+struct PictureCase {
+    name: String,
+    base64: String,
+    motion: Motion,
+}
+
+#[test]
+fn a_moving_picture_is_told_from_a_still_one() -> Check {
+    let cases: Vec<PictureCase> = from_str(include_str!(
+        "../../../spec/content-screening/vectors/motion.json"
+    ))?;
+    for case in cases {
+        let bytes = STANDARD.decode(&case.base64)?;
+        assert_eq!(read_motion(&bytes), case.motion, "{}", case.name);
     }
     Ok(())
 }
