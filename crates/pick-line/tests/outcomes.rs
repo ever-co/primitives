@@ -15,18 +15,30 @@ struct Case {
 
 #[test]
 fn shared_cases() -> Result<(), Box<dyn std::error::Error>> {
-    let cases: Vec<Case> = serde_json::from_str(include_str!("../../../spec/pick-line/vectors/outcomes.json"))?;
+    let cases: Vec<Case> = serde_json::from_str(include_str!(
+        "../../../spec/pick-line/vectors/outcomes.json"
+    ))?;
     assert_eq!(cases.len(), 65);
     for case in cases {
         match from_value::<PickLineRequest>(case.input.clone()) {
             Ok(request) => {
                 assert!(case.code.is_none(), "{}", case.name);
-                assert_eq!(case.input, to_value(&request)?, "{}", case.name);
-                assert_eq!(case.expected, Some(to_value(decide_pick_line(&request))?), "{}", case.name);
+                assert_eq!(case.input, to_value(request)?, "{}", case.name);
+                assert_eq!(
+                    case.expected,
+                    Some(to_value(decide_pick_line(&request))?),
+                    "{}",
+                    case.name
+                );
             }
             Err(_) => {
                 assert!(case.expected.is_none(), "{}", case.name);
-                assert_eq!(case.code.as_deref(), Some("PICK_LINE_INVALID_INPUT"), "{}", case.name);
+                assert_eq!(
+                    case.code.as_deref(),
+                    Some("PICK_LINE_INVALID_INPUT"),
+                    "{}",
+                    case.name
+                );
             }
         }
     }
