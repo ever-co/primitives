@@ -1,0 +1,819 @@
+[
+  {
+    "name": "clean content is allowed",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "allow",
+      "categories": []
+    }
+  },
+  {
+    "name": "just under every limit is allowed",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 299,
+          "violence": 699,
+          "hate": 499
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "allow",
+      "categories": []
+    }
+  },
+  {
+    "name": "the review limit itself is reviewed",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 300,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "review",
+      "categories": ["sexual"]
+    }
+  },
+  {
+    "name": "the refusal limit itself is refused",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 600,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "refuse",
+      "categories": ["sexual"]
+    }
+  },
+  {
+    "name": "a category with a review limit only is never refused",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 1000
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "review",
+      "categories": ["hate"]
+    }
+  },
+  {
+    "name": "a category with a refusal limit only is never reviewed",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 699,
+          "hate": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "allow",
+      "categories": []
+    }
+  },
+  {
+    "name": "every refused category is named, in their own order",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "violence": 900,
+          "sexual": 900,
+          "hate": 900
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "refuse",
+      "categories": ["sexual", "violence"]
+    }
+  },
+  {
+    "name": "a refusal hides the categories to review",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 400,
+          "violence": 800,
+          "hate": 600
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "refuse",
+      "categories": ["violence"]
+    }
+  },
+  {
+    "name": "the highest score of two checkers counts",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      },
+      {
+        "checker": "b",
+        "scores": {
+          "sexual": 650
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "refuse",
+      "categories": ["sexual"]
+    }
+  },
+  {
+    "name": "two checkers cover the policy together",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0
+        }
+      },
+      {
+        "checker": "b",
+        "scores": {
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "allow",
+      "categories": []
+    }
+  },
+  {
+    "name": "no checker answered",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [],
+    "expected": {
+      "outcome": "unavailable",
+      "categories": ["sexual", "violence", "hate"]
+    }
+  },
+  {
+    "name": "a category nobody judged holds the content",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "unavailable",
+      "categories": ["hate"]
+    }
+  },
+  {
+    "name": "not judged goes before review",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 400,
+          "violence": 0
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "unavailable",
+      "categories": ["hate"]
+    }
+  },
+  {
+    "name": "a refusal stands without the other checker",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 700
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "refuse",
+      "categories": ["sexual"]
+    }
+  },
+  {
+    "name": "a category outside the policy does not matter",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0,
+          "suggestive": 1000
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "allow",
+      "categories": []
+    }
+  },
+  {
+    "name": "the lowest and the highest limit",
+    "policy": {
+      "sexual-minors": {
+        "review": 1,
+        "refuse": 1000
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual-minors": 1
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "review",
+      "categories": ["sexual-minors"]
+    }
+  },
+  {
+    "name": "a policy without categories",
+    "policy": {},
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a category without a limit",
+    "policy": {
+      "sexual": {}
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a limit of 0",
+    "policy": {
+      "sexual": {
+        "refuse": 0
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a limit over the highest score",
+    "policy": {
+      "sexual": {
+        "refuse": 1001
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a limit that is not whole",
+    "policy": {
+      "sexual": {
+        "refuse": 0.5
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a review limit that is not below the refusal limit",
+    "policy": {
+      "sexual": {
+        "review": 600,
+        "refuse": 600
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a limit with another name",
+    "policy": {
+      "sexual": {
+        "refuse": 600,
+        "block": 700
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "an unknown category in the policy",
+    "policy": {
+      "nudity": {
+        "refuse": 600
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0,
+          "violence": 0,
+          "hate": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "an unknown category in a reading",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "nudity": 1
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a score over 1000",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 1001
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a negative score",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": -1
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a score that is not whole",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0.5
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a score in words",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": "likely"
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a checker without a name",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "",
+        "scores": {
+          "sexual": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a checker with a name of 65 characters",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scores": {
+          "sexual": 0
+        }
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a reading without scores",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a"
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  },
+  {
+    "name": "a reading with another field",
+    "policy": {
+      "sexual": {
+        "review": 300,
+        "refuse": 600
+      },
+      "violence": {
+        "refuse": 700
+      },
+      "hate": {
+        "review": 500
+      }
+    },
+    "readings": [
+      {
+        "checker": "a",
+        "scores": {
+          "sexual": 0
+        },
+        "note": "x"
+      }
+    ],
+    "code": "SCREENING_INVALID_INPUT"
+  }
+]
