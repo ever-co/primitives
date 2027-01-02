@@ -238,6 +238,12 @@ importers:
 
   packages/app-token: {}
 
+  packages/bin-capacity:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
   packages/bulk:
     dependencies:
       '@ever-co/errors':
@@ -260,6 +266,12 @@ importers:
         version: link:../errors
 
   packages/concurrency:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
+  packages/content-screening:
     dependencies:
       '@ever-co/errors':
         specifier: workspace:^
@@ -361,6 +373,9 @@ importers:
       '@ever-co/errors':
         specifier: workspace:^
         version: link:../errors
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
 
   packages/otp:
     dependencies:
@@ -377,6 +392,30 @@ importers:
         version: link:../errors
 
   packages/pagination:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+
+  packages/payment-collection:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/money':
+        specifier: workspace:^
+        version: link:../money
+
+  packages/pick-list:
+    dependencies:
+      '@ever-co/errors':
+        specifier: workspace:^
+        version: link:../errors
+      '@ever-co/pick-wave':
+        specifier: workspace:^
+        version: link:../pick-wave
+
+  packages/pick-wave:
     dependencies:
       '@ever-co/errors':
         specifier: workspace:^

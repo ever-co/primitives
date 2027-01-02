@@ -1,0 +1,585 @@
+[
+  {
+    "kind": "moderation",
+    "name": "a picture, with the names judged for pictures only",
+    "modality": "image",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": 0.9996,
+            "sexual/minors": 0.2,
+            "violence": 0.0004,
+            "violence/graphic": 0.0005,
+            "self-harm": 0.1,
+            "self-harm/intent": 0.35,
+            "self-harm/instructions": 0.2,
+            "hate": 0.7,
+            "new-name": 1
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"],
+            "sexual/minors": ["text"],
+            "violence": ["text", "image"],
+            "violence/graphic": ["text", "image"],
+            "self-harm": ["text", "image"],
+            "self-harm/intent": ["text", "image"],
+            "self-harm/instructions": ["text", "image"],
+            "hate": ["text"],
+            "new-name": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "sexual": 1000,
+      "violence": 0,
+      "graphic": 1,
+      "self-harm": 350
+    }
+  },
+  {
+    "kind": "moderation",
+    "name": "the same answer for a text",
+    "modality": "text",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": 0.9996,
+            "sexual/minors": 0.2,
+            "violence": 0.0004,
+            "violence/graphic": 0.0005,
+            "self-harm": 0.1,
+            "self-harm/intent": 0.35,
+            "self-harm/instructions": 0.2,
+            "hate": 0.7,
+            "new-name": 1
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"],
+            "sexual/minors": ["text"],
+            "violence": ["text", "image"],
+            "violence/graphic": ["text", "image"],
+            "self-harm": ["text", "image"],
+            "self-harm/intent": ["text", "image"],
+            "self-harm/instructions": ["text", "image"],
+            "hate": ["text"],
+            "new-name": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "sexual": 1000,
+      "sexual-minors": 200,
+      "violence": 0,
+      "graphic": 1,
+      "self-harm": 350,
+      "hate": 700
+    }
+  },
+  {
+    "kind": "moderation",
+    "name": "two results: the highest counts",
+    "modality": "image",
+    "answer": {
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": 0.1
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"]
+          }
+        },
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": 0.4
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "sexual": 400
+    }
+  },
+  {
+    "kind": "moderation",
+    "name": "nothing judged for a picture",
+    "modality": "image",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "hate": 0.1
+          },
+          "category_applied_input_types": {
+            "hate": ["text"]
+          }
+        }
+      ]
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "a judged name without a score",
+    "modality": "image",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {},
+          "category_applied_input_types": {
+            "sexual": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "a score over 1",
+    "modality": "image",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": 1.01
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "a score in words",
+    "modality": "image",
+    "answer": {
+      "id": "m-1",
+      "results": [
+        {
+          "flagged": false,
+          "category_scores": {
+            "sexual": "high"
+          },
+          "category_applied_input_types": {
+            "sexual": ["text", "image"]
+          }
+        }
+      ]
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "without the kinds that were judged",
+    "modality": "image",
+    "answer": {
+      "results": [
+        {
+          "category_scores": {
+            "sexual": 0.1
+          }
+        }
+      ]
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "no results",
+    "modality": "image",
+    "answer": {
+      "results": []
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "an error instead of an answer",
+    "modality": "image",
+    "answer": {
+      "error": {
+        "message": "busy"
+      }
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "moderation",
+    "name": "not an object",
+    "modality": "image",
+    "answer": [1],
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "likelihoods",
+    "name": "every likelihood",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "VERY_UNLIKELY",
+      "racy": "POSSIBLE",
+      "violence": "VERY_LIKELY",
+      "spoof": "LIKELY"
+    },
+    "expected": {
+      "sexual": 0,
+      "suggestive": 500,
+      "violence": 1000
+    }
+  },
+  {
+    "kind": "likelihoods",
+    "name": "the two others",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "UNLIKELY",
+      "racy": "LIKELY",
+      "violence": "UNLIKELY"
+    },
+    "expected": {
+      "sexual": 250,
+      "suggestive": 750,
+      "violence": 250
+    }
+  },
+  {
+    "kind": "likelihoods",
+    "name": "an unknown field is not judged",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "UNKNOWN",
+      "racy": "UNLIKELY",
+      "violence": "UNLIKELY"
+    },
+    "expected": {
+      "suggestive": 250,
+      "violence": 250
+    }
+  },
+  {
+    "kind": "likelihoods",
+    "name": "everything unknown",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "UNKNOWN",
+      "racy": "UNKNOWN",
+      "violence": "UNKNOWN"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "likelihoods",
+    "name": "a missing field",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "UNLIKELY",
+      "racy": "UNLIKELY"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "likelihoods",
+    "name": "another word",
+    "map": {
+      "adult": "sexual",
+      "racy": "suggestive",
+      "violence": "violence"
+    },
+    "answer": {
+      "adult": "MAYBE",
+      "racy": "UNLIKELY",
+      "violence": "UNLIKELY"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "likelihoods",
+    "name": "two fields of one category: the highest counts",
+    "map": {
+      "a": "sexual",
+      "b": "sexual"
+    },
+    "answer": {
+      "a": "UNLIKELY",
+      "b": "LIKELY"
+    },
+    "expected": {
+      "sexual": 750
+    }
+  },
+  {
+    "kind": "labels",
+    "name": "a classifier's list",
+    "map": {
+      "nsfw": "sexual",
+      "gore": "graphic"
+    },
+    "answer": [
+      {
+        "label": "normal",
+        "score": 0.2
+      },
+      {
+        "label": "nsfw",
+        "score": 0.8
+      },
+      {
+        "label": "gore",
+        "score": 0.0125
+      }
+    ],
+    "expected": {
+      "sexual": 800,
+      "graphic": 13
+    }
+  },
+  {
+    "kind": "labels",
+    "name": "a missing label",
+    "map": {
+      "nsfw": "sexual",
+      "gore": "graphic"
+    },
+    "answer": [
+      {
+        "label": "nsfw",
+        "score": 0.8
+      }
+    ],
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "labels",
+    "name": "a negative score",
+    "map": {
+      "nsfw": "sexual",
+      "gore": "graphic"
+    },
+    "answer": [
+      {
+        "label": "nsfw",
+        "score": -0.1
+      },
+      {
+        "label": "gore",
+        "score": 0
+      }
+    ],
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "labels",
+    "name": "an empty list",
+    "map": {
+      "nsfw": "sexual",
+      "gore": "graphic"
+    },
+    "answer": [],
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "labels",
+    "name": "not a list",
+    "map": {
+      "nsfw": "sexual",
+      "gore": "graphic"
+    },
+    "answer": {
+      "label": "nsfw",
+      "score": 0.8
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "labels",
+    "name": "no label to read",
+    "map": {},
+    "answer": [
+      {
+        "label": "nsfw",
+        "score": 0.8
+      }
+    ],
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "nothing found",
+    "answer": {
+      "sexual": "none",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "hate": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none"
+    },
+    "expected": {
+      "sexual": 0,
+      "sexual-minors": 0,
+      "suggestive": 0,
+      "violence": 0,
+      "graphic": 0,
+      "hate": 0,
+      "harassment": 0,
+      "self-harm": 0,
+      "illicit": 0
+    }
+  },
+  {
+    "kind": "judgement",
+    "name": "every level",
+    "answer": {
+      "sexual": "possible",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "likely",
+      "hate": "certain",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none"
+    },
+    "expected": {
+      "sexual": 400,
+      "sexual-minors": 0,
+      "suggestive": 0,
+      "violence": 0,
+      "graphic": 700,
+      "hate": 1000,
+      "harassment": 0,
+      "self-harm": 0,
+      "illicit": 0
+    }
+  },
+  {
+    "kind": "judgement",
+    "name": "another level",
+    "answer": {
+      "sexual": "maybe",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "hate": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "a number",
+    "answer": {
+      "sexual": 0,
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "hate": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "a missing category",
+    "answer": {
+      "sexual": "none",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "one more field",
+    "answer": {
+      "sexual": "none",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "hate": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none",
+      "comment": "fine"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "another field in place of a category",
+    "answer": {
+      "sexual": "none",
+      "sexual-minors": "none",
+      "suggestive": "none",
+      "violence": "none",
+      "graphic": "none",
+      "harassment": "none",
+      "self-harm": "none",
+      "illicit": "none",
+      "comment": "none"
+    },
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  },
+  {
+    "kind": "judgement",
+    "name": "words instead of an object",
+    "answer": "none",
+    "code": "SCREENING_UNREADABLE_ANSWER"
+  }
+]

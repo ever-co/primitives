@@ -1,0 +1,490 @@
+[
+  {
+    "name": "no capacity",
+    "input": {
+      "requested": "480",
+      "capacity": null,
+      "factor": "unused"
+    },
+    "expected": {
+      "status": "NOT_SET",
+      "requested": "480.000000"
+    }
+  },
+  {
+    "name": "missing unit",
+    "input": {
+      "requested": "480",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": false
+      },
+      "factor": "unused"
+    },
+    "expected": {
+      "status": "UNIT_UNDECLARED",
+      "requested": "480.000000",
+      "capacity": "1.000000"
+    }
+  },
+  {
+    "name": "two half units",
+    "input": {
+      "requested": "2",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "0.5"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "2.000000",
+      "capacity": "1.000000",
+      "converted": "1.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "three half units",
+    "input": {
+      "requested": "3",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "0.5"
+    },
+    "expected": {
+      "status": "EXCEEDED",
+      "requested": "3.000000",
+      "capacity": "1.000000",
+      "converted": "1.500000",
+      "remaining": "-0.500000"
+    }
+  },
+  {
+    "name": "at the limit",
+    "input": {
+      "requested": "10",
+      "capacity": {
+        "quantity": "10",
+        "unitDeclared": true
+      }
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "10.000000",
+      "capacity": "10.000000",
+      "converted": "10.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "one micro unit over",
+    "input": {
+      "requested": "10.000001",
+      "capacity": {
+        "quantity": "10",
+        "unitDeclared": true
+      },
+      "factor": null
+    },
+    "expected": {
+      "status": "EXCEEDED",
+      "requested": "10.000001",
+      "capacity": "10.000000",
+      "converted": "10.000001",
+      "remaining": "-0.000001"
+    }
+  },
+  {
+    "name": "three tenths",
+    "input": {
+      "requested": "0.1",
+      "capacity": {
+        "quantity": "0.3",
+        "unitDeclared": true
+      },
+      "factor": "3"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "0.100000",
+      "capacity": "0.300000",
+      "converted": "0.300000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "factor at half",
+    "input": {
+      "requested": "1",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "0.0000005"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "1.000000",
+      "capacity": "1.000000",
+      "converted": "0.000001",
+      "remaining": "0.999999"
+    }
+  },
+  {
+    "name": "negative request at factor tie",
+    "input": {
+      "requested": "-1",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "0.0000005"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-1.000000",
+      "capacity": "1.000000",
+      "converted": "-0.000001",
+      "remaining": "1.000001"
+    }
+  },
+  {
+    "name": "normalize before multiplying",
+    "input": {
+      "requested": "2.0000004",
+      "capacity": {
+        "quantity": "4",
+        "unitDeclared": true
+      },
+      "factor": "2"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "2.000000",
+      "capacity": "4.000000",
+      "converted": "4.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "negative adjustment",
+    "input": {
+      "requested": "-2",
+      "capacity": {
+        "quantity": "5",
+        "unitDeclared": true
+      }
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-2.000000",
+      "capacity": "5.000000",
+      "converted": "-2.000000",
+      "remaining": "7.000000"
+    }
+  },
+  {
+    "name": "positive product tie",
+    "input": {
+      "requested": "0.000001",
+      "capacity": {
+        "quantity": "0",
+        "unitDeclared": true
+      },
+      "factor": "0.5"
+    },
+    "expected": {
+      "status": "EXCEEDED",
+      "requested": "0.000001",
+      "capacity": "0.000000",
+      "converted": "0.000001",
+      "remaining": "-0.000001"
+    }
+  },
+  {
+    "name": "negative product tie",
+    "input": {
+      "requested": "-0.000001",
+      "capacity": {
+        "quantity": "0",
+        "unitDeclared": true
+      },
+      "factor": "0.5"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-0.000001",
+      "capacity": "0.000000",
+      "converted": "-0.000001",
+      "remaining": "0.000001"
+    }
+  },
+  {
+    "name": "below product tie",
+    "input": {
+      "requested": "-0.000001",
+      "capacity": {
+        "quantity": "-0.0000001",
+        "unitDeclared": true
+      },
+      "factor": "0.499999"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-0.000001",
+      "capacity": "0.000000",
+      "converted": "0.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "zero multiplier",
+    "input": {
+      "requested": "30",
+      "capacity": {
+        "quantity": "0",
+        "unitDeclared": true
+      },
+      "factor": "0"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "30.000000",
+      "capacity": "0.000000",
+      "converted": "0.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "double negative",
+    "input": {
+      "requested": "-10",
+      "capacity": {
+        "quantity": "100",
+        "unitDeclared": true
+      },
+      "factor": "-10"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-10.000000",
+      "capacity": "100.000000",
+      "converted": "100.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "factor rounds first",
+    "input": {
+      "requested": "100",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "0.0099995"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "100.000000",
+      "capacity": "1.000000",
+      "converted": "1.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "signed capacity",
+    "input": {
+      "requested": "-4",
+      "capacity": {
+        "quantity": "-4.0000005",
+        "unitDeclared": true
+      },
+      "factor": "1"
+    },
+    "expected": {
+      "status": "EXCEEDED",
+      "requested": "-4.000000",
+      "capacity": "-4.000001",
+      "converted": "-4.000000",
+      "remaining": "-0.000001"
+    }
+  },
+  {
+    "name": "fractional carry",
+    "input": {
+      "requested": "000.999999999999",
+      "capacity": {
+        "quantity": "0001",
+        "unitDeclared": true
+      },
+      "factor": "1"
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "1.000000",
+      "capacity": "1.000000",
+      "converted": "1.000000",
+      "remaining": "0.000000"
+    }
+  },
+  {
+    "name": "wide product",
+    "input": {
+      "requested": "99999999999999.9999995",
+      "capacity": {
+        "quantity": "0",
+        "unitDeclared": true
+      },
+      "factor": "99999999999999.9999995"
+    },
+    "expected": {
+      "status": "EXCEEDED",
+      "requested": "100000000000000.000000",
+      "capacity": "0.000000",
+      "converted": "10000000000000000000000000000.000000",
+      "remaining": "-10000000000000000000000000000.000000"
+    }
+  },
+  {
+    "name": "net larger than input",
+    "input": {
+      "requested": "-99999999999999.999999",
+      "capacity": {
+        "quantity": "99999999999999.999999",
+        "unitDeclared": true
+      },
+      "factor": null
+    },
+    "expected": {
+      "status": "WITHIN",
+      "requested": "-99999999999999.999999",
+      "capacity": "99999999999999.999999",
+      "converted": "-99999999999999.999999",
+      "remaining": "199999999999999.999998"
+    }
+  },
+  {
+    "name": "invalid request blank",
+    "input": {
+      "requested": "",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request whitespace",
+    "input": {
+      "requested": " 2",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request plus",
+    "input": {
+      "requested": "+1",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request exponent",
+    "input": {
+      "requested": "1e2",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request whole",
+    "input": {
+      "requested": ".5",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request fraction",
+    "input": {
+      "requested": "1.",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request width",
+    "input": {
+      "requested": "100000000000000",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request scale",
+    "input": {
+      "requested": "1.0000000000001",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "invalid request newline",
+    "input": {
+      "requested": "1\n",
+      "capacity": null
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "request first",
+    "input": {
+      "requested": "bad",
+      "capacity": {
+        "quantity": "bad",
+        "unitDeclared": true
+      },
+      "factor": "bad"
+    },
+    "code": "BIN_INVALID_REQUEST"
+  },
+  {
+    "name": "capacity before factor",
+    "input": {
+      "requested": "1",
+      "capacity": {
+        "quantity": "bad",
+        "unitDeclared": true
+      },
+      "factor": "bad"
+    },
+    "code": "BIN_INVALID_CAPACITY"
+  },
+  {
+    "name": "capacity before unit",
+    "input": {
+      "requested": "1",
+      "capacity": {
+        "quantity": "bad",
+        "unitDeclared": false
+      },
+      "factor": null
+    },
+    "code": "BIN_INVALID_CAPACITY"
+  },
+  {
+    "name": "invalid factor",
+    "input": {
+      "requested": "1",
+      "capacity": {
+        "quantity": "1",
+        "unitDeclared": true
+      },
+      "factor": "1e-3"
+    },
+    "code": "BIN_INVALID_FACTOR"
+  }
+]

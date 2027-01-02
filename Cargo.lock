@@ -273,6 +273,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ever-bin-capacity"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ever-bulk"
 version = "0.1.0"
 dependencies = [
@@ -301,6 +310,15 @@ name = "ever-concurrency"
 version = "0.1.0"
 dependencies = [
  "ever-errors",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ever-content-screening"
+version = "0.1.0"
+dependencies = [
+ "base64",
  "serde",
  "serde_json",
 ]
@@ -442,8 +460,9 @@ dependencies = [
 
 [[package]]
 name = "ever-order-lifecycle"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "ever-money",
  "serde",
  "serde_json",
 ]
@@ -483,6 +502,32 @@ name = "ever-pagination"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ever-payment-collection"
+version = "0.1.0"
+dependencies = [
+ "ever-money",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ever-pick-list"
+version = "0.1.0"
+dependencies = [
+ "ever-pick-wave",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ever-pick-wave"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
 ]
@@ -624,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "ever-stock-holds"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",

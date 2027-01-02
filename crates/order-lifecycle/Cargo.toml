@@ -1,7 +1,7 @@
 [package]
 name = "ever-order-lifecycle"
-version = "0.1.0"
-description = "Guarded order status transitions and timestamp selection"
+version = "0.2.0"
+description = "Exact payment and fulfillment statuses, guarded order transitions and timestamp selection"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ever-money = { path = "../money", version = "0.1.2" }
 serde.workspace = true
 
 [dev-dependencies]

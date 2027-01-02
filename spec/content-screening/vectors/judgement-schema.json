@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "properties": {
+    "sexual": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "sexual-minors": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "suggestive": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "violence": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "graphic": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "hate": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "harassment": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "self-harm": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    },
+    "illicit": {
+      "type": "string",
+      "enum": ["none", "possible", "likely", "certain"]
+    }
+  },
+  "required": [
+    "sexual",
+    "sexual-minors",
+    "suggestive",
+    "violence",
+    "graphic",
+    "hate",
+    "harassment",
+    "self-harm",
+    "illicit"
+  ],
+  "additionalProperties": false
+}

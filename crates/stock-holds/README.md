@@ -14,3 +14,16 @@ assert_eq!(check_stock_hold(Some(&level), "5", StockHoldStage::Preview, false),
 ```
 
 Only the host can select the policy for negative on-hand stock. Recheck a passing preview under the database lock before writing. See the [shared contract](../../spec/stock-holds/README.md).
+
+Apply the signed quantity change only after authorization. Keep the returned text exact when recording a movement.
+
+```rust
+use ever_stock_holds::{adjust_reserved_stock, ReservedStockError};
+
+let held = adjust_reserved_stock("0.1", "0.2")?;
+assert_eq!(held, "0.300000");
+assert_eq!(adjust_reserved_stock(&held, "-0.2")?, "0.100000");
+# Ok::<(), ReservedStockError>(())
+```
+
+The adjustment checks the aggregate range even for unlimited supply. The host verifies the individual hold, prevents duplicate releases and writes the movement and balance together.

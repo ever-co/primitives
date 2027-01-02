@@ -6,6 +6,12 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+mod facts;
+pub use facts::{
+    InvalidOrderFact, OrderFulfillmentFacts, OrderPaymentFacts, derive_order_fulfillment_status,
+    derive_order_payment_status,
+};
+
 // JSON labels must be strings. Serde's default enum decoder also accepts tagged objects.
 macro_rules! labels {
     ($name:ident { $($item:ident => $label:literal),+ $(,)? }) => {

@@ -2,7 +2,8 @@
 // Copyright 2026 Ever Co. LTD
 
 use ever_stock_holds::{
-    StockHoldDecision, StockHoldError, StockHoldLevel, StockHoldStage, check_stock_hold,
+    ReservedStockError, StockHoldDecision, StockHoldError, StockHoldLevel, StockHoldStage,
+    adjust_reserved_stock, check_stock_hold,
 };
 use serde::Deserialize;
 
@@ -96,5 +97,53 @@ fn recheck_the_new_balance() {
     assert_eq!(
         check_stock_hold(Some(&level), "5", StockHoldStage::Locked, false),
         Ok(StockHoldDecision::InsufficientAvailable)
+    );
+}
+
+#[derive(Deserialize)]
+struct Adjustments {
+    valid: Vec<(String, String, String)>,
+    refused: Vec<(String, String, String)>,
+}
+
+#[test]
+fn exact_reserved_balances() -> Result<(), serde_json::Error> {
+    let adjustments: Adjustments = serde_json::from_str(include_str!(
+        "../../../spec/stock-holds/vectors/adjustments.json"
+    ))?;
+    for (reserved, delta, expected) in adjustments.valid {
+        assert_eq!(
+            adjust_reserved_stock(&reserved, &delta),
+            Ok(expected),
+            "{reserved} + {delta}"
+        );
+    }
+    for (reserved, delta, code) in adjustments.refused {
+        assert_eq!(
+            adjust_reserved_stock(&reserved, &delta).map_err(|e| e.code()),
+            Err(code.as_str()),
+            "{reserved} + {delta}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn permission_is_separate_from_capacity() {
+    let level = StockHoldLevel {
+        on_hand: "0".into(),
+        reserved: "99999999999999.999999".into(),
+        safety_stock: "0".into(),
+        is_unlimited: true,
+        allow_backorder: false,
+        backorder_limit: None,
+    };
+    assert_eq!(
+        check_stock_hold(Some(&level), "0.000001", StockHoldStage::Locked, false),
+        Ok(StockHoldDecision::Permitted)
+    );
+    assert_eq!(
+        adjust_reserved_stock(&level.reserved, "0.000001"),
+        Err(ReservedStockError::Overflow)
     );
 }
